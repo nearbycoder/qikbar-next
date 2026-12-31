@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "extensions": [
+    {
+      "name": "weather",
+      "title": "Weather",
+      "description": "Current conditions and a 7-day forecast for any city. Type “weather in tokyo”.",
+      "icon": "⛅",
+      "category": "Utilities",
+      "tags": [
+        "source",
+        "detail",
+        "metadata",
+        "arguments",
+        "preferences"
+      ],
+      "uses": "Open-Meteo API",
+      "try": "weather in tokyo",
+      "file": "weather.ts"
+    },
+    {
+      "name": "currency",
+      "title": "Currency",
+      "description": "Convert between 30+ currencies with daily ECB rates. Type “100 usd to eur”.",
+      "icon": "💱",
+      "category": "Utilities",
+      "tags": [
+        "source",
+        "position: top",
+        "arguments",
+        "async list"
+      ],
+      "uses": "Frankfurter API",
+      "try": "100 usd to eur",
+      "file": "currency.ts"
+    },
+    {
+      "name": "npm",
+      "title": "npm",
+      "description": "Search the npm registry and copy install commands for npm, pnpm, yarn or bun.",
+      "icon": "package",
+      "category": "Developer",
+      "tags": [
+        "async list",
+        "detail panel",
+        "preferences",
+        "action sections"
+      ],
+      "uses": "npm registry",
+      "try": "search npm packages",
+      "file": "npm.ts"
+    },
+    {
+      "name": "wikipedia",
+      "title": "Wikipedia",
+      "description": "Search Wikipedia with a live article summary next to the results.",
+      "icon": "https://en.wikipedia.org/static/favicon/wikipedia.ico",
+      "category": "Reference",
+      "tags": [
+        "async list",
+        "lazy detail",
+        "action.ask"
+      ],
+      "uses": "Wikipedia API",
+      "try": "search wikipedia",
+      "file": "wikipedia.ts"
+    },
+    {
+      "name": "bookmarks",
+      "title": "Bookmarks",
+      "description": "Save links with tags. They live in your browser and show up in root search.",
+      "icon": "bookmark",
+      "category": "Productivity",
+      "tags": [
+        "storage",
+        "form",
+        "ctx.render",
+        "confirm",
+        "source"
+      ],
+      "try": "bookmarks",
+      "file": "bookmarks.ts"
+    },
+    {
+      "name": "github",
+      "title": "GitHub",
+      "description": "Search public repositories. Add a token for higher rate limits.",
+      "icon": "github",
+      "category": "Developer",
+      "tags": [
+        "preferences",
+        "async list",
+        "errors"
+      ],
+      "uses": "GitHub API",
+      "try": "search repositories",
+      "file": "github.ts"
+    },
+    {
+      "name": "hacker-news",
+      "title": "Hacker News",
+      "description": "Browse top, new and best stories.",
+      "author": "qikbar",
+      "icon": "https://news.ycombinator.com/favicon.ico",
+      "category": "Reference",
+      "tags": [
+        "list",
+        "fetch",
+        "actions"
+      ],
+      "uses": "Hacker News API",
+      "try": "top stories",
+      "file": "hacker-news.ts"
+    },
+    {
+      "name": "colors",
+      "title": "Colors",
+      "description": "Convert colors between hex, RGB and HSL. Type a color like “#22d3ee”, or run Convert Color.",
+      "icon": "palette",
+      "category": "Developer",
+      "tags": [
+        "source",
+        "position: top",
+        "arguments",
+        "SVG icons"
+      ],
+      "try": "#22d3ee",
+      "file": "colors.ts"
+    },
+    {
+      "name": "generators",
+      "title": "Generators",
+      "description": "UUIDs, passwords, timestamps and placeholder text.",
+      "icon": "wand",
+      "category": "Developer",
+      "tags": [
+        "run",
+        "arguments",
+        "toast"
+      ],
+      "try": "generate",
+      "file": "generators.ts"
+    },
+    {
+      "name": "emoji",
+      "title": "Emoji",
+      "description": "Search and copy emoji.",
+      "icon": "😀",
+      "category": "Utilities",
+      "tags": [
+        "grid",
+        "keepOpen"
+      ],
+      "try": "emoji",
+      "file": "emoji.ts"
+    },
+    {
+      "name": "world-clock",
+      "title": "World Clock",
+      "description": "The current time in cities around the world.",
+      "icon": "clock",
+      "category": "Utilities",
+      "tags": [
+        "list",
+        "source",
+        "Intl"
+      ],
+      "try": "time in tokyo",
+      "file": "world-clock.ts"
+    }
+  ]
+}

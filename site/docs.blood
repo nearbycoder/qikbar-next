@@ -1,0 +1,165 @@
+/// Documentation: Markdown files with `title`, `description`, `group` and `order` on top.
+namespace site
+
+pub struct Heading {
+    pub id: str
+    /// HTML, already escaped.
+    pub text: str
+}
+
+pub struct Doc {
+    /// `theming`; `index` is the first page.
+    pub slug: str
+    pub title: str
+    pub description: str
+    pub group: str
+    pub order: u64
+    pub source: str
+    pub html: str
+    pub headings: Vec<Heading>
+}
+
+pub fn Doc.path(d: Doc) -> str { if d.slug == "index" { "/docs" } else { "/docs/${d.slug}" } }
+
+priv fn front(lines: Vec<str>, name: str) -> str {
+    for i in 0..lines.len() {
+        if lines[i].starts_with("${name}: ") { return lines[i][(name.len() + 2)..lines[i].len()].trim() }
+    }
+    ""
+}
+
+/// The second-level headings of rendered Markdown.
+priv fn headings_of(html: str) -> Vec<Heading> {
+    let out: Vec<Heading> = []
+    let at: u64 = 0
+    while (try html.find_from("<h2 id=\"", at)) is .Ok(p) {
+        let id_from = p + 8
+        let id_to = html.find_from("\"", id_from) ?? html.len()
+        let text_from = (html.find_from(">", id_to) ?? id_to) + 1
+        let text_to = html.find_from("</h2>", text_from) ?? html.len()
+        out.push(Heading { id: html[id_from..id_to].clone(), text: html[text_from..text_to].clone() })
+        at = text_to
+    }
+    out
+}
+
+/// Fails with `Malformed` when the front matter is missing or incomplete.
+pub fn parse_doc(slug: str, text: str) -> Doc fails { std.Malformed } {
+    if !text.starts_with("---\n") { fail std.Malformed { at: 0 } }
+    let end = text.find_from("\n---\n", 4) catch { std.NotFound { .. } => fail std.Malformed { at: 4 } }
+    let lines = text[4..end].lines()
+    let title = front(lines, "title")
+    let order = std.num.parse_u64(front(lines, "order")) catch { _ => fail std.Malformed { at: 4 } }
+    if title.is_empty() || front(lines, "group").is_empty() { fail std.Malformed { at: 4 } }
+    let source = text[(end + 5)..text.len()].trim()
+    let html = finish_html(md.to_html(source))
+    Doc {
+        slug: slug.clone(),
+        title,
+        description: front(lines, "description"),
+        group: front(lines, "group"),
+        order,
+        source,
+        headings: headings_of(html),
+        html,
+    }
+}
+
+pub fn load_docs(dir: str) -> Vec<Doc> needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
+    let out: Vec<Doc> = []
+    let files = std.sys.Fs.list(dir)?
+    for i in 0..files.len() {
+        let name = files[i].name
+        if !name.ends_with(".md") { continue }
+        let text = std.sys.Fs.read_text(std.path.join(dir, name))?
+        let slug = name[0..(name.len() - 3)].clone()
+        let doc = parse_doc(slug, text) catch {
+            std.Malformed { at } => {
+                std.sys.Stdio.eprintln("${dir}/${name}: needs title, group and order between two --- lines")
+                fail std.Malformed { at }
+            }
+        }
+        out.push(move doc)
+    }
+    std.sort.sort_by_key(mut out, { d => d.order })
+    out
+}
+
+/// The documentation as one Markdown file.
+pub fn Doc.markdown(d: Doc) -> str { "# ${d.title}\n\n${d.description}\n\n${d.source}\n" }
+
+priv fn docs_nav(docs: [Doc], here: str, mut v: web.View<()>) {
+    v.el("nav", class: "docs-nav", label: "Documentation") { v =>
+        v.el("details") { v =>
+            v.el("summary") { v => v.text("Documentation") }
+            let group = ""
+            for i in 0..docs.len() {
+                let d = docs[i]
+                if d.group != group {
+                    group = d.group.clone()
+                    v.p { v => v.text(group) }
+                }
+                v.link(d.path()) { v =>
+                    if d.slug == here { v.attr("aria-current", "page") }
+                    v.text(d.title)
+                }
+            }
+        }
+    }
+}
+
+priv fn doc_page(s: Site, i: u64, mut out: web.build.Site) {
+    let d = s.docs[i]
+    let page = Page {
+        path: d.path(),
+        title: if d.slug == "index" { "Documentation" } else { "${d.title} · Docs" },
+        description: d.description.clone(),
+        class: "docs",
+        markdown: "/docs/${d.slug}.md",
+        crumbs: if d.slug == "index" { [] } else { [("Documentation", "/docs"), (d.title.clone(), d.path())] },
+    }
+    s.page(page, mut out) { v =>
+        docs_nav(s.docs, d.slug, mut v)
+        v.el("article", class: "prose") { v =>
+            v.h1 { v => v.text(d.title) }
+            v.p(class: "lead") { v => v.text(d.description) }
+            v.html(web.Html.trusted(d.html))
+            v.el("nav", class: "next", label: "More pages") { v =>
+                if i > 0 {
+                    v.link(s.docs[i - 1].path()) { v =>
+                        v.attr("rel", "prev")
+                        v.small { v => v.text("Previous") }
+                        v.text(s.docs[i - 1].title)
+                    }
+                }
+                if i + 1 < s.docs.len() {
+                    v.link(s.docs[i + 1].path()) { v =>
+                        v.attr("rel", "next")
+                        v.small { v => v.text("Next") }
+                        v.text(s.docs[i + 1].title)
+                    }
+                }
+            }
+        }
+        v.aside(class: "toc") { v =>
+            if d.headings.len() > 1 {
+                v.el("nav", label: "On this page") { v =>
+                    v.p { v => v.text("On this page") }
+                    for j in 0..d.headings.len() {
+                        v.link("#${d.headings[j].id}") { v => v.html(web.Html.trusted(d.headings[j].text)) }
+                    }
+                }
+            }
+            v.el("button") { v =>
+                v.attr("data-copy", "/docs/${d.slug}.md")
+                v.text("Copy as Markdown")
+            }
+            v.link("https://github.com/nearbycoder/qikbar-next/edit/main/site/content/docs/${d.slug}.md") { v => v.text("Edit this page") }
+        }
+    }
+    out.add_raw("docs/${d.slug}.md", d.markdown())
+}
+
+pub fn Site.add_docs(s: Site, mut out: web.build.Site) {
+    for i in 0..s.docs.len() { doc_page(s, i, mut out) }
+}

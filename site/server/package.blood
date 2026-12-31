@@ -1,0 +1,10 @@
+/// Serves site/dist.
+Package {
+    name: "server"
+    src: "."
+    entry: "server.main"
+    caps: [.Fs, .Stdio, .Env, .Tty, .Net, .Clock, .Process, .Random, .Scheduler]
+    deps: [
+        Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+    ]
+}

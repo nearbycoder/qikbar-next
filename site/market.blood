@@ -1,0 +1,295 @@
+/// The marketplace: every extension on one page, and a page for each.
+namespace site
+
+priv fn add_button(e: Extension, mut v: web.View<()>) {
+    v.el("button") { v =>
+        v.attr("data-add", e.id)
+        v.attr("aria-label", "Add ${e.title}")
+        v.text("Add")
+    }
+}
+
+/// One line of the index. The size is what installing it costs a visitor.
+pub fn Site.extension_row(s: Site, e: Extension, mut v: web.View<()>) {
+    v.li { v =>
+        v.link("/extensions/${e.id}") { v =>
+            s.icon(e.icon, mut v)
+            v.el("b") { v => v.text(e.title) }
+            v.text(" ")
+            v.span { v => v.text(e.about) }
+        }
+        if e.size > 0 { v.small { v => v.text(kb(e.size.to_f64())) } }
+        add_button(e, mut v)
+    }
+}
+
+/// The box to search in. The client ranks the rows as the visitor types.
+pub fn Site.search_box(s: Site, hint: str, mut v: web.View<()>) {
+    v.div(class: "search") { v =>
+        v.el("input", id: "q", label: "Search extensions") { v =>
+            v.attr("type", "search")
+            v.attr("placeholder", hint)
+            v.attr("data-engine", s.assets.engine)
+            v.attr("autocomplete", "off")
+            v.attr("autocapitalize", "none")
+            v.attr("spellcheck", "false")
+        }
+        v.el("output") { v => v.attr("for", "q") }
+    }
+}
+
+/// Shown when a search finds nothing. The client fills in what was typed.
+pub fn no_matches(mut v: web.View<()>) {
+    v.div(class: "none", hidden: true) { v =>
+        v.h2 { v => v.text("Nothing matches") }
+        v.p { v =>
+            v.span { _ => () }
+            v.text("If it doesn't exist yet, ")
+            v.link("${REPO}/issues/new?template=extension.yml", id: "wish") { v => v.text("ask for it") }
+            v.text(" or ")
+            v.link("/docs/extensions") { v => v.text("write it") }
+            v.text(". An extension is one file.")
+        }
+        v.el("button") { v => v.attr("data-reset", ""); v.text("Clear search") }
+    }
+}
+
+/// The set a visitor is putting together. Shown by the client once something is in it.
+pub fn tray(mut v: web.View<()>) {
+    v.section(class: "tray", label: "Your extensions", hidden: true) { v =>
+        v.el("details") { v =>
+            v.el("summary") { v =>
+                v.strong { v => v.attr("data-count", "") }
+                v.span { v => v.text("In this site's bar now. Install on yours") }
+            }
+            v.div { v =>
+                v.div(id: "tray-set") { _ => () }
+                v.p { v => v.text("In the page, with a script tag:") }
+                v.div(class: "code") { v =>
+                    v.pre { v => v.attr("tabindex", "0"); v.code(id: "tray-tag") { _ => () } }
+                    v.el("button") { v => v.attr("data-copy", ""); v.text("Copy") }
+                }
+                v.p { v => v.text("As source files in your project:") }
+                v.div(class: "code") { v =>
+                    v.pre { v => v.attr("tabindex", "0"); v.code(id: "tray-npx") { _ => () } }
+                    v.el("button") { v => v.attr("data-copy", ""); v.text("Copy") }
+                }
+                v.el("form", id: "tray-site") { v =>
+                    v.label { v =>
+                        v.text("Your site, if it already has Qikbar with the store turned on")
+                        v.el("input") { v =>
+                            v.attr("name", "site")
+                            v.attr("placeholder", "example.com")
+                            v.attr("autocomplete", "url")
+                            v.attr("inputmode", "url")
+                            v.attr("required", "")
+                        }
+                    }
+                    v.el("button") { v => v.text("Open and install") }
+                }
+                v.p(class: "dim") { v =>
+                    v.text("Your site asks before it installs anything. It needs ")
+                    v.code { v => v.text("data-store") }
+                    v.text(" on the script tag, or ")
+                    v.code { v => v.text("store: true") }
+                    v.text(" in the config.")
+                }
+                v.el("button") { v => v.attr("data-clear", ""); v.text("Remove all") }
+            }
+        }
+    }
+}
+
+/// The categories in alphabetical order, with how many extensions each has.
+pub fn categories(list: [Extension]) -> Vec<(str, u64)> {
+    let counts: Map<str, u64> = Map.new()
+    for i in 0..list.len() {
+        let c = list[i].category
+        counts.insert(c.clone(), (counts.lookup(c) ?? 0) + 1)
+    }
+    let out = counts.entries()
+    std.sort.sort_by_key(mut out, { c =>
+        let (name, _) = c
+        name.clone()
+    })
+    out
+}
+
+/// A category's place on the index: `Money` is at `#money`.
+pub fn anchor(category: str) -> str { std.text.ascii_lower_str(category).replace(" ", "-") }
+
+priv fn Site.index(s: Site, mut out: web.build.Site) {
+    let n = s.extensions.len()
+    let page = Page {
+        path: "/extensions",
+        title: "Extensions",
+        description: "${grouped(n)} free extensions for the Qikbar command bar. Add one to any site with a click.",
+        class: "market",
+    }
+    let cats = categories(s.extensions)
+    s.page(page, mut out) { v =>
+        v.div(class: "head") { v =>
+            v.h1 { v => v.text(plural(n, "extension", "extensions")) }
+            v.p(class: "lead") { v => v.text("Press Add to try one in this site's own bar, then copy your set to your site. They are free, and each is one small file you can read.") }
+        }
+        s.search_box("Search ${grouped(n)} extensions", mut v)
+        v.div(class: "shelves") { v =>
+            v.nav(class: "cats", label: "Categories") { v =>
+                for i in 0..cats.len() {
+                    let (name, count) = cats[i]
+                    v.link("#${anchor(name)}") { v =>
+                        v.text(name)
+                        v.text(" ")
+                        v.small { v => v.text("${count}") }
+                    }
+                }
+            }
+            v.div(id: "list") { v =>
+                for i in 0..cats.len() {
+                    let (name, _) = cats[i]
+                    v.section(id: anchor(name)) { v =>
+                        v.h2 { v => v.text(name) }
+                        v.ul(class: "list") { v =>
+                            for j in 0..n {
+                                if s.extensions[j].category == name { s.extension_row(s.extensions[j], mut v) }
+                            }
+                        }
+                    }
+                }
+            }
+            v.div { v =>
+                no_matches(mut v)
+                v.ul(class: "list", id: "found", hidden: true) { _ => () }
+            }
+        }
+        tray(mut v)
+    }
+}
+
+priv fn fact(name: str, value: str, mut v: web.View<()>) {
+    v.div { v =>
+        v.dt { v => v.text(name) }
+        v.dd { v => v.text(value) }
+    }
+}
+
+/// The next few of the same category, so that one can walk through all of them.
+priv fn Site.neighbours(s: Site, i: u64, mut v: web.View<()>) {
+    let category = s.extensions[i].category
+    let n = s.extensions.len()
+    let near: Vec<u64> = []
+    for step in 1..n {
+        let j = (i + step) % n
+        if near.len() < 5 && s.extensions[j].category == category { near.push(j) }
+    }
+    if near.is_empty() { return }
+    v.h2 { v => v.text("More in ${category}") }
+    v.ul(class: "list") { v =>
+        for k in 0..near.len() { s.extension_row(s.extensions[near[k]], mut v) }
+    }
+}
+
+priv fn Site.extension_page(s: Site, i: u64, mut out: web.build.Site) {
+    let e = s.extensions[i]
+    let page = Page {
+        path: "/extensions/${e.id}",
+        title: e.title.clone(),
+        description: "${e.about} A free extension for the Qikbar command bar.",
+        class: "ext",
+        crumbs: [("Extensions", "/extensions"), (e.title.clone(), "/extensions/${e.id}")],
+    }
+    s.page(page, mut out) { v =>
+        v.div(class: "head") { v =>
+            v.p { v =>
+                v.link("/extensions") { v => v.text("Extensions") }
+                v.text(" / ")
+                v.link("/extensions#${anchor(e.category)}") { v => v.text(e.category) }
+            }
+            v.h1 { v => v.text(e.title) }
+            v.p(class: "lead") { v => v.text(e.about) }
+            v.div(class: "acts") { v =>
+                v.el("button", class: "main") { v =>
+                    v.attr("data-try", e.id)
+                    v.attr("data-query", e.demo)
+                    v.text("Try it")
+                }
+                add_button(e, mut v)
+            }
+        }
+        v.dl(class: "facts") { v =>
+            if e.size > 0 { fact("Download", kb(e.size.to_f64()), mut v) }
+            fact("Contacts", if e.net.is_empty() { "No other site" } else { std.text.join(e.net, ", ") }, mut v)
+            if !e.by.is_empty() { fact("By", e.by, mut v) }
+        }
+        for j in 0..e.terms.len() {
+            v.p(class: "terms") { v =>
+                v.text("${e.terms[j].note} ")
+                v.link(e.terms[j].url) { v => v.text("Read its terms") }
+            }
+        }
+        if e.items.len() > 0 {
+            v.h2 { v => v.text(if e.items.len() == 1 { "Command" } else { "Commands" }) }
+            v.ul(class: "list") { v =>
+                for j in 0..e.items.len() {
+                    let c = e.items[j]
+                    v.li { v =>
+                        v.div { v =>
+                            s.icon(if c.icon.is_empty() { e.icon } else { c.icon }, mut v)
+                            v.el("b") { v => v.text(c.title) }
+                            v.text(" ")
+                            v.span { v => v.text(c.subtitle) }
+                        }
+                        if c.args.len() > 0 {
+                            v.small { v => v.text(std.text.join(c.args.map({ a => if a.placeholder.is_empty() { a.name.clone() } else { a.placeholder.clone() } }), ", ")) }
+                        }
+                    }
+                }
+            }
+        }
+        if e.tools.len() > 0 {
+            v.h2 { v => v.text("What the AI can do with it") }
+            v.ul(class: "list") { v =>
+                for j in 0..e.tools.len() {
+                    v.li { v => v.div { v =>
+                        v.el("b") { v => v.text(e.tools[j].name) }
+                        v.text(" ")
+                        v.span { v => v.text(e.tools[j].about) }
+                    } }
+                }
+            }
+        }
+        if e.prefs.len() > 0 {
+            v.h2 { v => v.text("Settings") }
+            v.ul(class: "list") { v =>
+                for j in 0..e.prefs.len() {
+                    v.li { v => v.div { v =>
+                        v.el("b") { v => v.text(if e.prefs[j].label.is_empty() { e.prefs[j].name } else { e.prefs[j].label }) }
+                        v.text(" ")
+                        v.span { v => v.text(e.prefs[j].about()) }
+                    } }
+                }
+            }
+        }
+        v.h2 { v => v.text("Install") }
+        v.div(class: "prose") { v =>
+            v.p { v => v.text("With the script tag:") }
+            copy_line("<script src=\"https://qikbar.com/q.js\" data-use=\"${e.id}\" async></script>", mut v)
+            v.p { v => v.text("In code:") }
+            v.html(web.Html.trusted(code_block("qikbar({ use: ['${e.id}'] })", "ts")))
+            v.p { v => v.text("As a file in your project, to change it or to load nothing from qikbar.com:") }
+            v.html(web.Html.trusted(code_block("${NPX} add ${e.id}", "sh")))
+        }
+        s.neighbours(i, mut v)
+        if !e.source.is_empty() {
+            v.h2 { v => v.text("Source") }
+            v.html(web.Html.trusted(code_block(e.source, "js")))
+            v.p { v => v.link("${REPO}/edit/main/extensions/src/${e.id}.js") { v => v.text("Edit on GitHub") } }
+        }
+        tray(mut v)
+    }
+}
+
+pub fn Site.add_market(s: Site, mut out: web.build.Site) {
+    s.index(mut out)
+    for i in 0..s.extensions.len() { s.extension_page(i, mut out) }
+}

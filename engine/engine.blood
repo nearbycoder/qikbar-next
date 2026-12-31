@@ -1,0 +1,309 @@
+/// Fuzzy search over memory the host owns.
+///
+/// `text` is UTF-16 with accents folded away. The query is lowercase; elsewhere ASCII capitals are kept,
+/// because they mark word starts.
+/// `mem` starts with three words per item: a bit mask of the letters used, where its fields are in
+/// `mem`, and its boost as `f32` bits. A field is two words: its mask, and where its text starts
+/// times 8 plus its `Kind`. Items, fields and texts all end where the next one starts.
+/// Item 0 is the query: its first field is the whole text, and any others are its words.
+/// Items 1 and the last are empty: they end the query and the last real item.
+namespace qik.engine
+
+/// Points for a match, and more for where it is.
+const MATCH: i32 = 16
+const START: i32 = 15
+const WORD: i32 = 12
+const HUMP: i32 = 10
+const DIGIT: i32 = 6
+/// Right after the match before it.
+const RUN: i32 = 8
+/// Farther away. As much as makes the start of the next word as good as the next letter.
+const GAP: i32 = 4
+/// Away from the match before it, and in the middle of a word.
+const LOOSE: i32 = 12
+const NONE: i32 = -1000000
+
+/// Title, keyword, subtitle, section, details.
+const WEIGHTS: [f32; 5] = [1.0, 0.85, 0.7, 0.5, 0.3]
+/// Long text that must contain the word as it is.
+const DETAILS: u32 = 4
+
+/// 0 for separators, 1 lowercase, 2 capital, 3 digit, 4 other letters.
+@inline
+@overflow(wrap)
+priv fn kind(c: u16) -> u8 {
+    if c - 97 < 26 { return 1 }
+    if c - 65 < 26 { return 2 }
+    if c - 48 < 10 { return 3 }
+    if c < 192 || c >> 8 == 32 || c >> 6 == 192 { 0 } else { 4 }
+}
+
+/// How much position `i` looks like the start of a word; 0 inside one.
+@overflow(wrap)
+priv fn edge(text: [u16], i: u64) -> i32 {
+    if i == 0 { return START }
+    let before = kind(text[i - 1])
+    let here = kind(text[i])
+    if before == 0 { return WORD }
+    if here == 2 && (before == 1 || (before == 2 && i + 1 < text.len() && kind(text[i + 1]) == 1)) { return HUMP }
+    if here == 3 && before != 3 { return DIGIT }
+    0
+}
+
+/// The best alignment of `word` in `text`, from 0 (no match) to 1 (equal).
+/// For each character of the word in turn, `mem[cells]` gets three words for every place it can be:
+/// where, the best score up to there, and the entry of the character before it.
+/// With `marks` above 0, sets `mem[marks + i]` for every match.
+@overflow(wrap)
+priv fn fit(text: [u16], word: [u16], mut mem: [u32], cells: u64, marks: u64) -> f32 {
+    let n = text.len()
+    let m = word.len()
+    let best: i32 = 0
+    let last: u64 = 0
+    // The entries of the character before, and where the next one goes.
+    let row = cells
+    let next = cells
+    for i in 0..m {
+        let c = word[i]
+        let entry = row
+        row = next
+        // The best earlier entry that isn't right before; the nearest of equals.
+        let far: i32 = NONE
+        let source: u64 = 0
+        let from = if i == 0 { 0 } else { mem[entry].to_u64() + 1 }
+        best = NONE
+        for j in from..n {
+            if lower(text[j], c) != c { continue }
+            let e = edge(text, j)
+            let score = MATCH + e
+            if e == 0 { score -= LOOSE }
+            let back = next
+            if i > 0 {
+                while entry < row && mem[entry].to_u64() + 1 < j {
+                    if mem[entry + 1].to_i32() >= far {
+                        far = mem[entry + 1].to_i32()
+                        source = entry
+                    }
+                    entry += 3
+                }
+                score += far - GAP
+                back = source
+                if entry < row && mem[entry].to_u64() < j {
+                    let run = mem[entry + 1].to_i32() + MATCH + e + RUN
+                    if run >= score {
+                        score = run
+                        back = entry
+                    }
+                }
+            }
+            if score > best {
+                best = score
+                last = next
+            }
+            mem[next] = j.to_u32()
+            mem[next + 1] = score.to_u32()
+            mem[next + 2] = back.to_u32()
+            next += 3
+        }
+        if row == next { return 0.0 }
+    }
+
+    let end = mem[last].to_u64() + 1
+    let run = mem[mem[last + 2].to_u64()].to_u64() + 2 == end
+    if marks > 0 {
+        for i in 0..m {
+            mem[marks + mem[last].to_u64()] = 1
+            last = mem[last + 2].to_u64()
+        }
+    }
+    if n == m { return 1.0 }
+    let full = (MATCH + RUN).to_f32() * m.to_f32() + (START - RUN).to_f32()
+    let score = best.to_f32() / full * 0.82 - (n - m).to_f32().min(40.0) / 800.0
+    // A whole word, or at least the last part of it.
+    if run && (end == n || edge(text, end) > 0) { score += 0.1 }
+    // Initials: "cpr" is rather Create Pull Request than CReate PRoject.
+    if edge(text, end - 1) > 0 { score += 0.02 }
+    // The start of the text: with nothing left out, the last match can only be there.
+    if end == m { score += 0.07 }
+    score.min(0.99)
+}
+
+/// `text` in lowercase if `c` is a small letter: the bit makes a capital small, and nothing else equal to one.
+@inline
+@overflow(wrap)
+priv fn lower(text: u16, c: u16) -> u16 {
+    if c - 97 < 26 { text | 32 } else { text }
+}
+
+/// The text between two fields' starts.
+@inline
+priv fn span(text: [u16], from: u32, to: u32) -> [u16] {
+    text[(from >> 3).to_u64()..(to >> 3).to_u64()]
+}
+
+/// How well the item at `mem[i]` matches the query, from 0 to 1. `cells` is free memory for `fit`.
+/// Fields that can't lift the score above `bar` may be left out.
+@overflow(wrap)
+priv fn rate(text: [u16], mut mem: [u32], i: u64, bar: f32, cells: u64, marks: u64) -> f32 {
+    let query = mem[1].to_u64()
+    let words = mem[4].to_u64()
+    let title = mem[i + 1].to_u64()
+    let last = mem[i + 4].to_u64()
+    let several = words > query + 2
+    let whole = span(text, mem[query + 1], mem[query + 3])
+    let name = span(text, mem[title + 1], mem[title + 3])
+    let sum: f32 = 0.0
+    let w = if several { query + 2 } else { query }
+    while w < words {
+        let need = mem[w]
+        let word = span(text, mem[w + 1], mem[w + 3])
+        let best: f32 = 0.0
+        let top: f32 = 0.0
+        let f = title
+        while f < last {
+            let place = mem[f + 1] & 7
+            let weight = WEIGHTS[place.to_u64()]
+            if best < weight && mem[f] & need == need && (several || weight > bar) {
+                let part = span(text, mem[f + 1], mem[f + 3])
+                let score: f32 = if place == DETAILS { within(part, word) } else { fit(part, word, mut mem, cells, 0) }
+                best = best.max(score * weight)
+                if f == title { top = best }
+            }
+            f += 2
+        }
+        if best <= 0.0 { return 0.0 }
+        if marks > 0 && top == best { let _ = fit(name, word, mut mem, cells, marks) }
+        sum += best
+        w += 2
+    }
+    if several {
+        sum = sum / ((words - query) / 2 - 1).to_f32() * 0.95
+        // The title may also have all of it in this order.
+        if mem[title] & mem[0] == mem[0] { sum = sum.max(fit(name, whole, mut mem, cells, 0)) }
+    }
+    sum
+}
+
+@overflow(wrap)
+priv fn within(text: [u16], word: [u16]) -> f32 {
+    let n = text.len()
+    let m = word.len()
+    if m > 2 {
+        for i in m..=n {
+            for k in 0..m {
+                if lower(text[i - m + k], word[k]) != word[k] { break }
+            } else { return 1.0 }
+        }
+    }
+    0.0
+}
+
+/// Restore the order of a heap with its smallest value first, after `heap[root]` changed.
+@overflow(wrap)
+priv fn sift(mut heap: [u64], root: u64, len: u64) {
+    let i = root
+    let value = heap[i]
+    loop {
+        let child = i * 2 + 1
+        if child >= len { break }
+        if child + 1 < len && heap[child + 1] < heap[child] { child += 1 }
+        if heap[child] >= value { break }
+        heap[i] = heap[child]
+        i = child
+    }
+    heap[i] = value
+}
+
+@overflow(wrap)
+priv fn heapify(mut heap: [u64], len: u64) {
+    let i = len / 2
+    while i > 0 {
+        i -= 1
+        sift(mut heap, i, len)
+    }
+}
+
+/// The score of a hit.
+@inline
+priv fn score(hit: u64) -> f32 { std.f32.from_bits((hit >> 32).to_u32()) }
+
+/// Find the items that match best, from item 2 up to `count`, and write them to `mem[results]`, best
+/// first: number (0 is item 2), score as `f32` bits, how many characters of the title matched, and
+/// where. Returns how many there are.
+///
+/// `heap` has room for as many as are wanted. `mem[scratch]` has 3 words for each character of the
+/// query times the longest field, details aside.
+/// A trap ends in `unreachable`: the host then drops the instance.
+@c_fn("search", signal_safe: true)
+@overflow(wrap)
+pub fn search(text: [u16], mut mem: [u32], mut heap: [u64], count: u32, scratch: u32, results: u32) -> u32 {
+    let need = mem[0]
+    let cells = scratch.to_u64()
+    let hits: u64 = 0
+    for n in 2..count.to_u64() {
+        let i = n * 3
+        if mem[i] & need != need { continue }
+        let boost = std.f32.from_bits(mem[i + 2])
+        // What it takes to get into a full heap.
+        let bar: f32 = if hits < heap.len() { 0.0 } else { score(heap[0]) - boost }
+        let fits = rate(text, mut mem, i, bar, cells, 0)
+        if fits < 0.05 { continue }
+        let total = (fits + boost).max(0.0)
+        let hit = (total.to_bits().to_u64() << 32) | (i.to_u32() ^ std.u32.MAX).to_u64()
+        if hits < heap.len() {
+            heap[hits] = hit
+            hits += 1
+            if hits == heap.len() { heapify(mut heap, hits) }
+        } else if hit > heap[0] {
+            heap[0] = hit
+            sift(mut heap, 0, hits)
+        }
+    }
+    if hits < heap.len() { heapify(mut heap, hits) }
+    let i = hits
+    while i > 1 {
+        i -= 1
+        let low = heap[0]
+        heap[0] = heap[i]
+        heap[i] = low
+        sift(mut heap, 0, i)
+    }
+    if hits == 0 { return 0 }
+    // Once something fits well, drop what barely fits.
+    let top = score(heap[0])
+    let query = mem[1].to_u64()
+    if span(text, mem[query + 1], mem[query + 3]).len() > 2 && top >= 0.6 {
+        while score(heap[hits - 1]) < top * 0.55 { hits -= 1 }
+    }
+    let at = results.to_u64()
+    for k in 0..hits {
+        let i = (heap[k].to_u32() ^ std.u32.MAX).to_u64()
+        let title = mem[i + 1].to_u64()
+        let n = span(text, mem[title + 1], mem[title + 3]).len()
+        mem[at] = i.to_u32() / 3 - 2
+        mem[at + 1] = (heap[k] >> 32).to_u32()
+        let marks = at + 3
+        for j in 0..n { mem[marks + j] = 0 }
+        let _ = rate(text, mut mem, i, 0.0, cells, marks)
+        let used = marks
+        for j in 0..n {
+            if mem[marks + j] > 0 {
+                mem[used] = j.to_u32()
+                used += 1
+            }
+        }
+        mem[at + 2] = (used - marks).to_u32()
+        at = used
+    }
+    hits.to_u32()
+}
+
+extern service Exports {
+    @c_symbol("search") fn search() -> std.ffi.CFn<u64>
+}
+
+/// Keeps `search` in the build; never runs. A `signal_safe` function brings no allocator and no
+/// trap reports with it, which halves the module, but it isn't a root of its own.
+pub fn main() {
+    provide { Exports } { let _ = Exports.search().raw() }
+}

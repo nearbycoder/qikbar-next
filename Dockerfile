@@ -1,28 +1,27 @@
-FROM oven/bun:1 AS build
-WORKDIR /app
+# syntax=docker/dockerfile:1
+FROM oven/bun:1.4.2-debian AS build
+# Named by version: Clang 23.1.0 to 23.1.6 compile some loops wrong.
+RUN apt-get update && apt-get install -y --no-install-recommends clang-19 lld-19 git curl ca-certificates && rm -rf /var/lib/apt/lists/*
 
-# Copy workspace manifests first so Docker caches installed dependencies across code edits.
+# The installer checks the toolchain's SHA-256 before it unpacks anything.
+ADD --checksum=sha256:aa370ee4ec5204e7c76273840e27af55ca55a72f8171f29de323aae0ad6a2a6e --chmod=755 \
+  https://raw.githubusercontent.com/anomalyco/blood/9f25bea4ead14271aa2040bd16e662c4a9ab6970/tools/install/install.sh /tmp/blood.sh
+RUN /tmp/blood.sh --version 0.0.28
+# The image runs on other machines than the one that builds it.
+ENV PATH=/root/.blood/bin:$PATH BLOOD_CPU=generic BLOOD_CC=clang-19
+
+WORKDIR /app
 COPY package.json bun.lock ./
-COPY packages/qikbar/package.json ./packages/qikbar/
-COPY apps/web/package.json ./apps/web/
-COPY apps/video/package.json ./apps/video/
-COPY examples/react/package.json ./examples/react/
+COPY packages/qikbar/package.json packages/qikbar/
+COPY examples/react/package.json examples/react/
 RUN bun install --frozen-lockfile
 
-COPY packages/qikbar ./packages/qikbar
-COPY apps/web ./apps/web
-ARG SITE_URL
-ENV SITE_URL=${SITE_URL}
-RUN bun run build
+COPY . .
+RUN bun run build:ext && bun run build:lib && bun run build:site
 
-FROM oven/bun:1-slim
-WORKDIR /app
-ARG SITE_URL
-ENV NODE_ENV=production
-ENV SITE_URL=${SITE_URL}
-ENV PORT=3000
-COPY --from=build --chown=bun:bun /app/apps/web/dist ./apps/web/dist
-COPY --from=build --chown=bun:bun /app/apps/web/server.ts ./apps/web/server.ts
-USER bun
+FROM gcr.io/distroless/base-debian13:nonroot
+COPY --from=build /app/target/site/server /server
+COPY --from=build /app/site/dist /site
+ENV PORT=3000 SITE_URL=https://qikbar.com
 EXPOSE 3000
-CMD ["bun", "apps/web/server.ts"]
+CMD ["/server", "/site"]

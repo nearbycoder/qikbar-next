@@ -1,0 +1,172 @@
+/// The frame around every page.
+namespace site
+
+const REPO: str = "https://github.com/nearbycoder/qikbar-next"
+const TAG: str = "<script src=\"https://qikbar.com/q.js\" async></script>"
+const NPX: str = "npx @qikbar/qikbar"
+
+/// Applies the saved theme before the first paint.
+const THEME: str = "try{let t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch{}"
+const VISITS: str = "(async u=>{try{await fetch(u,{referrerPolicy:\"no-referrer\"});await import(u)}catch{}})(\"https://app.bloodhog.com/t.js?k=bhp_3oZbpR3Dqag-Z4n8DUXbbSNaqlnuBTYmO-lE4eu70_o\")"
+
+pub struct Page {
+    pub path: str
+    pub title: str
+    pub description: str
+    pub class: str = ""
+    /// Address of the same page as Markdown.
+    pub markdown: str = ""
+    pub hidden: bool = false
+    /// Where the page is, for search engines: names and paths from the top.
+    pub crumbs: Vec<(str, str)> = []
+}
+
+priv fn script(body: str) -> web.Head.Tag { web.Head.Tag { kind: "script", attrs: [], body: body.clone() } }
+
+priv fn draw_top(here: str, mut v: web.View<()>) {
+    v.link("#main", class: "skip") { v => v.text("Skip to content") }
+    v.html(web.Html.trusted(INK))
+    v.header(class: "top") { v =>
+        v.link("/", class: "logo", label: "Qikbar home") { v =>
+            v.html(web.Html.trusted(WORD))
+        }
+        v.nav(label: "Main") { v =>
+            let links = [("/docs", "Docs"), ("/extensions", "Extensions"), ("/themes", "Themes")]
+            for i in 0..links.len() {
+                let (href, name) = links[i]
+                v.link(href) { v =>
+                    if here == href || here.starts_with("${href}/") { v.attr("aria-current", if here == href { "page" } else { "true" }) }
+                    v.text(name)
+                }
+            }
+            v.link(REPO) { v => v.text("GitHub") }
+        }
+        v.el("button", class: "find") { v =>
+            v.attr("data-qikbar-open", "")
+            v.text("Search ")
+            v.kbd { v => v.text("⌘K") }
+        }
+        v.el("button", class: "mode", label: "Switch between light and dark") { v => v.attr("data-mode", "") }
+    }
+}
+
+priv fn links(title: str, items: [(str, str)], mut v: web.View<()>) {
+    v.nav(label: title) { v =>
+        v.p { v => v.text(title) }
+        for i in 0..items.len() {
+            let (href, name) = items[i]
+            v.link(href) { v => v.text(name) }
+        }
+    }
+}
+
+priv fn draw_foot(mut v: web.View<()>) {
+    v.footer(class: "foot") { v =>
+        v.div { v =>
+            v.p { v => v.text("Qikbar is free and open source under the MIT license.") }
+            v.p { v => v.text("This website counts visits anonymously, without cookies.") }
+        }
+        links("Product", [("/docs", "Documentation"), ("/extensions", "Extensions"), ("/themes", "Theme builder"), ("/demo", "Demo page")], mut v)
+        links("For agents", [("/prompt.txt", "Setup prompt"), ("/llms.txt", "llms.txt"), ("/llms-full.txt", "All docs in one file")], mut v)
+        links("Community", [
+            (REPO, "GitHub"),
+            ("https://www.npmjs.com/package/@qikbar/qikbar", "npm"),
+            ("${REPO}/issues", "Issues"),
+            ("${REPO}/blob/main/CONTRIBUTING.md", "Contributing"),
+            ("https://buymeacoffee.com/nearbycoder", "Buy me a coffee"),
+        ], mut v)
+    }
+}
+
+/// Text as JSON that is safe inside a `<script>`.
+pub fn quoted(text: str) -> str { std.json.encode(text.clone()).replace("<", "\\u003c") }
+
+/// Structured data: the breadcrumbs of a page, or on the landing page what Qikbar is.
+priv fn Site.facts(s: Site, p: Page) -> str {
+    if p.path == "/" {
+        return "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebSite\",\"name\":\"Qikbar\",\"url\":\"${s.origin}/\"},{\"@type\":\"SoftwareApplication\",\"name\":\"Qikbar\",\"url\":\"${s.origin}/\",\"description\":${quoted(p.description)},\"applicationCategory\":\"DeveloperApplication\",\"operatingSystem\":\"Any\",\"license\":\"https://opensource.org/license/mit\",\"offers\":{\"@type\":\"Offer\",\"price\":0,\"priceCurrency\":\"USD\"}}]}"
+    }
+    if p.crumbs.is_empty() { return "" }
+    let out = "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":["
+    for i in 0..p.crumbs.len() {
+        let (name, path) = p.crumbs[i]
+        if i > 0 { out.push(",") }
+        out.push("{\"@type\":\"ListItem\",\"position\":${i + 1},\"name\":${quoted(name)},\"item\":\"${s.origin}${path}\"}")
+    }
+    out.push("]}")
+    out
+}
+
+/// Tags every page has besides the usual ones.
+priv fn Site.tags(s: Site, p: Page) -> Vec<web.Head.Tag> {
+    let tags: Vec<web.Head.Tag> = [
+        script(THEME),
+        web.Head.Tag.attr(script(VISITS), "referrerpolicy", "no-referrer"),
+        web.Head.Tag.attr(web.Head.Tag.script("/q.js", false), "async", ""),
+        web.Head.Tag.script(s.assets.js, true),
+        web.Head.Tag.attr(web.Head.Tag.meta("theme-color", "#F2F1EF"), "media", "(prefers-color-scheme: light)"),
+        web.Head.Tag.attr(web.Head.Tag.meta("theme-color", "#0A0A0A"), "media", "(prefers-color-scheme: dark)"),
+    ]
+    let facts = s.facts(p)
+    if !facts.is_empty() { tags.push(web.Head.Tag.attr(script(facts), "type", "application/ld+json")) }
+    if !p.markdown.is_empty() {
+        tags.push(web.Head.Tag.attr(web.Head.Tag.link("alternate", p.markdown), "type", "text/markdown"))
+    }
+    tags
+}
+
+/// Adds a page: the head, the top, `body` in `<main>` and the footer.
+pub fn Site.page(s: Site, p: Page, mut out: web.build.Site, body: (mut web.View<()>) -> ()) {
+    let title = if p.path == "/" { p.title.clone() } else { "${p.title} · Qikbar" }
+    let canonical = if p.hidden { "" } else { "${s.origin}${p.path}" }
+    let image = "${s.origin}/og.png"
+    let head = web.Head {
+        title,
+        description: p.description,
+        canonical,
+        icons: web.Icons { ico: "/favicon.ico", svg: "/favicon.svg", apple: "/apple-touch-icon.png" },
+        manifest: "/site.webmanifest",
+        styles: [s.assets.css.clone()],
+        preload_fonts: [s.assets.font.clone()],
+        social: web.Social {
+            card: .LargeImage,
+            site_name: "Qikbar",
+            image,
+            image_width: 1200,
+            image_height: 630,
+            image_alt: "Qikbar: Cmd+K for any website",
+        },
+        noindex: p.hidden,
+        more: s.tags(p),
+    }
+    out.add_page(p.path, head) { v =>
+        draw_top(p.path, mut v)
+        v.main(id: "main", class: p.class) { v => body(mut v) }
+        draw_foot(mut v)
+    }
+}
+
+/// An icon from the shared sprite, or the text itself for an emoji.
+pub fn Site.icon(s: Site, name: str, mut v: web.View<()>) {
+    if name.is_empty() { return }
+    let b = name.byte(0)
+    if b >= 'a' && b <= 'z' {
+        v.html(web.Html.trusted("<svg class=\"i\" aria-hidden=\"true\"><use href=\"${s.assets.icons}#${escape(name)}\"/></svg>"))
+    } else {
+        v.el("span", class: "i", decorative: true) { v => v.text(name) }
+    }
+}
+
+/// One line of code with a copy button.
+pub fn copy_line(code: str, mut v: web.View<()>) {
+    v.div(class: "code") { v =>
+        v.pre { v =>
+            v.attr("tabindex", "0")
+            v.code { v => v.html(web.Html.trusted(highlight(code, "html"))) }
+        }
+        v.el("button") { v =>
+            v.attr("data-copy", "")
+            v.text("Copy")
+        }
+    }
+}

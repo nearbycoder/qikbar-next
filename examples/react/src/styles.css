@@ -1,9 +1,29 @@
-:root { font-family: system-ui, sans-serif; color-scheme: light dark; }
-html.dark body { background: #0b0b0d; color: #eee; }
-body { margin: 0; }
-header { display: flex; gap: 24px; align-items: center; padding: 14px 24px; border-bottom: 1px solid #8883; }
-nav { display: flex; gap: 4px; }
-nav button { border: 0; background: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; color: inherit; font: inherit; }
-nav button[aria-current='page'] { background: #8882; }
-.trigger { margin-left: auto; display: flex; gap: 24px; align-items: center; padding: 6px 10px; border: 1px solid #8884; border-radius: 8px; background: transparent; color: #888; cursor: pointer; font: inherit; }
-main { padding: 24px; max-width: 720px; }
+:root {
+  --ink: #0f0d0d;
+  --paper: #fff;
+  --fog: #f2f1ef;
+  --red: #c8142f;
+  color-scheme: light;
+  font: 16px/1.5 ui-monospace, Menlo, Consolas, monospace;
+}
+.dark {
+  --ink: #f2f2f2;
+  --paper: #161413;
+  --fog: #0a0a0a;
+  color-scheme: dark;
+}
+body { margin: 0; background: var(--fog); color: var(--ink); }
+header { display: flex; align-items: center; gap: 1.5rem; padding: .75rem 1.5rem; background: var(--paper); }
+nav { display: flex; gap: .25rem; }
+button { font: inherit; color: inherit; background: none; border: 0; border-radius: 6px; padding: .375rem .75rem; cursor: pointer; }
+button:hover { background: var(--fog); }
+button:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+[aria-current] { background: var(--red) !important; color: #fff; }
+.search { margin-left: auto; background: var(--fog); }
+main { max-width: 40rem; margin: 3rem auto; padding: 0 1.5rem; }
+h1 { font-size: 2.5rem; line-height: 1.1; letter-spacing: -.03em; margin: 0 0 1rem; }
+kbd { font: inherit; font-size: .8125em; padding: .125em .375em; border-radius: 4px; background: color-mix(in srgb, var(--ink) 10%, transparent); }
+table { width: 100%; margin-top: 2rem; border-collapse: collapse; background: var(--paper); font-variant-numeric: tabular-nums; }
+td { padding: .75rem 1rem; border-top: 1px solid var(--fog); }
+td:last-child { text-align: right; }
+@media (max-width: 40rem) { header { gap: .75rem; padding: .75rem; } header strong { display: none; } nav button { padding: .375rem .5rem; } }

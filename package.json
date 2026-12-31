@@ -2,16 +2,18 @@
   "name": "qikbar-monorepo",
   "private": true,
   "type": "module",
-  "workspaces": ["packages/*", "apps/*", "examples/*"],
+  "workspaces": ["packages/*", "examples/react"],
   "scripts": {
-    "build": "bun run --filter @qikbar/qikbar build && bun run --filter @qikbar/web build",
-    "build:lib": "bun run --filter @qikbar/qikbar build",
-    "dev": "bun run --filter @qikbar/web dev",
-    "test": "bun run --filter @qikbar/qikbar test",
-    "typecheck": "bun run --filter @qikbar/qikbar typecheck"
+    "build": "bun run build:engine && bun run build:ext && bun run build:lib && bun run build:site",
+    "build:engine": "bun engine/build.ts",
+    "build:lib": "bun packages/qikbar/build.ts",
+    "build:ext": "bun extensions/build.ts",
+    "build:site": "bun site/build.ts",
+    "dev": "bun site/build.ts --serve",
+    "test": "blood test engine && blood test site && blood test server && bun run --filter @qikbar/qikbar test && bun run test:ext && bun run test:docs",
+    "test:ext": "bun extensions/test.ts",
+    "test:docs": "bun site/content/check.ts",
+    "typecheck": "bun run --filter @qikbar/qikbar typecheck && bun run test:docs"
   },
-  "packageManager": "bun@1.4.2",
-  "overrides": {
-    "fflate": "^0.7.5"
-  }
+  "packageManager": "bun@1.4.2"
 }

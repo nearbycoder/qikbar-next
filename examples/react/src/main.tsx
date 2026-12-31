@@ -1,106 +1,77 @@
 import { StrictMode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { form, list, type Command, type Route } from '@qikbar/qikbar'
-import { calculator, shortcuts, themeSwitcher } from '@qikbar/qikbar/extensions'
-import { Qikbar, QikbarTrigger, useCommands } from '@qikbar/qikbar/react'
+import { Qikbar, useItems, type Item } from '@qikbar/qikbar/react'
 import './styles.css'
 
-type Page = 'home' | 'projects' | 'settings'
+const pages = ['Orders', 'Customers', 'Settings']
 
-const routes: Route[] = [
-  { path: 'home', title: 'Home', icon: 'home', shortcut: 'g h' },
-  { path: 'projects', title: 'Projects', icon: 'folder', shortcut: 'g p' },
-  { path: 'settings', title: 'Settings', icon: 'settings', shortcut: 'g s' },
+const seed = [
+  { id: 1042, name: 'Ada Lovelace', total: 128 },
+  { id: 1041, name: 'Grace Hopper', total: 64 },
+  { id: 1040, name: 'Alan Turing', total: 256 },
+  { id: 1039, name: 'Katherine Johnson', total: 32 },
 ]
 
-// Create extension instances once, outside components.
-const extensions = [calculator(), themeSwitcher(), shortcuts()]
-
-const projects = ['Apollo', 'Gemini', 'Mercury', 'Artemis'].map((name, i) => ({ id: String(i), name }))
-
 function App() {
-  const [page, setPage] = useState<Page>('home')
-  const [count, setCount] = useState(0)
-
-  const commands: Command[] = [
-    { title: 'Increment counter', icon: 'plus', shortcut: 'mod+i', run: () => setCount((c) => c + 1), section: 'Demo' },
-    {
-      title: 'Browse projects',
-      icon: 'layers',
-      section: 'Demo',
-      view: list({
-        title: 'Projects',
-        items: projects.map((p) => ({ title: p.name, icon: 'folder', run: () => setPage('projects') })),
-      }),
-    },
-    {
-      title: 'Rename workspace',
-      icon: 'pencil',
-      section: 'Demo',
-      view: form({
-        title: 'Rename workspace',
-        fields: [{ name: 'name', label: 'Name', required: true, defaultValue: 'Acme' }],
-        onSubmit: (v, ctx) => ctx.toast({ title: `Renamed to ${v.name}`, style: 'success' }),
-      }),
-    },
-  ]
+  const [page, setPage] = useState('Orders')
 
   return (
-    <div className="app">
+    <>
       <Qikbar
-        routes={routes}
-        commands={commands}
-        extensions={extensions}
-        navigate={(href) => setPage(href as Page)}
-        theme="linear"
+        items={[
+          ...pages.map((title) => ({ title, href: `/${title}`, icon: title === 'Settings' ? 'settings' : title === 'Orders' ? 'cart' : 'users', section: 'Pages' })),
+          { title: 'Toggle dark mode', icon: 'moon', shortcut: 'mod+shift+d', run: () => void document.documentElement.classList.toggle('dark') },
+          { title: 'Invite a teammate', icon: 'mail', args: [{ name: 'email', placeholder: 'Email' }], run: ({ args }) => ({ toast: `Invited ${args.email}` }) },
+        ]}
+        navigate={(href) => setPage(href.slice(1))}
+        launcher="touch"
       />
       <header>
         <strong>Acme</strong>
         <nav>
-          {routes.map((r) => (
-            <button key={r.path} onClick={() => setPage(r.path as Page)} aria-current={page === r.path ? 'page' : undefined}>
-              {r.title}
-            </button>
+          {pages.map((p) => (
+            <button key={p} aria-current={p === page ? 'page' : undefined} onClick={() => setPage(p)}>{p}</button>
           ))}
         </nav>
-        <QikbarTrigger className="trigger" label="Search…" />
+        <button className="search" data-qikbar-open>Search <kbd>⌘K</kbd></button>
       </header>
       <main>
-        {page === 'home' && <Home count={count} />}
-        {page === 'projects' && <Projects />}
-        {page === 'settings' && <h1>Settings</h1>}
+        <h1>{page}</h1>
+        {page === 'Orders' ? <Orders /> : <p>Nothing here yet. Press <kbd>⌘K</kbd> to go somewhere else.</p>}
       </main>
-    </div>
-  )
-}
-
-function Home({ count }: { count: number }) {
-  return (
-    <>
-      <h1>Home</h1>
-      <p>
-        Counter: <b>{count}</b>. Press <kbd>⌘K</kbd> and run “Increment counter”, or press <kbd>⌘I</kbd>.
-      </p>
     </>
   )
 }
 
-function Projects() {
-  // These commands exist only while this page is mounted.
-  useCommands(
-    projects.map((p) => ({ title: `Open ${p.name}`, icon: 'folder', section: 'This page', run: () => alert(p.name) })),
-    [],
-  )
+/** Its items are in the bar only while this page is shown, and always see the current orders. */
+function Orders() {
+  const [orders, setOrders] = useState(seed)
+
+  useItems(orders.map((o): Item => ({
+    id: `order-${o.id}`,
+    title: `Order ${o.id}`,
+    subtitle: o.name,
+    hint: `$${o.total}`,
+    icon: 'cart',
+    section: 'Orders',
+    run: ({ toast }) => {
+      setOrders(orders.filter((x) => x !== o))
+      toast({ title: `Shipped order ${o.id}`, kind: 'ok', undo: () => setOrders(orders) })
+    },
+  })))
+
   return (
     <>
-      <h1>Projects</h1>
-      <p>This page registers its own commands with <code>useCommands</code>. Open the bar to see them.</p>
+      <p>Press <kbd>⌘K</kbd>, type an order number or a name, and press <kbd>↵</kbd> to ship it.</p>
+      <table>
+        <tbody>
+          {orders.map((o) => (
+            <tr key={o.id}><td>{o.id}</td><td>{o.name}</td><td>${o.total}</td></tr>
+          ))}
+        </tbody>
+      </table>
     </>
   )
 }
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)

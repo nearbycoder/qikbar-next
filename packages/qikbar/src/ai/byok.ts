@@ -1,165 +1,76 @@
-import { defineExtension } from '../core/define.js'
-import { defaultStorage } from '../core/storage.js'
-import type { AIEvent, AIProvider, AIRequest, Extension, StorageAdapter } from '../core/types.js'
-import { anthropic, gemini, openai } from './providers.js'
+import type { AIProvider, FormView } from '../types.js'
+import { claude } from './claude.js'
+import { gemini } from './gemini.js'
+import { openai } from './openai.js'
 
-export type ByokVendor = 'anthropic' | 'openai' | 'gemini' | 'openai-compatible'
-
-export interface ByokSettings {
-  vendor: ByokVendor
-  apiKey: string
-  model?: string
-  baseURL?: string
+const VENDORS = {
+  claude: 'Claude',
+  openai: 'OpenAI',
+  gemini: 'Gemini',
+  other: 'Other (OpenAI-compatible)',
 }
+
+export type Vendor = keyof typeof VENDORS
 
 export interface ByokOptions {
-  /** Vendors offered in settings. Default: all. */
-  vendors?: ByokVendor[]
-  /** Storage key. Default `"qikbar:byok"`. */
-  key?: string
-  storage?: StorageAdapter
+  /** Which services to offer. Default: all. */
+  vendors?: Vendor[]
+  /** `localStorage` key. Default `"qik:key"`. */
+  id?: string
 }
 
-const LABELS: Record<ByokVendor, string> = {
-  anthropic: 'Anthropic (Claude)',
-  openai: 'OpenAI',
-  gemini: 'Google Gemini',
-  'openai-compatible': 'OpenAI-compatible (OpenRouter, Groq, Ollama…)',
-}
+/** Https only, except on this machine. */
+const badUrl = (url: string) =>
+  url && !/^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1|\[::1\])([:/]|$))/.test(url) ? 'Use an https:// address.' : undefined
 
-function validBaseURL(raw: string | undefined): string | undefined {
-  const s = raw?.trim()
-  if (!s) return undefined
-  let u: URL
-  try {
-    u = new URL(s)
-  } catch {
-    return 'Enter a valid URL (e.g. https://api.openai.com/v1).'
+/** "Bring your own key": users enter their key once. It is kept in their browser and sent only to the service they picked. */
+export function byok(o: ByokOptions = {}): AIProvider {
+  const id = o.id ?? 'qik:key'
+  const vendors = o.vendors ?? (Object.keys(VENDORS) as Vendor[])
+  const read = (): Record<string, string> | undefined => {
+    try {
+      return JSON.parse(localStorage.getItem(id)!) ?? undefined
+    } catch {}
   }
-  const local = u.hostname === 'localhost' || u.hostname === '127.0.0.1' || u.hostname === '[::1]'
-  if (u.protocol !== 'https:' && !(u.protocol === 'http:' && local)) {
-    return 'Base URL must use https:// (or http:// for localhost).'
-  }
-  return undefined
-}
-
-function read(storage: StorageAdapter, key: string): ByokSettings | undefined {
-  try {
-    const raw = storage.getItem(key)
-    return raw ? (JSON.parse(raw) as ByokSettings) : undefined
-  } catch {
-    return undefined
-  }
-}
-
-/**
- * "Bring your own key": your users paste their own API key, stored only in their
- * browser. Pair with `byok.settings()` so they can configure it from the bar.
- *
- * ```ts
- * createQikbar({ ai: byok(), extensions: [byok.settings()] })
- * ```
- */
-export const byok = /* @__PURE__ */ Object.assign(function byok(options: ByokOptions = {}): AIProvider {
-  const storage = options.storage ?? defaultStorage()
-  const key = options.key ?? 'qikbar:byok'
   return {
     id: 'byok',
     get model() {
-      return read(storage, key)?.model
+      return read()?.model
     },
-    async *stream(req: AIRequest): AsyncIterable<AIEvent> {
-      const s = read(storage, key)
-      if (!s?.apiKey && s?.vendor !== 'openai-compatible') {
-        yield { type: 'error', error: 'Add your AI API key first: search for “AI Settings” in the command bar.' }
-        yield { type: 'done', message: { role: 'assistant', content: '' } }
-        return
+    setup(edit): FormView | undefined {
+      const now = read()
+      if (now && !edit) return
+      return {
+        title: 'AI key',
+        form: [
+          { name: 'vendor', label: 'Service', type: 'select', options: vendors.map((value) => ({ value, title: VENDORS[value] })), value: now?.vendor ?? vendors[0] },
+          {
+            name: 'key', label: 'API key', type: 'password', optional: true, value: now?.key,
+            help: 'Stays in this browser and is sent only to the service. Leave empty to remove it.',
+            check: (key, v) => (!key && !now && v.vendor !== 'other' ? 'Enter your key.'
+              : key && key === now?.key && v.vendor !== now?.vendor ? `This key is for ${VENDORS[now!.vendor as Vendor]}.` : undefined),
+          },
+          { name: 'model', label: 'Model', optional: true, value: now?.model, placeholder: 'Default', check: (m, v) => (!m && v.vendor === 'other' ? 'Enter a model name.' : undefined) },
+          ...(vendors.includes('other')
+            ? [{
+                name: 'url', label: 'Address', optional: true, value: now?.url, placeholder: 'http://localhost:11434/v1',
+                check: (url: string, v: Record<string, any>) => (v.vendor !== 'other' ? undefined : url ? badUrl(url) : 'Enter the address of the API.'),
+              }]
+            : []),
+        ],
+        submit(v) {
+          if (v.key || v.vendor === 'other') localStorage.setItem(id, JSON.stringify(v))
+          else localStorage.removeItem(id)
+        },
       }
-      const urlErr = s.vendor === 'openai-compatible' ? validBaseURL(s.baseURL) : undefined
-      if (urlErr) {
-        yield { type: 'error', error: urlErr }
-        yield { type: 'done', message: { role: 'assistant', content: '' } }
-        return
-      }
-      const provider =
-        s.vendor === 'anthropic'
-          ? anthropic({ apiKey: s.apiKey, model: s.model || undefined })
-          : s.vendor === 'gemini'
-            ? gemini({ apiKey: s.apiKey, model: s.model || undefined })
-            : openai({ apiKey: s.apiKey || undefined, model: s.model || undefined, baseURL: s.baseURL?.trim() || undefined })
-      yield* provider.stream(req)
+    },
+    async *stream(req) {
+      const s = read()
+      if (!s) throw new Error('Add your AI key first.')
+      const options = { key: s.key || undefined, model: s.model || undefined }
+      const url = s.url?.replace(/\/+$/, '')
+      if (s.vendor === 'other' && (!url || badUrl(url))) throw new Error('Check the address in the AI settings.')
+      yield* (s.vendor === 'claude' ? claude(options) : s.vendor === 'gemini' ? gemini(options) : openai(s.vendor === 'other' ? { ...options, url } : options)).stream(req)
     },
   }
-}, {
-  /** An extension with an "AI Settings" command where users enter their own key. */
-  settings: settingsExtension,
-})
-
-function settingsExtension(options: ByokOptions = {}): Extension {
-  const storage = options.storage ?? defaultStorage()
-  const key = options.key ?? 'qikbar:byok'
-  const vendors = options.vendors ?? (Object.keys(LABELS) as ByokVendor[])
-  return defineExtension({
-    name: 'qikbar-ai-settings',
-    title: 'AI',
-    icon: 'key',
-    commands: [
-      {
-        name: 'settings',
-        title: 'AI Settings',
-        subtitle: 'Use your own API key',
-        keywords: ['api key', 'openai', 'anthropic', 'claude', 'gemini', 'model', 'byok'],
-        icon: 'key',
-        view: () => {
-          const current = read(storage, key)
-          return {
-            type: 'form',
-            title: 'AI Settings',
-            submitLabel: 'Save',
-            fields: [
-              {
-                name: 'vendor',
-                label: 'Provider',
-                type: 'select',
-                options: vendors.map((v) => ({ title: LABELS[v], value: v })),
-                defaultValue: current?.vendor ?? vendors[0],
-              },
-              {
-                name: 'apiKey',
-                label: 'API key',
-                type: 'password',
-                placeholder: 'Stored only in this browser',
-                defaultValue: current?.apiKey ?? '',
-                description: 'Your key never leaves your browser except to call the provider directly.',
-              },
-              { name: 'model', label: 'Model', placeholder: 'Leave empty for the default', defaultValue: current?.model ?? '' },
-              {
-                name: 'baseURL',
-                label: 'Base URL',
-                placeholder: 'Only for OpenAI-compatible APIs',
-                defaultValue: current?.baseURL ?? '',
-                validate: (value) => validBaseURL(typeof value === 'string' ? value : ''),
-              },
-            ],
-            onSubmit(values, ctx) {
-              storage.setItem(key, JSON.stringify(values))
-              ctx.toast({ title: 'AI settings saved', style: 'success' })
-            },
-          }
-        },
-      },
-      {
-        name: 'clear',
-        title: 'Remove AI API Key',
-        icon: 'trash',
-        keywords: ['byok', 'api key'],
-        searchOnly: true,
-        async run(ctx) {
-          if (!(await ctx.confirm({ title: 'Remove your API key?', destructive: true, confirmLabel: 'Remove' }))) return false
-          storage.removeItem(key)
-          ctx.toast({ title: 'API key removed', style: 'success' })
-        },
-      },
-    ],
-  })
 }

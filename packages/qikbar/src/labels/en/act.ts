@@ -1,0 +1,23 @@
+/** For `ui-act.ts`, and for the views that open after it. */
+export const act = {
+  failed: 'Something went wrong',
+  openTab: 'Open in new tab',
+  copy: 'Copy',
+  copied: 'Copied',
+  copyLink: 'Copy link',
+  copyFailed: 'Couldn’t copy',
+  pin: 'Pin',
+  unpin: 'Unpin',
+  alias: 'Alias',
+  aliasHelp: 'Type it to find “{x}” first',
+  aliasTaken: '“{x}” is already in use',
+  removeAlias: 'Remove alias',
+  forget: 'Forget',
+  mark: 'Select',
+  markAll: 'Select all',
+  undo: 'Undo',
+  cancel: 'Cancel',
+  confirm: 'Confirm',
+  save: 'Save',
+  saved: 'Saved',
+}

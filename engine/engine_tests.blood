@@ -1,0 +1,176 @@
+/// Tests for the search engine: known rankings, then properties over random text.
+namespace qik.engine
+
+priv fn units(text: str) -> Vec<u16> {
+    [b.to_u16() for b in std.bytes.of_str(text)]
+}
+
+/// How well `word` fits `text`, and the places it matched as `1`s.
+priv fn fitted(text: [u16], word: [u16]) -> (f32, Vec<u32>) {
+    let n = text.len()
+    let marks = n * word.len() * 3 + 1
+    let mem: Vec<u32> = Vec.filled(marks + n, 0)
+    let score = fit(text, word, mut mem, 0, marks)
+    (score, mem.slice(marks, marks + n))
+}
+
+priv fn fits(text: str, word: str) -> f32 {
+    fitted(units(text), units(word)).0
+}
+
+/// What the host hands to `search`.
+priv struct Input {
+    text: Vec<u16>
+    mem: Vec<u32>
+    heap: Vec<u64>
+    count: u32
+    scratch: u32
+    results: u32
+}
+
+/// The numbers of the items `search` found.
+priv fn Input.found(s: Input, hits: u32) -> Vec<u32> {
+    let at = s.results.to_u64()
+    let out: Vec<u32> = []
+    for _ in 0..hits.to_u64() {
+        out.push(s.mem[at])
+        at += 3 + s.mem[at + 2].to_u64()
+    }
+    out
+}
+
+/// Lay out titles (`|` splits off keywords) and a query as the host does.
+priv fn input(items: Vec<str>, query: str, limit: u64) -> Input {
+    let text: Vec<u16> = []
+    let mem: Vec<u32> = Vec.filled(items.len() * 3 + 9, 0)
+    let widest: u64 = 0
+    for i in 0..items.len() + 2 {
+        let at = if i == 0 { 0 } else { (i + 1) * 3 }
+        if i == items.len() + 1 { break }
+        mem[at + 1] = mem.len().to_u32()
+        let parts: Vec<str> = if i > 0 {
+            items[i - 1].split("|")
+        } else if query.contains(" ") {
+            "${query} ${query}".split(" ")
+        } else { [query.clone()] }
+        for k in 0..parts.len() {
+            // The query is one field with all of it, then one for each word.
+            if i == 0 && k > 0 && k < parts.len() / 2 { continue }
+            let part = if i == 0 && k == 0 { units(query) } else { units(parts[k]) }
+            let mask: u32 = 0
+            for c in part {
+                if c > 32 { mask = mask | (1u32 << (c.to_u32() & 31)) }
+            }
+            mem.push(mask)
+            mem.push(text.len().to_u32() * 8 + (if i > 0 && k > 0 { 1 } else { 0 }))
+            mem[at] = mem[at] | mask
+            widest = std.num.max(widest, part.len())
+            for c in part { text.push(c) }
+        }
+        if i == 0 {
+            mem[4] = mem.len().to_u32()
+            // Ends the query.
+            mem.push(0)
+            mem.push(text.len().to_u32() * 8)
+        }
+    }
+    mem[items.len() * 3 + 7] = mem.len().to_u32()
+    mem.push(0)
+    mem.push(text.len().to_u32() * 8)
+    let scratch = mem.len()
+    let results = scratch + query.len() * widest * 3
+    for _ in scratch..results + widest + limit * (query.len() + 3) { mem.push(7) }
+    Input { text, mem, heap: Vec.filled(limit, 0), count: items.len().to_u32() + 2, scratch: scratch.to_u32(), results: results.to_u32() }
+}
+
+test "a better place scores higher" {
+    assert fits("Settings", "settings") == 1.0
+    assert fits("Settings", "set") > fits("Account Settings", "set")
+    assert fits("Account Settings", "set") > fits("Reset", "set")
+    assert fits("Reset", "set") > fits("Sales Export", "set")
+    assert fits("Sale", "settings") == 0.0
+    assert fits("getUserAccount", "ua") > fits("quality", "ua")
+    assert fits("parseHTMLDocument", "doc") > fits("parsehtmldocument", "doc")
+    assert fits("Create Pull Request", "cpr") > fits("Create Project", "cpr")
+    assert fits("New File", "new") > fits("Newsletter", "new")
+}
+
+test "marks prefer word starts" {
+    assert fitted(units("Settings > Git Status"), units("gs")).1.slice(11, 16) == [1, 0, 0, 0, 1]
+    assert fitted(units("Open Billing"), units("bil")).1.slice(4, 9) == [0, 1, 1, 1, 0]
+}
+
+test "search ranks titles over keywords, and words in any order" {
+    let items: Vec<str> = ["Sales report", "Settings|options", "Account Settings|profile", "Git Status", "Options"]
+    let cases: Vec<(str, Vec<u32>)> = [
+        ("set", [1, 2])
+        ("options", [4, 1])
+        ("settings account", [2])
+        ("profile acc", [2])
+        ("zzz", [])
+    ]
+    for (query, want) in cases {
+        let s = input(items, query, 5)
+        let hits = search(s.text, mut s.mem, mut s.heap, s.count, s.scratch, s.results)
+        assert s.found(hits) == want
+    }
+}
+
+test "equal matches keep their order, whatever the limit" {
+    let items: Vec<str> = ["Tab a", "Tab b", "Tab c", "Tab d", "Tab e", "Tab f"]
+    for limit in 1..=6 {
+        let s = input(items, "tab", limit)
+        let hits = search(s.text, mut s.mem, mut s.heap, s.count, s.scratch, s.results)
+        assert s.found(hits) == [i.to_u32() for i in 0..limit]
+    }
+}
+
+/// Whether the characters of `word` are in `text` in this order.
+priv fn contains(text: Vec<u16>, word: Vec<u16>) -> bool {
+    let k: u64 = 0
+    for c in text {
+        if k < word.len() && lower(c, word[k]) == word[k] { k += 1 }
+    }
+    k == word.len()
+}
+
+priv fn random(mut t: std.Tape, letters: str, most: u64) -> str {
+    let out = ""
+    for _ in 0..t.pick(most) + 1 {
+        let i = t.pick(letters.len())
+        out.push(letters[i..i + 1])
+    }
+    out
+}
+
+test "every match is marked once, in order, and spells the word" (seed: u64, mut t: std.Tape) {
+    for _ in 0..50 {
+        let text = units(random(mut t, "abcABC -1", 24))
+        let word = units(random(mut t, "abc1", 5))
+        let (score, marks) = fitted(text, word)
+        if !contains(text, word) {
+            assert score == 0.0
+            continue
+        }
+        assert score <= 1.0 && (score == 1.0) == (text.len() == word.len())
+        let spelled: Vec<u16> = []
+        for i in 0..text.len() {
+            if marks[i] == 1 { spelled.push(text[i]) }
+        }
+        assert spelled.len() == word.len() && contains(spelled, word)
+    }
+}
+
+test "a lower limit only cuts the list" (seed: u64, mut t: std.Tape) {
+    for _ in 0..10 {
+        let items: Vec<str> = []
+        for _ in 0..t.pick(30) + 1 { items.push(random(mut t, "abcABC |", 12)) }
+        let query = random(mut t, "abc", 3)
+        let limit = t.pick(items.len()) + 1
+        let all = input(items, query, items.len())
+        let some = input(items, query, limit)
+        let every = all.found(search(all.text, mut all.mem, mut all.heap, all.count, all.scratch, all.results))
+        let best = some.found(search(some.text, mut some.mem, mut some.heap, some.count, some.scratch, some.results))
+        assert best == every.slice(0, std.num.min(limit, every.len()))
+    }
+}

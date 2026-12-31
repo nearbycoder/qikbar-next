@@ -1,0 +1,69 @@
+/// qikbar.com's web server. It loads `site/dist` into memory at start and answers every request
+/// from there, so a request can never reach the file system.
+///
+/// `PORT` (default 3000) is where it listens, on every interface. `SITE_URL` turns on the redirect
+/// from `www.` to the bare domain. The first argument is the directory to serve.
+namespace server
+
+priv fn port_from(value: Option<str>) -> u16 fails { std.Malformed, std.Overflow } {
+    let .Some(text) = value else { return 3000 }
+    let n = std.num.parse_u64(text)?
+    if n == 0 || n > 65535 { fail std.Overflow {} }
+    n.to_u16()
+}
+
+/// The host of `https://example.com/`, in lower case and without `www.` or a port.
+pub fn host_of(site_url: str) -> str {
+    let lower = std.text.ascii_lower_str(site_url)
+    let start = if (try lower.find("://")) is .Ok(at) { at + 3 } else { 0 }
+    let rest = lower[start..lower.len()]
+    let end = rest.find("/") ?? rest.len()
+    let host = rest[0..end]
+    let colon = host.find(":") ?? host.len()
+    let bare = host[0..colon]
+    if bare.starts_with("www.") { bare[4..bare.len()].clone() } else { bare.clone() }
+}
+
+priv fn run() needs { std.sys.Host } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let args = std.os.args()
+    let dir = if args.len() > 0 { args[0].clone() } else { "site/dist" }
+    let port = port_from(std.sys.Env.var("PORT"))?
+    let site = Site.load(dir)?
+    site.host = host_of(std.sys.Env.var("SITE_URL") ?? "")
+
+    let signals = std.sys.Signals.open([.Int, .Term])?
+    defer signals.close() ?? ()
+    let listener = http.listen_on(http.ANY_ADDR, port)?
+    defer { std.sys.Net.close(move listener) ?? () }
+    std.sys.Stdio.eprintln("http://localhost:${port} (${site.files.len()} files)")
+    let options = http.ServeOptions {
+        config: http.Config {
+            max_body: 1,
+            idle_ms: 20_000,
+            read_progress_ms: 10_000,
+            write_ms: 30_000,
+            max_requests: 10_000,
+            queue_at_cap: true,
+        },
+        max_conns: 4096,
+    }
+    http.serve_on_signals_handler_plain(listener, mut site, signals, options)?
+}
+
+priv fn stop(why: str) -> u8 needs { std.sys.Stdio } {
+    std.sys.Stdio.eprintln("server: ${why}")
+    1
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        try {
+            run()?
+            0u8
+        } catch {
+            std.sys.IoError { kind, path } => stop("${path}: ${kind}")
+            std.Malformed { .. } => stop("PORT is not a number")
+            std.Overflow { .. } => stop("PORT is out of range")
+        }
+    }
+}

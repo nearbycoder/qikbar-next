@@ -1,0 +1,173 @@
+namespace server
+
+priv fn sample() -> Site {
+    let s = Site.empty()
+    s.host = "qikbar.com"
+    s.add("/index.html", b"<h1>Home</h1>".to_vec(), .Some(b"BR".to_vec()), .Some(b"GZ".to_vec()))
+    s.add("/docs/index.html", b"docs".to_vec(), .None, .None)
+    s.add("/docs/theming/index.html", b"theming".to_vec(), .None, .None)
+    s.add("/docs/theming.md", b"# Theming".to_vec(), .None, .None)
+    s.add("/404.html", b"lost".to_vec(), .None, .None)
+    s.add("/q.js", b"boot()".to_vec(), .None, .None)
+    s.add("/assets/site.0123456789ab.css", b"a{}".to_vec(), .None, .None)
+    s.add_moved("/docs/styling /docs/theming\n/playground /themes\n")
+    s
+}
+
+/// The answer to one request as text.
+priv fn ask(mut s: Site, request: str) -> str fails { http.Rejected } {
+    let rx = std.bytes.of_str(request)
+    let head = http.parse_head(rx, rx.len())?
+    let tx = std.bytes.Bytes.new()
+    let req = http.WireRequest { head, body: std.bytes.Span { off: rx.len().to_u32(), len: 0 } }
+    if s.check_head(head, rx, b"", mut tx) { s.handle(req, rx, b"", false, mut tx) }
+    std.text.from_utf8_lossy(tx.view_of())
+}
+
+priv fn get(mut s: Site, path: str, headers: str = "") -> str fails { http.Rejected } {
+    ask(mut s, "GET ${path} HTTP/1.1\r\nHost: localhost\r\n${headers}\r\n")?
+}
+
+test "pages answer their clean address" {
+    let s = sample()
+    assert get(mut s, "/")?.ends_with("<h1>Home</h1>")
+    assert get(mut s, "/docs/theming")?.ends_with("\r\n\r\ntheming")
+    assert get(mut s, "/docs/theming/")?.ends_with("\r\n\r\ntheming")
+    assert get(mut s, "/docs/theming?from=mail")?.ends_with("\r\n\r\ntheming")
+    assert get(mut s, "/docs/them%69ng")?.ends_with("\r\n\r\ntheming")
+    assert get(mut s, "/docs/theming.md")?.contains("text/markdown")
+}
+
+test "the best encoding the client accepts is sent" {
+    let s = sample()
+    assert get(mut s, "/", "Accept-Encoding: gzip, deflate, br, zstd\r\n")?.ends_with("BR")
+    assert get(mut s, "/", "Accept-Encoding: gzip\r\n")?.ends_with("GZ")
+    assert get(mut s, "/", "Accept-Encoding: br;q=0, gzip;q=0.5\r\n")?.ends_with("GZ")
+    let plain = get(mut s, "/", "Accept-Encoding: identity\r\n")?
+    assert plain.ends_with("<h1>Home</h1>")
+    assert plain.contains("Vary: Accept-Encoding\r\n")
+    assert !plain.contains("Content-Encoding")
+    assert !accepts(b"", "br")
+    assert !accepts(b"brotli", "br")
+    assert accepts(b"GZIP ; q=1.0", "gzip")
+    assert !accepts(b"gzip;q=0.000", "gzip")
+}
+
+test "a matching ETag answers 304 without a body" {
+    let s = sample()
+    let first = get(mut s, "/", "Accept-Encoding: br\r\n")?
+    let at = first.find("ETag: ")? + 6
+    let etag = first[at..first.find_from("\r\n", at)?].clone()
+    assert etag.ends_with("-br\"")
+    let again = get(mut s, "/", "Accept-Encoding: br\r\nIf-None-Match: \"x\", W/${etag}\r\n")?
+    assert again.starts_with("HTTP/1.1 304")
+    assert again.ends_with("\r\n\r\n")
+    assert again.contains("ETag: ${etag}")
+    // Each encoding has its own tag.
+    assert get(mut s, "/", "If-None-Match: ${etag}\r\n")?.starts_with("HTTP/1.1 200")
+}
+
+test "HEAD sends the headers of GET and no body" {
+    let s = sample()
+    let reply = ask(mut s, "HEAD / HTTP/1.1\r\nHost: localhost\r\n\r\n")?
+    assert reply.contains("Content-Length: 13\r\n")
+    assert reply.ends_with("\r\n\r\n")
+}
+
+test "files used by other websites are readable from them" {
+    let s = sample()
+    let boot = get(mut s, "/q.js")?
+    assert boot.contains("Access-Control-Allow-Origin: *\r\n")
+    assert boot.contains("Cross-Origin-Resource-Policy: cross-origin\r\n")
+    assert !get(mut s, "/")?.contains("Access-Control-Allow-Origin")
+}
+
+test "caching" {
+    let s = sample()
+    assert get(mut s, "/assets/site.0123456789ab.css")?.contains("immutable")
+    assert get(mut s, "/")?.contains("Cache-Control: no-cache\r\n")
+    assert get(mut s, "/q.js")?.contains("Cache-Control: public, max-age=300\r\n")
+}
+
+test "nothing outside the site is reachable" {
+    let s = sample()
+    let tries = [
+        "/../etc/passwd", "/..%2f..%2fetc/passwd", "/%2e%2e/%2e%2e/etc/passwd", "/docs/../../server/main.blood",
+        "/.bw-manifest", "/_moved", "//etc/passwd", "/docs%00", "/%ff%fe",
+    ]
+    for i in 0..tries.len() {
+        let reply = get(mut s, tries[i]) catch { http.Rejected { .. } => "HTTP/1.1 404" }
+        assert reply.starts_with("HTTP/1.1 404")
+    }
+    // The parser already refuses a broken escape; the server would too.
+    let broken = get(mut s, "/%zz") catch { http.Rejected { .. } => "HTTP/1.1 400" }
+    assert broken.starts_with("HTTP/1.1 400")
+}
+
+test "other methods are refused" {
+    let s = sample()
+    let reply = ask(mut s, "POST / HTTP/1.1\r\nHost: localhost\r\nContent-Length: 5\r\n\r\n")?
+    assert reply.starts_with("HTTP/1.1 405")
+    assert reply.contains("Allow: GET, HEAD\r\n")
+    assert reply.contains("Connection: close\r\n")
+}
+
+test "old addresses and www move for good" {
+    let s = sample()
+    let old = get(mut s, "/docs/styling")?
+    assert old.starts_with("HTTP/1.1 301")
+    assert old.contains("Location: /docs/theming\r\n")
+    assert get(mut s, "/docs/styling/")?.contains("Location: /docs/theming\r\n")
+    assert get(mut s, "/docs/styling//")?.starts_with("HTTP/1.1 404")
+    let www = ask(mut s, "GET /docs?a=1 HTTP/1.1\r\nHost: WWW.qikbar.com:80\r\n\r\n")?
+    assert www.contains("Location: https://qikbar.com/docs?a=1\r\n")
+    // A target may be a whole address, whose host doesn't matter.
+    let whole = ask(mut s, "GET http://evil.example/docs?a=1 HTTP/1.1\r\nHost: www.qikbar.com\r\n\r\n")?
+    assert whole.contains("Location: https://qikbar.com/docs?a=1\r\n")
+    assert ask(mut s, "GET http://evil.example HTTP/1.1\r\nHost: www.qikbar.com\r\n\r\n")?.contains("Location: https://qikbar.com/\r\n")
+    // Any other host is served as it is, so a forged one can't steer the redirect.
+    assert ask(mut s, "GET / HTTP/1.1\r\nHost: www.evil.example\r\n\r\n")?.starts_with("HTTP/1.1 200")
+    assert host_of("https://www.Qikbar.com:443/x") == "qikbar.com"
+    assert host_of("qikbar.com") == "qikbar.com"
+    assert host_of("") == ""
+}
+
+test "pages carry a content policy and HTTPS is remembered behind the proxy" {
+    let s = sample()
+    let page = get(mut s, "/", "X-Forwarded-Proto: https\r\n")?
+    assert page.contains("Content-Security-Policy: default-src 'self'")
+    assert page.contains("Strict-Transport-Security: ")
+    assert get(mut s, "/", "X-Forwarded-Proto: https, http\r\n")?.contains("Strict-Transport-Security: ")
+    assert ask(mut s, "POST / HTTP/1.1\r\nHost: localhost\r\nX-Forwarded-Proto: https\r\n\r\n")?.contains("Strict-Transport-Security: ")
+    assert !get(mut s, "/", "X-Forwarded-Proto: http, https\r\n")?.contains("Strict-Transport-Security")
+    assert !get(mut s, "/")?.contains("Strict-Transport-Security")
+    assert !get(mut s, "/q.js")?.contains("Content-Security-Policy")
+}
+
+test "the health check answers" {
+    let s = sample()
+    assert get(mut s, "/healthz")?.ends_with("ok")
+}
+
+test "a missing page is a 404 with the site's own page" {
+    let s = sample()
+    let reply = get(mut s, "/nope", "If-None-Match: *\r\n")?
+    assert reply.starts_with("HTTP/1.1 404")
+    assert reply.ends_with("lost")
+}
+
+test "the interface of an earlier release leads to the current one" {
+    let s = sample()
+    s.add("/q.js", b"import(new URL(\"q/0123abcd/ui.js\",I).href)".to_vec(), .None, .None)
+    s.add("/q/0123abcd/ui.js", b"ui".to_vec(), .None, .None)
+    s.add("/q/0123abcd/chat.js", b"chat".to_vec(), .None, .None)
+    assert get(mut s, "/q/0123abcd/ui.js")?.contains("immutable")
+    // A release that is kept answers itself, and is never the current one.
+    s.add("/q/89abcdef/ui.js", b"kept".to_vec(), .None, .None)
+    assert get(mut s, "/q/89abcdef/ui.js")?.ends_with("kept")
+    let old = get(mut s, "/q/ffffffff/ui.js")?
+    assert old.starts_with("HTTP/1.1 307")
+    assert old.contains("Location: /q/0123abcd/ui.js\r\n")
+    assert old.contains("Access-Control-Allow-Origin: *\r\n")
+    assert get(mut s, "/q/ffffffff/chat.js")?.starts_with("HTTP/1.1 404")
+}

@@ -1,31 +1,31 @@
 name: Propose an extension
-description: Suggest an extension for the Qikbar registry (installable with `npx @qikbar/qikbar add`).
+description: Suggest an extension for the marketplace.
 title: 'Extension: '
 labels: ['extension']
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for building on Qikbar! Registry extensions are single files that import only from `@qikbar/qikbar`, so `npx @qikbar/qikbar add <name>` can copy them into any project. See [Registry & CLI](https://qikbar.com/docs/extension-registry).
+        An extension is one file that imports nothing. [How to write one](https://github.com/nearbycoder/qikbar-next/blob/main/extensions/README.md).
   - type: input
     id: name
     attributes:
       label: Name
-      description: kebab-case, unique (e.g. `linear-issues`)
+      description: Lowercase words joined by dashes, such as `linear-issues`
     validations:
       required: true
   - type: textarea
     id: what
     attributes:
       label: What does it do?
-      description: The commands, sources and AI tools it adds, and a query that shows it off.
+      description: Its commands and answers, and a search that shows it off.
     validations:
       required: true
   - type: input
     id: services
     attributes:
       label: External services
-      description: APIs it calls, and whether it needs a key (use preferences for keys).
+      description: The APIs it calls, and whether they need a key.
   - type: input
     id: link
     attributes:
@@ -36,5 +36,5 @@ body:
     attributes:
       label: Checklist
       options:
-        - label: It's one file using `defineExtension()` and only imports `@qikbar/qikbar`.
+        - label: It's one file that imports nothing.
         - label: It doesn't send data anywhere the user wouldn't expect.

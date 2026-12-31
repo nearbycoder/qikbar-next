@@ -1,0 +1,5 @@
+{
+  "about": "Version 0.2.2 from npm: `import { createQikbar }` bundled with esbuild (splitting, minify), then Brotli 11, in bytes. `boot` is what a page loads first, `ui` the interface chunk with its search.",
+  "boot": 3006,
+  "ui": 38450
+}

@@ -1,0 +1,30 @@
+Add Qikbar, a command bar (Cmd+K), to this project.
+
+Qikbar is a free, open-source library without dependencies (npm: @qikbar/qikbar). First read https://qikbar.com/llms-full.txt, which has all of its docs. The API is version 1.0: `qikbar({ items, sources, use, navigate })`. Ignore what you remember of createQikbar, routes or commands; that was 0.x. If the project uses 0.x, follow https://qikbar.com/docs/migrating.md instead of step 1.
+
+1. Install it.
+   - In a project with a package.json, run `npx @qikbar/qikbar --yes`. Without --yes it waits for an answer. It finds the framework, installs the package, writes a file with the pages it found as items, and loads that file from the layout. Read what it changed.
+   - In a plain HTML site, or when you can't add packages, put this line before </body> on every page: <script src="https://qikbar.com/q.js" async></script>. It lists the links in nav, header and aside. Then go to step 5.
+   - If the command can't set up this project, install @qikbar/qikbar with the project's own package manager. Mount it once, near the root, in the browser only. Use <Qikbar> from @qikbar/qikbar/react, /vue or /solid, start() from @qikbar/qikbar/svelte, or qikbar() from @qikbar/qikbar. https://qikbar.com/docs/frameworks.md has code for each.
+
+2. Fill in the items.
+   - Correct the pages that were found: a clear title, an icon, `keywords` with other words people may type, and a `section` for each group. Leave out pages that need an id or are not for visitors.
+   - Pass the router's navigate function as `navigate`, so links don't reload the page.
+   - Add an item with `run` for each main action, such as create, invite, sign out or switch theme. Call the functions the app already has. Ask for one or two values with `args`, and for more with a form.
+   - Mark the action of an item that deletes something with `danger: true`, or ask with `confirm`. Better, offer `undo` in the toast.
+   - Hide what the user may not do with `when`. The server still has to check.
+   - Icon names are listed in https://qikbar.com/docs/api.md. TypeScript checks them.
+
+3. Add a source for each main kind of record people look for, such as customers or orders. Call the app's existing API with the query and pass on `signal`. Skip this when there is no such API.
+
+4. Match the design. `theme: 'auto'`, which the command in step 1 sets, reads the font, colors and corners from the page. If the app has design tokens, name them instead in its CSS, such as `:root { --qik-accent: var(--brand) }`: --qik-accent, --qik-bg, --qik-fg, --qik-danger, --qik-font and --qik-radius. With the script tag, add data-theme="auto".
+
+5. Add a visible button with the attribute data-qikbar-open to the header. Phones have no Cmd+K.
+
+6. Set up AI only if the user asks for it, or if the project already calls a model on its server. Follow https://qikbar.com/docs/ai.md. Keep the key on the server, and connect `authorize` to the app's own sign-in check.
+
+7. If the project sends a Content-Security-Policy, add what https://qikbar.com/docs/production.md lists.
+
+8. Run the type checker and the build and fix the errors. If you can use a browser, open a page, press Cmd+K or Ctrl+K, search for an item and run it. Then list the files you changed and what is left for the user to decide.
+
+Keep the change small and in the style of this codebase. Don't add other packages.
