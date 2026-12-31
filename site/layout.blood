@@ -71,7 +71,7 @@ priv fn draw_foot(mut v: web.View<()>) {
         links("Community", [
             (REPO, "GitHub"),
             ("https://www.npmjs.com/package/@qikbar/qikbar", "npm"),
-            ("${REPO}/discussions", "Discussions"),
+            ("${REPO}/issues", "Issues"),
             ("${REPO}/blob/main/CONTRIBUTING.md", "Contributing"),
             ("https://buymeacoffee.com/nearbycoder", "Buy me a coffee"),
         ], mut v)

@@ -5,7 +5,8 @@ import { boot } from './boot.js'
 /** The interface chunk, relative to this script. Set by the build. */
 declare const UI_CHUNK: string
 
-const { src, dataset } = document.currentScript as HTMLScriptElement
+// From the prototype: `<img name=currentScript>` on the page would hide the real one.
+const { src, dataset } = Reflect.get(Document.prototype, 'currentScript', document) as HTMLScriptElement
 const { use, accent, ai, theme, shader, mode, hotkey, placeholder, lang } = dataset
 /** `""` and `"true"` are on, `"false"` is off, anything else is a value. */
 const flag = (value?: string): any => value && value != 'true' ? value != 'false' && value : value != null

@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { transformSync } from 'esbuild'
 import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, deps, PKG, project, type Files } from './projects'
+import { cleanup, deps, LATIN, PKG, project, type Files } from './projects'
 
 afterEach(cleanup)
 
@@ -185,6 +185,57 @@ describe.each(Object.entries(CASES))('%s', (_, { files, args = [], want, install
 
 describe('init', () => {
   const vite = { 'package.json': deps('vite'), 'src/main.js': "import './style.css'\n" }
+
+  it('takes out only its own tag, next to scripts of the site', () => {
+    const html = '<html><head><script src="app.js"></script><script>x()</script></head><body></body></html>'
+    for (const files of [{ 'index.html': html }, { 'index.html': html, 'about.html': html }] as Files[]) {
+      const p = project(files)
+      const before = p.files()
+      p.run(['--yes'])
+      expect(p.read('index.html')).toContain('<script>x()</script><script src="')
+      p.run(['remove', '--yes'])
+      expect(p.files()).toEqual(before)
+    }
+  })
+
+  it('takes out what a formatter moved to other lines', () => {
+    const split = (text: string) => text.replace(/<\/script>(?=<)/g, '</script>\n    ').replace('<CommandBar />{', '<CommandBar />\n        {')
+    let p = project({ 'index.html': HTML.replace('  </head>', '    <script src="app.js"></script>\n  </head>'), 'about.html': HTML })
+    const before = p.files()
+    p.run(['--yes'])
+    for (const file of ['index.html', 'about.html']) p.write(file, split(p.read(file)))
+    expect(p.read('index.html')).toMatch(/<\/script>\n +<!-- added by qikbar -->/)
+    p.run(['remove', '--yes'])
+    expect(p.files()).toEqual(before)
+
+    p = project({ 'package.json': deps('next', 'react'), 'app/page.js': '', 'app/layout.js': 'export default function L({ children }) {\n  return (\n    <html>\n      <body>\n        {children}\n      </body>\n    </html>\n  )\n}\n' })
+    const next = p.files()
+    p.run(['--yes'])
+    p.write('app/layout.js', split(p.read('app/layout.js')))
+    p.run(['remove', '--yes'])
+    expect(p.files()).toEqual(next)
+  })
+
+  it('changes nothing when it can not take out everything', () => {
+    const p = project({ 'package.json': deps('next', 'react'), 'app/page.js': '', 'app/layout.js': 'export default ({ children }) => <html><body>{children}</body></html>\n' })
+    p.run(['--yes'])
+    p.write('app/layout.js', p.read('app/layout.js').replace('<CommandBar />', '<CommandBar theme="nord" />'))
+    const before = p.files()
+    const { status, err } = p.run(['remove', '--yes'])
+    expect(status).toBe(1)
+    expect(err).toContain('app/layout.js was edited')
+    expect(p.files()).toEqual(before)
+  })
+
+  it('keeps the bytes of a page that is not UTF-8', () => {
+    const p = project({ 'index.html': '' })
+    p.write('index.html', LATIN)
+    const before = p.files()
+    p.run(['--yes'])
+    expect(p.files()['index.html']).toContain('Caf\xe9</title>\n  <script src="https://qikbar.com/q.js"')
+    p.run(['remove', '--yes'])
+    expect(p.files()).toEqual(before)
+  })
 
   it('asks for --yes when there is no terminal', () => {
     const p = project(vite)
@@ -374,6 +425,20 @@ describe.each(SHELLS)('setup script in %s', shell => {
     expect(run(['--remove', '--yes'])).toMatchObject({ status: 0, err: '' })
     expect(p.files()).toEqual(before)
     expect(run(['remove', '--yes']).out).toContain('Nothing here')
+  })
+
+  it('takes out only its own tag, also when a formatter moved it', () => {
+    const p = project({ 'min.html': '<html><head><script src="app.js"></script></head></html>\n', 'index.html': HTML })
+    p.write('latin.html', LATIN)
+    const run = sandbox(p)
+    const before = p.files()
+    run(['--yes'])
+    p.write('index.html', p.read('index.html').replace('</script><!--', '</script>\n    <!--'))
+    expect(run(['--remove', '--yes'])).toMatchObject({ status: 0, err: '' })
+    expect(p.files()).toEqual(before)
+    run(['--yes'])
+    p.write('index.html', p.read('index.html').replace('</script><!--', '</script >\n<!--'))
+    expect(run(['--remove', '--yes'])).toMatchObject({ status: 1, err: 'The tag was edited here, so take it out by hand:\n./index.html\n' })
   })
 
   it('and the CLI undo each other', () => {

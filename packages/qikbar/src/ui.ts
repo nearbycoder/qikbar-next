@@ -248,13 +248,14 @@ function core(...[target, config, pressed, gone]: Parameters<MountUI>) {
     values.mode ||= now
     for (const name of ['mode', 'accent', 'onAccent', 'bg', 'fg', 'danger', 'font', 'radius', 'width'])
       host.style.setProperty('--qik-' + name.replace('A', '-a'), values[name] ?? '')
-    if (values.shader || shades) (shades ||= import('./shader.js')).then((m) => m.shader(bar, values)).catch(fail)
+    if (values.shader || shades) (shades ||= import('./shader.js')).then((m) => m.shader(bar, gone.aborted ? {} : values)).catch(fail)
   }
   const restyle = () => {
     const name = config.theme
-    theme = {}
     if (typeof name == 'object') theme = name
-    else if (name && name != 'crimson')
+    else if (!name || name == 'crimson') theme = {}
+    // The old one stays until the new one is here.
+    else
       import('./themes.js').then((m) => {
         if (config.theme == name) theme = m.themes[name] ?? {}
         paint()
@@ -834,6 +835,8 @@ function core(...[target, config, pressed, gone]: Parameters<MountUI>) {
     close()
     watch.disconnect()
     host.remove()
+    // Stops the shader.
+    paint()
   })
 
   restyle()

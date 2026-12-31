@@ -18,6 +18,8 @@ const temp = () => {
 }
 
 export type Files = Record<string, string>
+/** A page in an old encoding: `é` is one byte, which is not UTF-8. */
+export const LATIN = Buffer.from('<html><head><title>Caf\xe9</title>\n</head><body>\xa9 \xfcber</body></html>\n', 'latin1')
 
 /** Every file with its bytes. */
 export function snapshot(dir: string, at = ''): Files {
@@ -60,7 +62,7 @@ esac
     dir, bin, run,
     read: (file: string) => readFileSync(join(dir, file), 'utf8'),
     has: (file: string) => existsSync(join(dir, file)),
-    write: (file: string, text: string) => writeFileSync(join(dir, file), text),
+    write: (file: string, text: string | Uint8Array) => writeFileSync(join(dir, file), text),
     log: () => (existsSync(log) ? readFileSync(log, 'utf8').trim().split('\n') : []),
     files: () => snapshot(dir),
   }

@@ -58,6 +58,7 @@ const guest = createServer((req, res) => {
   res.writeHead(200, headers).end(`<!doctype html><html lang="en"><link rel="icon" href="data:,"><title>Guest</title><meta name="viewport" content="width=device-width">
 ${q.has('hostile') ? `<style>${hostile}</style>` : ''}<nav><a href="/?billing">Billing</a> <a href="/?team">Team</a></nav><h1>Guest</h1>
 <button data-qikbar="Make an invoice">New</button>
+<img name="currentScript" src="data:," alt="" hidden>
 <script src="${site}/q.js" ${q.get('tag') ?? ''} async></script>`)
 }).listen(port + 1)
 const other = `http://localhost:${port + 1}`
@@ -228,7 +229,7 @@ await test('themes: a swatch changes the bar', site + '/themes', async (page) =>
   await page.locator('#knobs [type=reset]').click()
   await page.locator('#knobs [name=radius]').fill('4px')
   assert.equal(await page.locator('#theme-code').textContent(), "qikbar({\n  theme: {\n    radius: '4px',\n  },\n})")
-  assert.equal(await page.locator('#theme-tag').textContent(), '<style>\n  :root {\n    --qik-radius: 4px;\n  }\n</style>')
+  assert.equal(await page.locator('#theme-tag').textContent(), '<style>\n  :root {\n    --qik-radius: 4px;\n  }\n</style>\n<script src="https://qikbar.com/q.js" async></script>')
 })
 
 await test('themes: effects and a shader of your own', site + '/themes', async (page) => {
@@ -237,6 +238,9 @@ await test('themes: effects and a shader of your own', site + '/themes', async (
   await page.locator('[data-theme-name=blood]').click()
   assert.equal(await effect.inputValue(), 'blood')
   assert.equal(await text('#theme-tag'), '<script src="https://qikbar.com/q.js" data-theme="blood" async></script>')
+  await page.locator('#knobs [name=accent]').fill('#00aa00')
+  assert.match((await text('#theme-code'))!, /shader: 'blood',\n    accent: '#00aa00',/)
+  await page.locator('[data-theme-name=blood]').click()
   await effect.selectOption('')
   assert.match((await text('#theme-code'))!, /\.\.\.blood,\n    shader: '',/)
   await page.locator('[data-theme-name=nord]').click()
@@ -253,6 +257,8 @@ await test('themes: effects and a shader of your own', site + '/themes', async (
   assert.equal(await text('#shader-says'), '')
   assert.match((await text('#theme-code'))!, /shader: `\nvec4 paint/)
   await shot(page, 'theme-shader')
+  await page.goto(site + '/themes?preset=nord')
+  assert.equal(await page.locator('[data-theme-name=nord]').getAttribute('aria-pressed'), 'true')
 })
 
 await test('old addresses lead to pages', site, async () => {

@@ -5,6 +5,7 @@ import { shaders } from './shaders.js'
 
 const css = /* css */ `
 .fx{background:none;border-color:#0000;box-shadow:none;overflow:visible}
+.fx>header{overflow-x:clip}
 .fx>section .r[aria-selected=true]{background:none}
 dialog>canvas{color:var(--a);outline-color:var(--b);caret-color:var(--f);position:absolute;z-index:-1;pointer-events:none}
 `
@@ -32,7 +33,7 @@ float cover(float d) { return clamp(.5 - d, 0., 1.); }
 vec4 over(vec4 a, vec4 b) { float n = a.a + b.a * (1. - a.a); return vec4((a.rgb * a.a + b.rgb * b.a * (1. - a.a)) / max(n, 1e-4), n); }
 #line 1
 `
-const foot = /* glsl */ `
+const foot = '\n' + /* glsl */ `
 void main() { vec4 c = clamp(paint(vec2(gl_FragCoord.x, high - gl_FragCoord.y) / scale - edge), 0., 1.); color = vec4(c.rgb * c.a, c.a); }
 `
 
@@ -41,7 +42,8 @@ const running = new WeakMap<UI, Effect & { source: string }>()
 
 /** Start, change or stop the shader of a bar. */
 export function shader(bar: UI, theme: Theme) {
-  const { shader: name } = theme
+  // Forced colours replace all others, so there is nothing to paint.
+  const name = matchMedia('(forced-colors:active)').matches ? '' : theme.shader
   const old = running.get(bar)
   if (old && old.source != name) {
     old.stop()
@@ -49,6 +51,8 @@ export function shader(bar: UI, theme: Theme) {
   }
   if (!name) return
   if (!running.has(bar)) {
+    // One that can't start is not tried again until it changes.
+    running.set(bar, { source: name, set() {}, stop() {} })
     const effect = start(bar, shaders[name as keyof typeof shaders]?.code ?? name)
     if (effect) running.set(bar, { ...effect, source: name })
   }
@@ -70,7 +74,10 @@ function start(bar: UI, code: string): Effect | undefined {
     gl.compileShader(part)
     gl.attachShader(program, part)
     const log = !gl.getShaderParameter(part, gl.COMPILE_STATUS) && !gl.isContextLost() && gl.getShaderInfoLog(part)
-    if (log) throw new Error(`Shader, line ${log.replace(/^ERROR: \d+:/, '').split('\n')[0]}`)
+    if (log) {
+      gl.getExtension('WEBGL_lose_context')?.loseContext()
+      throw new Error(`Shader, line ${log.replace(/^ERROR: -?\d+:/, '').split('\n')[0]}`)
+    }
   }
   gl.linkProgram(program)
   gl.useProgram(program)
@@ -81,11 +88,13 @@ function start(bar: UI, code: string): Effect | undefined {
   }
 
   bar.style('shader', css)
+  canvas.ariaHidden = 'true'
   dialog.append(canvas)
   const still = matchMedia('(prefers-reduced-motion:reduce)')
   const ink = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
   /** A computed colour as numbers from 0 to 1. */
   const rgb = (value: string) => {
+    ink.clearRect(0, 0, 1, 1)
     ink.fillStyle = value
     ink.fillRect(0, 0, 1, 1)
     return [...ink.getImageData(0, 0, 1, 1).data].slice(0, 3).map((n) => n / 255)
@@ -96,6 +105,8 @@ function start(bar: UI, code: string): Effect | undefined {
   let slow = 0
   let quality = 1
   let last = ''
+  let drawn = ''
+  let night = 0
   let from = 0
   let row: number[] | undefined
   let mouse = [-999, -999]
@@ -137,9 +148,9 @@ function start(bar: UI, code: string): Effect | undefined {
     const wide = left + box.width + right
     const high = box.height + EDGE + room
     const scale = Math.min(devicePixelRatio, 2) * quality
-    const state = [...row, left, wide, high, scale, last].join()
-    if (calm && state == canvas.title) return
-    if (calm) canvas.title = state
+    const state = [...row, left, wide, box.height, high, scale, night, last].join()
+    if (calm && state == drawn) return
+    drawn = state
     const [w, hh] = [Math.round(wide * scale), Math.round(high * scale)]
     if (canvas.width != w || canvas.height != hh || from != left) {
       from = left
@@ -186,7 +197,7 @@ function start(bar: UI, code: string): Effect | undefined {
   return {
     stop,
     set({ shader, blur = shaders[shader as 'glass']?.blur, mode }: Theme & { mode?: string }) {
-      send('dark', +(mode == 'dark'))
+      send('dark', night = +(mode == 'dark'))
       dialog.style.backdropFilter = blur ? `blur(${blur}) saturate(1.7)` : ''
     },
   }

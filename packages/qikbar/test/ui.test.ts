@@ -343,6 +343,20 @@ describe('extensions', () => {
     await wait()
     expect(bar.items()).toEqual([])
   })
+
+  it('runs the command that was chosen after an update moved it', async () => {
+    const registry = `data:text/javascript,export default{id:'n',title:'N',items:[{title:'New',run:()=>({toast:'new'})},{title:'Old',run:()=>({toast:'old'})}]};//x`
+    await make({ registry })
+    bar.addManifest({ id: 'n', title: 'N', v: '1', items: [{ title: 'Old' }, { title: 'Gone' }] } as any)
+    await wait(5)
+    await run('old')
+    await vi.waitFor(() => expect(all('.o')[0]!.textContent).toBe('old'))
+    bar.addManifest({ id: 'n', title: 'N', v: '1', items: [{ title: 'Old' }, { title: 'Gone' }] } as any)
+    bar.open()
+    await wait(5)
+    await run('gone')
+    await vi.waitFor(() => expect(events.at(-1)).toMatchObject({ type: 'error' }))
+  })
 })
 
 describe('safety and access', () => {

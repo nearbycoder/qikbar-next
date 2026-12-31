@@ -24,6 +24,7 @@ export function themes(bar: Bar) {
   const changed = new Set<Knob>()
   const knob = (name: Knob) => (form!.elements.namedItem(name) as HTMLInputElement).value.trim()
   const editor = $<HTMLTextAreaElement>('#shader')
+  let said = ''
 
   const apply = () => {
     const name = swatch.dataset.themeName!
@@ -48,11 +49,13 @@ export function themes(bar: Bar) {
     bar.set({ theme: own ? { ...base, ...mine } : (name as Theme & string) })
     for (const b of swatches) b.ariaPressed = String(!own && b == swatch)
     if (!form) return
-    $('#shader-says')!.textContent = ''
+    // The bar reports a shader that doesn't work once.
+    const shown = mine.shader ?? base.shader ?? ''
+    if (shown != said) said = shown, $('#shader-says')!.textContent = ''
 
     const written = mine.shader && !SHADERS.includes(mine.shader)
     const spread = own && !recolored && name != 'crimson' ? name.replace(/-(.)/g, (_, c) => c.toUpperCase()) : ''
-    const lines = Object.entries(mine).map(([k, v]) => `    ${k}: ${k == 'shader' && written ? literal(v) : quote(v)},\n`).join('')
+    const lines = Object.entries(spread ? mine : { ...base, ...mine }).map(([k, v]) => `    ${k}: ${k == 'shader' && written ? literal(v) : quote(v)},\n`).join('')
     $('#theme-code')!.textContent = own
       ? `${spread && `import { ${spread} } from '@qikbar/qikbar/themes'\n\n`}qikbar({\n  theme: {\n${spread && `    ...${spread},\n`}${lines}  },\n})`
       : `qikbar({ theme: '${name}' })`
@@ -60,7 +63,7 @@ export function themes(bar: Bar) {
     const rules = Object.entries(values).map(([k, v]) => `    --qik-${kebab(k)}: ${v};\n`).join('')
     const tag = (more = '') => `<script src="https://qikbar.com/q.js"${more} async></script>`
     $('#theme-tag')!.textContent = own
-      ? [rules && `<style>\n  :root {\n${rules}  }\n</style>`, written ? `<script>\n  addEventListener('qikbar', (e) => e.detail.set({ theme: { shader: ${literal(shader!)} } }))\n</script>\n${tag()}` : shader && tag(` data-shader="${shader}"`)].filter(Boolean).join('\n')
+      ? [rules && `<style>\n  :root {\n${rules}  }\n</style>`, written ? `<script>\n  addEventListener('qikbar', (e) => e.detail.set({ theme: { shader: ${literal(shader!)} } }))\n</script>\n${tag()}` : tag(shader && ` data-shader="${shader}"`)].filter(Boolean).join('\n')
       : tag(name == 'crimson' ? '' : ` data-theme="${name}"`)
   }
   const fill = () => {
@@ -94,5 +97,7 @@ export function themes(bar: Bar) {
   })
   bar.on((e) => { if (editor && e.type == 'error' && e.message.startsWith('Shader')) $('#shader-says')!.textContent = e.message })
   form?.addEventListener('submit', (e) => e.preventDefault())
-  fill()
+  // `/themes?preset=nord`, which the site linked to before 1.0.
+  const wanted = form && swatches.find((b) => b.dataset.themeName == new URLSearchParams(location.search).get('preset'))
+  wanted ? pick(wanted) : fill()
 }

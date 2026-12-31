@@ -137,8 +137,8 @@ pub fn is_www(host: [u8], bare: str) -> bool {
         && std.bytes.eq_ignore_ascii_case(host, 4, colon, bare)
 }
 
-/// Whether an earlier release loaded its interface from here. Its other chunks only work with that
-/// interface, so they are gone, but `q.js` gets along with any.
+/// Whether an earlier release, older than those that are kept, loaded its interface from here. Its other
+/// chunks only work with that interface, so they are gone, but `q.js` gets along with any.
 priv fn Site.is_old_ui(s: Site, path: [u8]) -> bool {
     !s.ui.is_empty() && std.bytes.starts_with(path, b"/q/") && std.bytes.ends_with(path, b"/ui.js")
 }

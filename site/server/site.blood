@@ -42,9 +42,9 @@ const BOOT: str = "public, max-age=300"
 const CHECK: str = "no-cache"
 
 const CSP: str = "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://app.bloodhog.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: blob:; font-src 'self' data:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; frame-src 'self'; frame-ancestors 'self'; form-action 'self'; object-src 'none'; base-uri 'self'"
-const SAFETY: str = "X-Content-Type-Options: nosniff\r\nReferrer-Policy: strict-origin-when-cross-origin\r\nPermissions-Policy: camera=(), microphone=(), geolocation=()\r\n"
+const SAFETY: str = "X-Content-Type-Options: nosniff\r\nReferrer-Policy: strict-origin-when-cross-origin\r\nPermissions-Policy: camera=(), microphone=(), geolocation=(self)\r\n"
 
-const TYPES: [(str, str); 16] = [
+const TYPES: [(str, str); 17] = [
     (".html", "text/html; charset=utf-8"),
     (".js", "text/javascript; charset=utf-8"),
     (".css", "text/css; charset=utf-8"),
@@ -61,6 +61,8 @@ const TYPES: [(str, str); 16] = [
     (".woff2", "font/woff2"),
     (".wasm", "application/wasm"),
     (".sh", "text/plain; charset=utf-8"),
+    // What the setup tool of 0.x copies into a project.
+    (".ts", "text/plain; charset=utf-8"),
 ]
 
 pub fn type_of(path: str) -> str {
@@ -82,7 +84,7 @@ pub fn cache_of(path: str) -> str {
     if is_hashed(path) { return IMMUTABLE }
     if path.ends_with(".html") { return CHECK }
     if path == "/q.js" { return BOOT }
-    if path.ends_with(".png") || path.ends_with(".ico") || path.ends_with(".svg") || path.ends_with(".woff2") { return DAY }
+    if path.ends_with(".png") || path.ends_with(".ico") || path.ends_with(".svg") { return DAY }
     MINUTES
 }
 
@@ -107,7 +109,17 @@ priv fn addresses(path: str) -> Vec<str> {
     out
 }
 
+/// The interface that `q.js` loads. Folders of earlier releases are there too, so it can't be any `/q/*/ui.js`.
+priv fn interface_of(boot: str) -> str {
+    if (try boot.find("/ui.js")) is .Ok(end) && end >= 10 && boot[(end - 10)..(end - 8)] == "q/" {
+        "/${boot[(end - 10)..(end + 6)]}"
+    } else {
+        ""
+    }
+}
+
 pub fn Site.add(mut s: Site, path: str, move plain: Vec<u8>, move br: Option<Vec<u8>>, move gzip: Option<Vec<u8>>) {
+    if path == "/q.js" { s.ui = interface_of(std.text.from_utf8_lossy(plain)) }
     let digest = std.hash.blake3(plain)
     let tag = std.enc.hex_str(digest[0..10])
     let at = s.files.len()
@@ -127,7 +139,6 @@ pub fn Site.add(mut s: Site, path: str, move plain: Vec<u8>, move br: Option<Vec
         },
     })
     if path == "/404.html" { s.not_found = .Some(at) }
-    if path.starts_with("/q/") && path.ends_with("/ui.js") { s.ui = path.clone() }
     let names = addresses(path)
     for i in 0..names.len() { s.paths.insert(names[i].clone(), at) }
 }

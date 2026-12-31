@@ -111,7 +111,7 @@ import { qikbar } from '@qikbar/qikbar'
 qikbar({ theme: { shader: 'chrome', accent: '#e2b33c' } })
 ```
 
-With the script tag, use `data-theme="blood"`, or `data-shader="blood"` to keep the colors from your CSS.
+With the script tag, use `data-theme="blood"`, or `data-shader="blood"` in its place to take the colors from your CSS.
 
 ### Write your own
 

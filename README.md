@@ -51,7 +51,7 @@ qikbar({
 
 ## What it does
 
-- **Small.** A page loads less than 1.8 KB. The interface, with search, follows when the browser is idle and is under 14.1 KB. No dependencies. Tests fail when either grows.
+- **Small.** A page loads less than 1.8 KB. The interface, with search, follows when the browser is idle and is under 14.2 KB. No dependencies. Tests fail when either grows.
 - **Fast.** Search is WebAssembly, written in [Blood](https://github.com/anomalyco/blood), with a JavaScript matcher where that is blocked. Only visible rows are drawn. [Measurements](engine/bench.json).
 - **Commands.** Links, code, arguments, actions, shortcuts, confirmations, undo, pins and aliases.
 - **Views.** Lists, grids, side panes, Markdown, forms and chat.

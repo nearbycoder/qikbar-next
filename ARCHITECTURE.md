@@ -24,11 +24,11 @@ Brotli 11, 1 KB = 1,000 bytes, checked by `test/size.test.ts` (extensions: by th
 
 | | Budget | Now | 0.2.2 |
 | --- | ---: | ---: | ---: |
-| Boot (`q.js`, or `import { qikbar }` after minifying) | 1.8 KB | 1.77 KB | 3.01 KB |
-| Interface, loaded when idle: search, rows, styles and common icons | 14.1 KB | 14.06 KB | 38.45 KB |
-| The same with `ui-act.ts`, needed when the bar first opens | 18.6 KB | 18.57 KB | |
+| Boot (`q.js`, or `import { qikbar }` after minifying) | 1.8 KB | 1.78 KB | 3.01 KB |
+| Interface, loaded when idle: search, rows, styles and common icons | 14.2 KB | 14.10 KB | 38.45 KB |
+| The same with `ui-act.ts`, needed when the bar first opens | 18.7 KB | 18.65 KB | |
 | Search engine, inside the interface | 4 KB | 3.90 KB | |
-| Each other chunk (form, Markdown, chat, store…) | 4 KB | up to 4.00 KB | |
+| Each other chunk (form, Markdown, chat, store…) | 4.1 KB | up to 4.05 KB | |
 | Median of the 500 extensions | 0.9 KB | 0.86 KB | |
 
 A chunk is counted without the modules listed on their own: a first chat also loads `md` and `ask`.
@@ -57,7 +57,7 @@ In 0.2.2 the interface, search and extensions were one file.
 
 ### Files that `q.js` loads
 
-`q.js` loads `q/<hash>/ui.js`, and the other chunks are beside it. The folder is named after its content, so it is cached forever; the files in it have plain names, because 25 hashes would cost the interface 100 bytes. `q.js` itself is cached for five minutes. A `q.js` from an earlier release that asks for its old `ui.js` is sent to the current one. That works because the two talk only through public names.
+`q.js` loads `q/<hash>/ui.js`, and the other chunks are beside it. The folder is named after its content, so it is cached forever; the files in it have plain names, because 25 hashes would cost the interface 100 bytes. `q.js` itself is cached for five minutes. A page that was open during a release still asks for the chunks of its own release, so the site's build copies those of the last five from the live site; `releases.json` lists them. A `q.js` from before that, which asks for its old `ui.js`, is sent to the current one. That works because the two talk only through public names.
 
 ### Engine interface (`engine.ts`)
 

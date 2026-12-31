@@ -22,7 +22,7 @@ Attributes on the tag set its options:
 | `data-use="weather uuid"` | Adds [extensions](/extensions) by id |
 | `data-theme="auto"` | Takes the font, colors and corners of [your site](/docs/theming) |
 | `data-theme="nord"` | Uses a built-in [theme](/themes) |
-| `data-shader="blood"` | Adds a [shader](/docs/theming#shaders): `blood`, `chrome` or `glass` |
+| `data-shader="blood"` | Uses a [shader](/docs/theming#shaders) in place of a theme: `blood`, `chrome` or `glass`. The colors come from your CSS |
 | `data-accent="#0a7f5a"` | Colors the selected row, also on top of a theme |
 | `data-mode="dark"` | Fixes the appearance. By default the bar follows the page |
 | `data-hotkey="mod+j"` | Changes the shortcut. `mod` is ⌘ on Apple devices and Ctrl elsewhere. `"false"` turns it off |

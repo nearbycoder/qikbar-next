@@ -158,9 +158,13 @@ test "a missing page is a 404 with the site's own page" {
 
 test "the interface of an earlier release leads to the current one" {
     let s = sample()
+    s.add("/q.js", b"import(new URL(\"q/0123abcd/ui.js\",I).href)".to_vec(), .None, .None)
     s.add("/q/0123abcd/ui.js", b"ui".to_vec(), .None, .None)
     s.add("/q/0123abcd/chat.js", b"chat".to_vec(), .None, .None)
     assert get(mut s, "/q/0123abcd/ui.js")?.contains("immutable")
+    // A release that is kept answers itself, and is never the current one.
+    s.add("/q/89abcdef/ui.js", b"kept".to_vec(), .None, .None)
+    assert get(mut s, "/q/89abcdef/ui.js")?.ends_with("kept")
     let old = get(mut s, "/q/ffffffff/ui.js")?
     assert old.starts_with("HTTP/1.1 307")
     assert old.contains("Location: /q/0123abcd/ui.js\r\n")

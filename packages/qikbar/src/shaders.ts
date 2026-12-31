@@ -31,7 +31,7 @@ float pool(vec2 p) {
 float slab(vec2 p) {
   if (row.w < 1.) return 1e3;
   float w = 2.4 * (fbm(vec2(p.x * .045, time * .5)) - .5) + .8 * sin(p.x * .03 - time * 1.3);
-  return max(abs(p.y - row.y - row.w * .5) - row.w * .5 + 1. - w * .5, bar(p));
+  return max(box(p, row, 0.) + 1. - w * .5, bar(p));
 }
 vec3 gore(vec2 p, float d, vec2 g, float deep) {
   float h = clamp(-d / deep, 0., 1.);
@@ -84,7 +84,7 @@ vec4 paint(vec2 p) {
     // Text sits on it, so it never gets darker than this.
     m = max(mix(tint() * .8, m, .8), tint() * .66);
     m *= 1. - .35 * smoothstep(.8, 1., abs(y));
-    c = over(vec4(m, cover(max((abs(y) - 1.) * row.w * .5, b))), c);
+    c = over(vec4(m, cover(max(box(p, row, 0.), b))), c);
   }
   vec2 g = vec2(bar(p + vec2(1, 0)) - b, bar(p + vec2(0, 1)) - b);
   float t = clamp(b / 4., -1., 1.);

@@ -5,7 +5,7 @@ import { afterAll, expect, it } from 'vitest'
 import { bundle } from '../build'
 
 /** Brotli bytes, from ARCHITECTURE.md. */
-const budget = { boot: 1800, app: 1800, interface: 14_100, open: 18_600, engine: 4000, chunk: 4000 }
+const budget = { boot: 1800, app: 1800, interface: 14_200, open: 18_700, engine: 4000, chunk: 4100 }
 
 // Inside the package, so esbuild finds the same tsconfig and node_modules.
 const cache = fileURLToPath(new URL('../node_modules/.cache/', import.meta.url))

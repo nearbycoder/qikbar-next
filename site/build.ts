@@ -68,6 +68,43 @@ function copy() {
   from('packages/qikbar/dist/q', 'q')
 }
 
+/** How many earlier releases stay available. */
+const KEEP = 5
+const LIVE = process.env.SITE_LIVE ?? 'https://qikbar.com'
+
+/**
+ * The chunks of earlier releases, copied from the live site. A page that was open during a release, on any website
+ * that loads `q.js`, still asks for them: without them its bar opens but runs nothing.
+ */
+async function keep() {
+  const get = async (path: string) => {
+    const response = await fetch(`${LIVE}${path}?${Date.now()}`, { signal: AbortSignal.timeout(10_000) })
+    // Before 1.0 there was no such file.
+    if (response.status == 404) return
+    if (!response.ok) throw new Error(`${path} gives ${response.status}`)
+    return response.text()
+  }
+  const boot = readFileSync(join(dist, 'q.js'), 'utf8')
+  const now = /q\/([0-9a-f]{8})\/ui\.js/.exec(boot)![1]!
+  const files = (hash: string) => readdirSync(join(dist, 'q', hash)).filter((name) => name.endsWith('.js'))
+  const releases: [hash: string, files: string[]][] = [[now, files(now)]]
+  try {
+    const list: typeof releases = JSON.parse(await get('/releases.json') ?? '[]')
+    for (const [hash, names] of list) {
+      if (hash == now || releases.length > KEEP) continue
+      if (!/^[0-9a-f]{8}$/.test(hash) || !names.every((name) => /^[\w-]+\.js$/.test(name))) throw new Error('an odd name in releases.json')
+      const texts = await Promise.all(names.map((name) => get(`/q/${hash}/${name}`)))
+      mkdirSync(join(dist, 'q', hash), { recursive: true })
+      names.forEach((name, i) => { if (texts[i] != null) writeFileSync(join(dist, 'q', hash, name), texts[i]) })
+      releases.push([hash, names])
+    }
+  } catch (e: any) {
+    console.warn(`Earlier releases are missing, so pages that are open now need a reload: ${e.message}`)
+  }
+  writeFileSync(join(dist, 'releases.json'), JSON.stringify(releases))
+  return `${releases.length - 1} earlier`
+}
+
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]))
 
@@ -104,6 +141,7 @@ async function site() {
   await timed('compile', () => run('blood', 'build', 'site.main', '-o', join(made, 'write'), ...mode))
   await timed('pages', () => run(join(made, 'write'), root, dist))
   await timed('copy', copy)
+  if (!serving) await timed('releases', keep)
   await timed('compress', compress)
 }
 

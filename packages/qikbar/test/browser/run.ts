@@ -363,6 +363,8 @@ test('strict CSP', async (page) => {
 }, '/?plain&csp')
 
 test('keys typed while the interface loads', async (page) => {
+  // WebKit reports what a page was still loading when it is left.
+  await page.waitForLoadState('networkidle')
   await page.route('**/dist/{q,c}/**', async (route) => { await new Promise((done) => setTimeout(done, 300)); await route.continue() })
   await page.goto(`${base}/?plain&slow`)
   await page.locator('#field').focus()
@@ -502,6 +504,19 @@ test('every colour and corner can be set', async (page) => {
   assert.equal(await style('.q .bad', 'border-top-left-radius'), '6px')
 }, '/?plain')
 
+test('markup in the page is never run', async (page) => {
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML('beforeend', '<span data-qikbar="Zebra" data-qikbar-icon="&lt;svg&gt;&lt;image href=x onerror=&quot;window.hacked = 1&quot;&gt;&lt;/svg&gt;">x</span>')
+    ;(window as any).make({ index: true })
+  })
+  await open(page)
+  await page.keyboard.type('zebra')
+  await page.locator('.r', { hasText: 'Zebra' }).waitFor()
+  await page.waitForTimeout(200)
+  assert.equal(await page.evaluate('window.hacked'), undefined)
+  assert.equal(await page.locator('.r image').count(), 0)
+}, '/?plain')
+
 /** Whether the browser can draw shaders here. */
 const webgl = (page: Page) => page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'))
 const effect = (page: Page) => page.evaluate(() => ({ on: (window as any).bar.root.querySelector('dialog').classList.contains('fx'), canvases: (window as any).bar.root.querySelectorAll('canvas').length }))
@@ -610,6 +625,93 @@ test('shaders start, change, stop and fail politely', async (page) => {
   await page.keyboard.press('ArrowDown')
   await page.waitForTimeout(300)
   assert.equal(await page.evaluate('frames_') as number - pictures, 1)
+  // Another height needs another picture too.
+  await page.keyboard.type('two')
+  await page.waitForTimeout(300)
+  assert.ok(await page.evaluate('frames_') as number - pictures > 1)
+}, '/?plain')
+
+test('shaders clean up, and stay in their place', async (page) => {
+  if (!await webgl(page)) return
+  await page.evaluate(() => {
+    const w = window as any
+    w.live = 0
+    const get = HTMLCanvasElement.prototype.getContext as any
+    HTMLCanvasElement.prototype.getContext = function (this: any, kind: string, ...rest: any) {
+      const gl = get.call(this, kind, ...rest)
+      if (kind == 'webgl2' && gl && !this.seen) {
+        this.seen = true
+        w.live++
+        const ext = gl.getExtension.bind(gl)
+        gl.getExtension = (name: string) => { const e = ext(name); return name == 'WEBGL_lose_context' && e ? { loseContext() { w.live--; e.loseContext() } } : e }
+      }
+      return gl
+    } as any
+    w.errors = 0
+    w.rows = [{ title: 'One', run() {} }, { title: 'Two', run() {} }]
+  })
+  const live = () => page.evaluate('live')
+  // New items, as the bindings for React and others set them, don't start it again.
+  await page.evaluate(() => (window as any).make({ theme: 'blood', items: (window as any).rows }))
+  await open(page)
+  await page.waitForTimeout(200)
+  for (let i = 0; i < 3; i++) await page.evaluate(() => (window as any).bar.set({ items: [...(window as any).rows] }))
+  await page.waitForTimeout(200)
+  assert.equal(await live(), 1)
+  // The line that shows loading stays inside.
+  await page.evaluate(() => { (window as any).bar.root.querySelector('header').classList.add('w') })
+  assert.ok(await page.locator('header').evaluate((el) => getComputedStyle(el).overflowX) == 'clip')
+  await page.evaluate(() => (window as any).bar.destroy())
+  await page.waitForTimeout(100)
+  assert.equal(await live(), 0)
+  // One with a mistake is tried once.
+  await page.evaluate(() => {
+    const w = window as any
+    w.make({ theme: { shader: 'vec4 paint(vec2 p) {\n  return vec4(oops, 1);\n}' }, items: w.rows })
+    w.bar.on((e: any) => e.type == 'error' && w.errors++)
+  })
+  for (let i = 0; i < 3; i++) { await open(page); await page.waitForTimeout(60); await page.evaluate('bar.close()') }
+  assert.equal(await page.evaluate('errors'), 1)
+  assert.equal(await live(), 0)
+  // A comment at the end is fine.
+  await page.evaluate(() => (window as any).bar.set({ theme: { shader: 'vec4 paint(vec2 p) { return vec4(0, 1, 0, cover(bar(p))); }\n// done' } }))
+  await open(page)
+  await page.waitForTimeout(150)
+  assert.deepEqual(await effect(page), { on: true, canvases: 1 })
+}, '/?plain')
+
+test('shaders stay out of forced colours', async (page) => {
+  await page.evaluate(() => (window as any).make({ theme: 'blood', items: [{ title: 'One', run() {} }] }))
+  await open(page)
+  await page.waitForTimeout(250)
+  assert.deepEqual(await effect(page), { on: false, canvases: 0 })
+}, '/?plain', { forcedColors: 'active' })
+
+test('the selected cell of a grid can be seen on every shader', async (page) => {
+  if (!await webgl(page)) return
+  for (const theme of ['blood', 'chrome', 'glass']) {
+    await page.evaluate((theme) => (window as any).make({ theme, mode: 'light', css: '.d{--hide:0}.l>div>*>*{opacity:0}', items: [] }), theme)
+    await open(page)
+    await page.evaluate(() => (window as any).bar.push({ grid: Array.from({ length: 8 }, (_, i) => ({ title: 'Cell ' + i, icon: 'file' })), columns: 4 }))
+    await page.waitForTimeout(500)
+    const mean = async (n: number) => {
+      const box = (await page.locator('.f:not([hidden]) .r').nth(n).boundingBox())!
+      const png = (await page.screenshot({ clip: { x: box.x + 10, y: box.y + 4, width: box.width - 20, height: box.height - 8 } })).toString('base64')
+      return page.evaluate(async (png) => {
+        const image = await createImageBitmap(await (await fetch('data:image/png;base64,' + png)).blob())
+        const c = new OffscreenCanvas(image.width, image.height).getContext('2d')!
+        c.drawImage(image, 0, 0)
+        const { data } = c.getImageData(0, 0, image.width, image.height)
+        return [0, 1, 2].map((k) => { let sum = 0; for (let i = k; i < data.length; i += 4) sum += data[i]!; return sum / (data.length / 4) })
+      }, png)
+    }
+    await shot(page, `grid-${theme}`)
+    const [on, beside, below] = [await mean(0), await mean(1), await mean(5)]
+    const far = (a: number[], b: number[]) => Math.max(...a.map((n, i) => Math.abs(n - b[i]!)))
+    assert.ok(far(on, beside) > 25, `${theme}: the cell beside looks selected too`)
+    assert.ok(far(beside, below) < 25, `${theme}: cells that are not selected differ`)
+    await page.keyboard.press('Escape'); await page.evaluate('bar.close()')
+  }
 }, '/?plain')
 
 test('a shader without WebGL is a plain theme', async (page) => {

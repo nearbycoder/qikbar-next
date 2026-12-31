@@ -57,8 +57,8 @@ jobs:
           bun site/server/loadtest.ts 4000 $!
       - name: Test the engine as this compiler builds it
         # Another compiler emits other bytes for the same source. The committed engine has passed the
-        # tests above; now the one built here has to.
-        run: bun run build:engine && bun run --filter @qikbar/qikbar test
+        # tests above; now the one built here has to. Its size doesn't matter: it is not the one that ships.
+        run: bun run build:engine && cd packages/qikbar && bunx vitest run --exclude test/size.test.ts
 
   image:
     runs-on: ubuntu-24.04

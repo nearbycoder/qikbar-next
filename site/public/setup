@@ -95,6 +95,12 @@ main() {
   done || return 1
 
   if [ "$remove" ]; then
+    pages=$files
+    left=$(having '<!-- added by qikbar -->')
+    if [ "$left" ]; then
+      printf 'The tag was edited here, so take it out by hand:\n%s\n' "$left" >&2
+      return 1
+    fi
     echo 'Removed.'
   else
     echo 'Done. Open a page and press Cmd+K or Ctrl+K.'
@@ -128,8 +134,15 @@ change() {
       for (i = 1; i <= NR; i++) {
         s = line[i]
         if (undo) {
+          # A formatter may have put the comment on its own line.
+          if (i < NR && s ~ /<script[^>]*\/q\.js[^>]*><\/script>[ \t\r]*$/ && line[i + 1] ~ /^[ \t]*<!-- added by qikbar -->/) {
+            sub(/[ \t\r]*$/, "", s)
+            sub(/^[ \t]*/, "", line[i + 1])
+            s = s line[++i]
+          }
           gone = 0
-          while (match(s, /(<script[^>]*><\/script>)+<!-- added by qikbar -->/)) {
+          # Only our own tag: the scripts of the site may stand right before it.
+          while (match(s, /<script[^>]*\/q\.js[^>]*><\/script><!-- added by qikbar -->/)) {
             s = substr(s, 1, RSTART - 1) substr(s, RSTART + RLENGTH)
             gone = 1
           }

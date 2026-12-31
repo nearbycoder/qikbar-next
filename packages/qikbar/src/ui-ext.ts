@@ -147,7 +147,8 @@ export const ext = (c: Core): Ext => {
       const { qikbar, qikbarIcon, qikbarSection, qikbarShortcut } = el.dataset
       const title = qikbar || text(el)
       if (title) found.set(title, {
-        id: `el:${title}`, title, icon: qikbarIcon || 'bolt', shortcut: qikbarShortcut, section: qikbarSection || t('actions'), run: () => el.click(),
+        // Never markup: the element may come from a visitor's comment.
+        id: `el:${title}`, title, icon: qikbarIcon && !qikbarIcon.includes('<') ? qikbarIcon : 'bolt', shortcut: qikbarShortcut, section: qikbarSection || t('actions'), run: () => el.click(),
       })
     }
     return (before = [...found.values()])
@@ -219,18 +220,19 @@ export const ext = (c: Core): Ext => {
     const sources = m.sources?.map((s, i): Source => ({
       ...s,
       match: s.match && new RegExp(...s.match),
-      search: (query, ctx) => load().then((ext) => ext.sources![i]!.search(query, ctx)),
+      // By its title, because a newer version may have another order.
+      search: (query, ctx) => load().then((ext) => (s.title ? ext.sources?.find((it) => it.title == s.title) : ext.sources?.[i])?.search(query, ctx) ?? []),
     }))
     const entry = install({
       ...m,
       sources,
-      tools: m.tools?.map((tool, i) => ({
+      tools: m.tools?.map((tool) => ({
         ...tool,
         confirm: tool.confirm && (async (input) => {
-          const { confirm } = (await load()).tools![i]!
+          const { confirm } = (await load()).tools!.find((it) => it.name == tool.name)!
           return typeof confirm == 'function' ? confirm(input) : `${t('allow')}: ${tool.about}`
         }),
-        run: async (input, ctx) => (await load()).tools![i]!.run(input, ctx),
+        run: async (input, ctx) => (await load()).tools!.find((it) => it.name == tool.name)!.run(input, ctx),
       })),
       setup: undefined,
     } as Extension)

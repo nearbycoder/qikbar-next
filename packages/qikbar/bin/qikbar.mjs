@@ -56,7 +56,7 @@ function project(cwd) {
       if (changes.has(file)) return changes.get(file).after
       const abs = join(cwd, file)
       const stat = statSync(abs, { throwIfNoEntry: false })
-      return stat?.isFile() && stat.size < 2e6 ? readFileSync(abs, 'utf8') : null
+      return stat?.isFile() && stat.size < 2e6 ? load(abs)[0] : null
     },
     write(file, after) {
       const before = changes.has(file) ? changes.get(file).before : p.read(file)
@@ -85,6 +85,16 @@ function project(cwd) {
     },
   }
   return p
+}
+
+/** A file's text and encoding. A page in an old encoding is read byte by byte, so what isn't ours stays as it is. */
+function load(abs) {
+  const bytes = readFileSync(abs)
+  try {
+    return [new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes), 'utf8']
+  } catch {
+    return [bytes.toString('latin1'), 'latin1']
+  }
 }
 
 function json(file) {
@@ -131,7 +141,7 @@ function commit(p) {
     mkdirSync(dirname(abs), { recursive: true })
     const temp = `${abs}.${process.pid}.qikbar`
     try {
-      writeFileSync(temp, text, { flag: 'wx' })
+      writeFileSync(temp, text, { flag: 'wx', encoding: existsSync(abs) ? load(abs)[1] : 'utf8' })
       if (existsSync(abs)) chmodSync(temp, statSync(abs).mode)
       renameSync(temp, abs)
     } finally {
@@ -139,7 +149,7 @@ function commit(p) {
     }
   }
   for (const { file, abs, before } of work)
-    if ((existsSync(abs) ? readFileSync(abs, 'utf8') : null) !== before) stop(`${file} changed in the meantime. Nothing was written; run this again.`)
+    if ((existsSync(abs) ? load(abs)[0] : null) !== before) stop(`${file} changed in the meantime. Nothing was written; run this again.`)
   const done = []
   try {
     for (const w of work) {
@@ -205,7 +215,8 @@ function insertBefore(text, tag, snippet) {
   return text.slice(0, start) + pad + snippet + newline(text) + text.slice(start)
 }
 
-const SNIPPET = String.raw`(?:(?:<script[^>]*>[^<]*<\/script>)+|<CommandBar \/>)(?:<!-- ${MARK} -->|\{\/\* ${MARK} \*\/\})`
+/** Only our own tags: the site's scripts may stand right before them. A formatter may have put each on its own line. */
+const SNIPPET = String.raw`(?:(?:<script\s[^>]*\bsrc="[^"]*qikbar[^"/]*\.js"\s+defer[^>]*><\/script\s*>\s*)?<script\s[^>]*\/q\.js"[^>]*><\/script\s*>|<script>\s*import ['"][^'"]*qikbar['"];?\s*<\/script\s*>|<CommandBar\s*\/>)\s*(?:<!-- ${MARK} -->|\{\/\* ${MARK} \*\/\})`
 
 /** Take out everything `addImport` and `insertBefore` put in. */
 const clean = (text) => text
@@ -816,6 +827,7 @@ async function remove(p, ids, flags) {
       p.write(file, null)
     } else if (text.includes(MARK)) {
       const rest = clean(text)
+      if (new RegExp(`(?:<!--|/\\*|//|#) ${MARK}`).test(rest)) stop(`What qikbar added to ${file} was edited, so it can't be taken out safely. Nothing was changed. Remove the parts near "${MARK}" there, then run this again.`)
       const squash = (s) => s.replace(/[\s;'"]/g, '')
       p.write(file, [VITEPRESS_THEME, nextApp(true), nextApp(false), '<?php', ''].some((s) => squash(s) === squash(rest)) ? null : rest)
     }

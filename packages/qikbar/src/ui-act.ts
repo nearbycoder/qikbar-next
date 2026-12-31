@@ -163,12 +163,13 @@ export const act = (c: Core): Act => {
     let entry = item && c.entryOf_.get(item)
     try {
       if (entry?.load_ && (!act || act.main_)) {
-        const i = entry.items_.indexOf(item!)
+        const mine = entry.items_.includes(item!)
         await c.busy_(top(), entry.load_())
-        // The manifest's item becomes the real one.
-        if (i >= 0) {
-          item = entry.items_[i]!
+        // The manifest's item becomes the real one. A newer version may have moved it, or have none.
+        if (mine) {
+          item = entry.items_.find((it) => key(it) == key(item!))
           act = undefined
+          if (!item) throw new Error(t('failed'))
         }
       }
       if (item && !act) act = [...primary(item), ...(item.actions || [])][0]

@@ -64,6 +64,15 @@ const describe = (li: HTMLElement, more?: Manifest): Item => ({
   keywords: more && [more.tags, more.items?.map((c) => [c.title, c.keywords]), more.try].flat(3).filter(Boolean) as string[],
 })
 
+/** What the engine does, without ranking or typos. */
+const plain = (): Engine => {
+  let texts: string[] = []
+  return {
+    load(items) { texts = items.map((it) => `${it.title} ${it.subtitle} ${it.keywords ?? ''}`.toLowerCase()) },
+    search: (query, limit) => texts.flatMap((text, i) => text.includes(query.toLowerCase()) ? [{ i, score: 1, at: [] }] : []).slice(0, limit),
+  }
+}
+
 function finder() {
   const input = $<HTMLInputElement>('#q')
   const found = $('#found')
@@ -78,7 +87,8 @@ function finder() {
   const load = () => matcher ??= (async () => {
     const json = (path: string) => fetch(path).then((r) => r.json())
     const [{ engine, ready }, { extensions }, page] = await Promise.all([
-      import(input.dataset.engine!) as Promise<typeof import('./engine')>,
+      // Gone when this page is older than the last release. Then plain matching has to do.
+      (import(input.dataset.engine!) as Promise<typeof import('./engine')>).catch(() => ({ engine: plain, ready: true })),
       json('/x/index.json').catch(() => ({ extensions: [] })) as Promise<{ extensions: Manifest[] }>,
       // The landing page has a few rows and borrows the rest.
       list ? '' : fetch('/extensions').then((r) => r.text()).catch(() => ''),
