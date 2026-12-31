@@ -75,7 +75,7 @@ Version 1.0 is a rewrite and is not compatible with 0.x.
 
 ## Deployment
 
-Coolify builds the Dockerfile from `main` when it receives the signed GitHub push webhook. Verify `/healthz` on qikbar.com after deployment.
+Coolify builds the Dockerfile from `main` when it receives the signed GitHub push webhook. It then runs `bun /site-health.mjs` in the new container, so the image needs Bun and a shell; if that fails, the old version stays. Verify `/healthz` and `/q.js` on qikbar.com after deployment.
 
 ## License
 

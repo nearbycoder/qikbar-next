@@ -70,4 +70,9 @@ jobs:
           docker run -d --name site --read-only --cap-drop ALL -p 3000:3000 qikbar
           for _ in $(seq 20); do curl -fs localhost:3000/healthz && break || sleep .5; done
           curl -fsS localhost:3000/ | grep -q '<h1'
+          # As Coolify does, with the script that is mounted there. Without this a deploy is rolled back.
+          echo 'const r = await fetch("http://127.0.0.1:3000/healthz", { headers: { host: "qikbar.com" } }); if (!r.ok) process.exit(1)' > site-health.mjs
+          docker run -d --name coolify -v "$PWD/site-health.mjs:/site-health.mjs" qikbar
+          sleep 2
+          docker exec coolify /bin/sh -c 'bun /site-health.mjs'
           docker stop site && test "$(docker inspect -f '{{.State.ExitCode}}' site)" = 0
