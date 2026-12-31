@@ -153,4 +153,10 @@ export const tests = [
   { item: 0, submit: { curl: 'curl ^"https://x.example^" ^\n  -H ^"a: b^"' }, fails: 'Copy as cURL (bash)' },
   { item: 0, submit: { curl: 'wget x' }, fails: 'starts with curl' },
   { item: 0, submit: { curl: 'curl -v' }, fails: 'no address' },
+  {
+    item: 0,
+    submit: { curl: `curl https://api.example.com/orders -H 'Authorization: Bearer 4f9a2c' --json '{"item":"coffee","size":"large","quantity":2}'` },
+    shows: ['method: "POST"', '"Authorization": "Bearer 4f9a2c"', '"quantity": 2'],
+    then: { enter: true, copies: /api\.example\.com\/orders/, preview: true },
+  },
 ]

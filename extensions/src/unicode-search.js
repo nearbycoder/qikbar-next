@@ -85,4 +85,8 @@ export const tests = /* @__PURE__ */ (() => [
   { mock, item: 0, type: 'zero', first: '·  zero width space', then: { pick: 0, copies: '\u200b' } },
   { mock, item: 0, type: 'unobtainium', rows: 0, shows: 'Type words' },
   { mock: { 'https:': 500 }, item: 0, type: 'bell', fails: 'did not load' },
+  {
+    mock: { [LIST]: [['2192', 'RIGHTWARDS ARROW'], ['21AA', 'RIGHTWARDS ARROW WITH HOOK'], ['21D2', 'RIGHTWARDS DOUBLE ARROW'], ['21E5', 'RIGHTWARDS ARROW TO BAR'], ['27A1', 'BLACK RIGHTWARDS ARROW'], ['27F6', 'LONG RIGHTWARDS ARROW']].map(([code, name]) => `${code};${name};So;0;ON;;;;;N;;;;;`).join('\n') },
+    item: 0, type: 'right arrow', preview: true, rows: 6, first: '→  rightwards arrow', shows: '⇒  rightwards double arrow',
+  },
 ])()

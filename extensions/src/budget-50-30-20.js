@@ -43,7 +43,7 @@ export default {
 
 export const demo = 'budget 50/30/20'
 export const tests = [
-  { item: 0, rows: 0, shows: 'Type what you earn after tax', then: [{ type: '$3,210', rows: 3, first: 'Needs: 1,605.00', shows: ['Wants: 963.00', 'Savings: 642.00', '20%'] }, { pick: 'Wants', copies: '963.00' }] },
+  { item: 0, rows: 0, shows: 'Type what you earn after tax', then: [{ type: '$3,210', preview: true, rows: 3, first: 'Needs: 1,605.00', shows: ['Wants: 963.00', 'Savings: 642.00', '20%'] }, { pick: 'Wants', copies: '963.00' }] },
   { item: 0, type: '1000', action: 'Copy All', copies: 'Needs\t500.00\nWants\t300.00\nSavings\t200.00' },
   { item: 0, type: '3210,50', first: 'Needs: 1,605.25' },
   { item: 0, type: 'a lot', rows: 0, then: { action: 'Copy All', fails: 'Type your income first' } },

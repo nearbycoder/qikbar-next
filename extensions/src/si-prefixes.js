@@ -46,4 +46,5 @@ export const tests = [
   { item: 0, type: 'quecto', rows: 1, shows: ['nonillionth, 0.000000000000000000000000000001', '10⁻³⁰'] },
   { item: 0, type: 'yotta', shows: 'septillion, 1,000,000,000,000,000,000,000,000' },
   { item: 0, type: 'jumbo', rows: 0, shows: 'No such prefix' },
+  { item: 0, select: 'giga', shows: 'billion, 1,000,000,000', preview: true },
 ]

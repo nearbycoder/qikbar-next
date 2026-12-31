@@ -84,4 +84,5 @@ export const tests = /* @__PURE__ */ (() => [
   { item: 'Flatten JSON', submit: { text: '{"a":{"id":1234567890123456789}}' }, copies: '{\n  "a.id": 1234567890123456789\n}' },
   { item: 'Flatten JSON', submit: { text: '5' }, fails: 'Paste a JSON object' },
   { item: 'Flatten JSON', submit: { text: '{' }, fails: 'not valid JSON' },
+  { item: 'Flatten JSON', submit: { text: '{"name":"Ann","address":{"city":"Oslo","zip":"0150"}}' }, copies: '{\n  "name": "Ann",\n  "address.city": "Oslo",\n  "address.zip": "0150"\n}', preview: true },
 ])()

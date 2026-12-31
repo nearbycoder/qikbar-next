@@ -66,6 +66,10 @@ export const demo = 'subscriptions'
 const store = { all: [{ name: 'Music', price: 10.99, per: 'month' }, { name: 'Storage', price: 120, per: 'year' }] }
 export const tests = [
   {
+    store: { all: [['Music', 10.99, 'month'], ['Films and series', 15.49, 'month'], ['Cloud storage', 99, 'year'], ['Gym', 34, 'month'], ['Newspaper', 60, 'quarter']].map(([name, price, per]) => ({ name, price, per })) },
+    item: 0, preview: true, rows: 6, first: '88.73 a month', shows: ['1,064.76 a year for 5', '20.00 a month'],
+  },
+  {
     item: 0,
     rows: 0,
     shows: 'Type a name and a price',

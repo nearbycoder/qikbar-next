@@ -58,6 +58,14 @@ const html = `<script type="application/ld+json">{"@context":"https://schema.org
 <div itemscope itemtype="https://schema.org/Recipe"><h2 itemprop="name">Soup</h2><meta itemprop="yield" content="4"><i itemprop="food" content="onion">Onions</i><i itemprop="food">salt</i><div itemprop="author" itemscope itemtype="https://schema.org/Person"><b itemprop="name">Bo</b></div></div>`
 export const tests = [
   {
+    html: `<script type="application/ld+json">[{"@type":"Recipe","name":"Tomato Soup","totalTime":"PT35M","recipeYield":4,"aggregateRating":{"ratingValue":4.8,"ratingCount":127}},{"@type":"BreadcrumbList","name":"Recipes, Soups"},{"@type":"Organization","name":"Weeknight Kitchen"},{"@type":"WebSite","url":"https://kitchen.example/"}]</script>`,
+    item: 0,
+    rows: 4,
+    first: 'Recipe',
+    shows: ['Tomato Soup', '"ratingValue": 4.8'],
+    preview: true,
+  },
+  {
     html,
     item: 0,
     rows: 7,

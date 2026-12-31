@@ -78,6 +78,8 @@ const mock = {
   '/^https://query.wikidata.org/.+%22US%22/': { results: { bindings: [{ p: { value: P + 'P37' }, v: { value: 'Hawaiian, Spanish' } }] } },
   'https://api.worldbank.org/v2/country/US/': [{}, null],
   'https://api.worldbank.org/v2/country/TW/': [{}, null],
+  '/^https://query.wikidata.org/.+%22FR%22/': { results: { bindings: /* @__PURE__ */ [['P36', 'Paris'], ['P30', 'Europe'], ['P37', 'French'], ['P38', 'euro'], ['P474', '+33'], ['P78', '.fr'], ['P1622', 'right'], ['P2046', '643801']].map(([p, v]) => ({ p: { value: P + p }, v: { value: v } })) } },
+  'https://api.worldbank.org/v2/country/FR/': [{}, [{ value: 68516699, date: '2024' }]],
   'https://api.worldbank.org/v2/country/NO/': 503,
   '/^https://query.wikidata.org/.+%22NO%22/': { results: { bindings: [{ p: { value: P + 'P36' }, v: { value: 'Oslo' } }, { p: { value: P + 'P38' }, v: { value: 'https://www.wikidata.org/entity/Q1' } }] } },
 }
@@ -88,4 +90,5 @@ export const tests = [
   { mock, item: 0, pick: 'United States', shows: '| Official language | English |' },
   { item: 0, type: 'pseudo', rows: 0 },
   { mock: { 'https:': 500 }, item: 0, type: 'norway', pick: 0, fails: 'Wikidata is not answering' },
+  { mock, item: 0, pick: 'France', shows: ['| Capital | Paris |', '| Traffic drives on the | right |'], preview: true },
 ]

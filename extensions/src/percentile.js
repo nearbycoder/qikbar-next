@@ -58,4 +58,5 @@ export const tests = [
   { item: 0, rows: 0, shows: 'two or more numbers' },
   { item: 0, type: 'p120 1 2 3', rows: 0 },
   { item: 0, type: 'top ten', rows: 0 },
+  { item: 0, type: '62 71 74 78 81 85 88 90 94 97', preview: true, rows: 8, first: '83', shows: '89.5' },
 ]

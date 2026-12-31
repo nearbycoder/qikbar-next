@@ -63,6 +63,11 @@ const mock = {
   'https://world.openfoodfacts.org/api/v2/product/3017620422003': { product: nutella },
   'https://world.openfoodfacts.org/': 404,
 }
+const food = (code, product_name, quantity, kcal, more) => ({ code, product_name, quantity, nutriments: { 'energy-kcal_100g': kcal, ...more } })
+const oats = /* @__PURE__ */ (() => [
+  { ...food('10000001', 'Rolled oats', '500 g', 372, { fat_100g: 7, 'saturated-fat_100g': 1.3, carbohydrates_100g: 58.7, sugars_100g: 0.7, fiber_100g: 10, proteins_100g: 13.5 }), nutriscore_grade: 'a', nova_group: 1 },
+  food('10000002', 'Oat drink', '1 l', 46), food('10000003', 'Oat bran', '400 g', 338), food('10000004', 'Oat cookies with raisins', '225 g', 451), food('10000005', 'Honey oat granola', '375 g', 437),
+])()
 export const tests = [
   {
     mock, item: 0, rows: 0, shows: 'digits of a barcode',
@@ -76,4 +81,8 @@ export const tests = [
   { mock, item: 0, type: '12345678', rows: 0 },
   { mock, item: 0, type: 'zzz', rows: 0 },
   { mock: { 'https:': 500 }, item: 0, type: 'x', fails: 'Open Food Facts is not answering' },
+  {
+    mock: { 'https://search.openfoodfacts.org/': { hits: oats } },
+    item: 0, type: 'oats', rows: 5, first: 'Rolled oats', shows: ['372 kcal', 'Nutri-Score A. Processing (NOVA): 1 of 4.'], preview: true,
+  },
 ]

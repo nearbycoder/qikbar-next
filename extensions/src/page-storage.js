@@ -1,5 +1,5 @@
 const STORES = { Local: () => localStorage, Session: () => sessionStorage }
-const size = (text) => (text.length < 1000 ? `${text.length} characters` : `${(text.length / 1000).toFixed(1)}k characters`)
+const size = (text) => (text.length < 1000 ? `${text.length} character${text.length === 1 ? '' : 's'}` : `${(text.length / 1000).toFixed(1)}k characters`)
 
 const pretty = (text) => {
   try {
@@ -81,4 +81,13 @@ export const tests = [
   { before, item: 0, action: 'Delete', rows: 2, shows: 'Deleted theme', check: ({ window }) => window.localStorage.getItem('theme') === null, then: { undo: true, rows: 3, check: ({ window }) => window.localStorage.getItem('theme') === 'dark' } },
   { before, item: 0, select: 'step', action: 'Edit', shows: '2', then: { submit: { value: '3' }, rows: 3, shows: 'Saved step', check: ({ window }) => window.sessionStorage.getItem('step') === '3' } },
   { item: 0, rows: 0, shows: 'keeps nothing' },
+  {
+    before: ({ window }) => {
+      window.localStorage.setItem('cart', '{"items":[{"name":"Desk lamp","quantity":2}],"currency":"EUR"}')
+      window.localStorage.setItem('language', 'en-US')
+      window.localStorage.setItem('theme', 'dark')
+      window.sessionStorage.setItem('last-search', 'desk lamp')
+    },
+    item: 0, preview: true, rows: 4, first: 'cart', shows: ['"quantity": 2', 'last-search'],
+  },
 ]

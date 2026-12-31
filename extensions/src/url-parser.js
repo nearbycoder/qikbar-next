@@ -65,4 +65,5 @@ export const tests = [
   { item: 0, type: 'localhost:3000?x=1', shows: ['localhost', '3000', '?x'] },
   { item: 0, type: 'mailto:a@b.example', rows: 2, shows: 'a@b.example' },
   { item: 0, type: 'https://', rows: 0, shows: 'not a complete link' },
+  { item: 0, type: 'https://shop.example.com/shoes?color=blue&size=42&sort=price#reviews', preview: true, shows: ['https://shop.example.com', '/shoes', 'blue', '?color', '42', 'reviews'] },
 ]

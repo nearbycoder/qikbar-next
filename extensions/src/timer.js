@@ -116,7 +116,7 @@ export const tests = [
   { store: { timers: [{ end, name: '10:00' }] }, wait: 300000, shows: 'Time’s up: 10:00' },
   { store: { timers: [{ end, name: '10:00' }] }, item: 'Running', first: '05:00', then: [{ wait: 1000, first: '04:59' }, { enter: true, stores: { timers: [] }, shows: 'canceled' }] },
   { item: 'Running', rows: 0, shows: 'No timers are running' },
-  { query: 'timer 10 min', first: 'Start a timer for 10:00', then: { pick: 0, shows: 'Timer set for 10:00' } },
+  { query: 'timer 10 min', first: 'Start a timer for 10:00', then: { pick: 0, shows: 'Timer set for 10:00', preview: true } },
   { query: 'timer 3 cats', rows: 0 },
   { query: 'timer 3 months', rows: 0 },
   { query: 'timer for 1h30m', first: 'Start a timer for 01:30:00' },

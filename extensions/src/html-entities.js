@@ -47,4 +47,5 @@ export const tests = [
   { query: '&nbsp;', rows: 1, first: '(space)', then: { pick: 0, copies: '\u00a0' } },
   { query: '&notathing;', rows: 0 },
   { query: 'R&D', rows: 0 },
+  { item: 0, type: '<b>Café & bar</b>', rows: 2, first: '&lt;b&gt;Café &amp; bar&lt;/b&gt;', shows: 'Caf&#233;', preview: true },
 ]

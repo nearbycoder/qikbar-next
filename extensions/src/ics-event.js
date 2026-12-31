@@ -74,6 +74,7 @@ export default {
 
 export const demo = 'create calendar event'
 export const tests = [
+  { item: 0, then: { submit: { title: 'Team lunch', date: '2026-01-22', time: '12:30 pm', length: '1h 30m', place: 'Blue Door Café' }, downloads: { name: 'Team lunch.ics', text: /DTSTART:20260122T123000Z/ }, preview: true } },
   {
     tz: 'America/New_York',
     item: 0,

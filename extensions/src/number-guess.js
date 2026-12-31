@@ -59,7 +59,7 @@ export const tests = [
       { enter: true, rows: 0, shows: '50 is too high', closed: false, check: ({ view }) => view.placeholder === 'Guess 2: a number from 1 to 49' },
       { type: '41', pick: 0, shows: '41 is too low' },
       { type: '12', shows: 'already know it is from 42 to 49' },
-      { type: '42', enter: true, shows: '42 is right. Guesses: 3, your best: 3', stores: { best: 3 }, closed: true },
+      { type: '42', enter: true, preview: true, shows: '42 is right. Guesses: 3, your best: 3', stores: { best: 3 }, closed: true },
     ],
   },
   { before, store: { best: 1 }, item: 0, type: '42', enter: true, shows: 'Guesses: 1, your best: 1' },

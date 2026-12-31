@@ -41,6 +41,44 @@ pub struct Tool {
     pub about: str = ""
 }
 
+@derive(std.Json)
+pub struct Pair {
+    pub label: str = ""
+    pub value: str = ""
+}
+
+@derive(std.Json)
+pub struct LookRow {
+    pub icon: str = ""
+    /// A `data:` address.
+    pub image: str = ""
+    pub title: str = ""
+    pub subtitle: str = ""
+    pub hint: str = ""
+    pub section: str = ""
+    pub on: bool = false
+}
+
+/// One screen of an extension, as `extensions/preview.ts` recorded it.
+@derive(std.Json)
+pub struct Look {
+    pub typed: str = ""
+    pub ghost: str = ""
+    pub crumb: str = ""
+    pub args: Vec<Pair> = []
+    pub rows: Vec<LookRow> = []
+    pub grid: bool = false
+    pub more: u64 = 0
+    pub given: str = ""
+    pub fields: Vec<Pair> = []
+    pub button: str = ""
+    pub html: str = ""
+    pub meta: Vec<Pair> = []
+    pub does: str = ""
+    pub what: str = ""
+    pub shot: bool = false
+}
+
 /// What a service says about using it for free.
 @derive(std.Json)
 pub struct Term {
@@ -64,6 +102,7 @@ pub struct Extension {
     pub items: Vec<Command> = []
     pub tools: Vec<Tool> = []
     pub demo: str = ""
+    pub preview: Look = Look {}
     pub source: str = ""
 }
 
@@ -77,6 +116,7 @@ pub struct Assets {
     pub css: str
     pub js: str
     pub engine: str
+    pub more: str
     pub icons: str
     pub font: str
 }

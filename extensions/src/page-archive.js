@@ -34,4 +34,5 @@ export const tests = [
   { item: 0, pick: 'Oldest', opens: 'https://web.archive.org/web/0/https://site.example/page' },
   { item: 0, pick: 'Everything', opens: 'https://web.archive.org/web/*/site.example/*' },
   { item: 0, pick: 'Save This Page Now', opens: 'https://web.archive.org/save/https://site.example/page' },
+  { url: 'https://news.example/moon-landing', item: 0, rows: 5, first: 'Newest Snapshot', preview: true },
 ]

@@ -37,4 +37,5 @@ export const tests = [
   { before, selection: 'One', item: 0, pick: 'Plain', copies: '“One”\n— A [good] page, https://site.example/page' },
   { before, selection: 'One\nline\n\n<b>', item: 0, pick: 'HTML', copies: '<blockquote cite="https://site.example/page">\n  <p>One<br>line</p>\n  <p>&#60;b&#62;</p>\n</blockquote>\n<p>— <a href="https://site.example/page">A [good] page</a></p>' },
   { item: 0, shows: 'Select some text', closed: true },
+  { before: ({ document }) => void (document.title = 'How Bees Sleep'), url: 'https://site.example/bees', selection: 'Bees sleep five to eight hours a day. Foragers rest mostly at night.', item: 0, pick: 'Markdown', copies: '> Bees sleep five to eight hours a day. Foragers rest mostly at night.\n>\n> — [How Bees Sleep](https://site.example/bees)', preview: true },
 ]

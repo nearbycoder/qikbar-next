@@ -65,6 +65,7 @@ export const tests = [
   {
     item: 0,
     type: '#22d3ee',
+    preview: true,
     rows: 10,
     shows: ['Color(red: 0.133, green: 0.827, blue: 0.933)', 'Color(0xFF22D3EE)', '#FF22D3EE', 'new Color32(34, 211, 238, 255)', '2282478'],
     then: { pick: 'UIColor', copies: 'UIColor(red: 0.133, green: 0.827, blue: 0.933, alpha: 1)' },

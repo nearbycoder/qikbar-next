@@ -61,4 +61,5 @@ export const tests = [
   { item: 1, rows: 0, shows: 'are kept here' },
   { store: { picked: ['#ff0000', '#22d3ee'] }, item: 1, rows: 2, then: [{ pick: 1, copies: '#22d3ee' }] },
   { store: { picked: ['#ff0000'] }, item: 1, action: 'Clear List', rows: 0, stores: { picked: undefined } },
+  { store: { picked: ['#ff6b35', '#f7c59f', '#2ec4b6', '#1a659e', '#004e89'] }, item: 1, rows: 5, first: '#ff6b35', preview: true },
 ]

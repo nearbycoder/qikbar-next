@@ -66,4 +66,8 @@ export const tests = [
   { html: '<a href="/"><img src="a.png" alt="Home"><img src="b.png" alt=""></a><button title="Close"><img src="x.png" alt=""></button>', item: 0, shows: 'Every image has alt text' },
   { html: '<img src="a.png" alt="A">', item: 0, shows: 'Every image has alt text' },
   { item: 0, shows: 'no images' },
+  {
+    html: '<a href="/"><img src="/img/logo.svg" alt=""></a><img src="/img/hero.jpg"><img src="/img/team-photo.jpg" alt="IMG_2041.JPG"><img src="/img/sales-chart.png"><img src="/img/cat.jpg" alt="A cat on a sofa"><input type="image" src="/img/search.png">',
+    item: 0, preview: true, rows: 5, first: 'logo.svg', shows: ['team-photo.jpg\nThe description is only a file name', 'sales-chart.png\nNo alt text'],
+  },
 ]

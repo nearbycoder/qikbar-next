@@ -49,6 +49,7 @@ function header({ type, scope, summary, breaking }) {
 
 export const demo = 'commit message'
 export const tests = [
+  { item: 0, submit: { scope: 'search', summary: 'filter results by date', body: 'Old posts hid the new ones.', issue: '42' }, copies: 'feat(search): filter results by date\n\nOld posts hid the new ones.\n\nCloses #42', preview: true },
   { item: 0, submit: { summary: 'add search. ' }, copies: 'feat: add search', shows: 'Commit message copied' },
   { item: 0, submit: { type: 'fix', scope: 'api', summary: 'drop limit', body: 'Nobody used it.', breaking: 'limit is gone', issue: '12' }, copies: 'fix(api)!: drop limit\n\nNobody used it.\n\nBREAKING CHANGE: limit is gone\nCloses #12' },
   { item: 0, submit: { summary: 'x', issue: 'ABC-7' }, copies: 'feat: x\n\nCloses ABC-7' },

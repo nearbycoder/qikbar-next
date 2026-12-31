@@ -40,4 +40,8 @@ const site = [{ title: 'New Project', shortcut: 'mod+shift+p', href: '/new' }, {
 export const tests = [
   { site, item: 0, rows: 7, shows: ['mod+shift+p', 'g s', 'mod+k'], hides: 'Pricing', then: { pick: 'New Project', opens: '/new' } },
   { site, item: 0, select: 'Show all', action: 'Copy All', copies: /^mod\+shift\+p: New Project\n/ },
+  {
+    site: [['Search the Docs', '/', 'search'], ['New Project', 'mod+shift+p', 'plus'], ['Go to Inbox', 'g i', 'mail'], ['Go to Settings', 'g s', 'settings'], ['Switch Theme', 'mod+j', 'moon']].map(([title, shortcut, icon]) => ({ title, shortcut, icon, href: '/' + title.split(' ').pop().toLowerCase() })),
+    item: 0, preview: true, rows: 10, first: 'Search the Docs', shows: ['g i', 'mod+j'],
+  },
 ]

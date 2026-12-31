@@ -54,9 +54,14 @@ const M = 'https://marine-api.open-meteo.com/v1/marine?latitude='
 const mock = {
   [G + 'Biarritz']: { results: [{ name: 'Biarritz', country: 'France', latitude: 43, longitude: -1 }] },
   [G + 'Vienna']: { results: [{ name: 'Vienna', country: 'Austria', latitude: 48, longitude: 16 }] },
+  [G + 'Ericeira']: { results: [{ name: 'Ericeira', country: 'Portugal', latitude: 39, longitude: -9.4 }] },
   [G]: {},
   // 5.4 × 3.28084 = 17.7 and 13.6 × 1.8 + 32 = 56.5.
   [M + '43']: { current: { wave_height: 5.4, wave_direction: 307, wave_period: 11.95, sea_surface_temperature: 13.6 }, daily: { time: ['2026-01-15', '2026-01-16', '2026-01-17'], wave_height_max: [5.52, 1, null], wave_period_max: [12.1, 8.4, null], wave_direction_dominant: [310, 350, null] } },
+  [M + '39']: {
+    current: { wave_height: 2.1, wave_direction: 312, wave_period: 13.2, sea_surface_temperature: 15.3 },
+    daily: { time: ['2026-01-15', '2026-01-16', '2026-01-17', '2026-01-18', '2026-01-19'], wave_height_max: [2.4, 1.9, 1.6, 2.2, 3.1], wave_period_max: [13.6, 12.4, 11.1, 12.7, 14.9], wave_direction_dominant: [312, 309, 301, 315, 318] },
+  },
   [M + '48']: { current: { wave_height: null, sea_surface_temperature: null }, daily: {} },
 }
 export const tests = [
@@ -67,4 +72,5 @@ export const tests = [
   { mock, item: 0, args: { place: 'Vienna' }, fails: 'Vienna is not by the sea' },
   { mock, item: 0, args: { place: 'Nowhere' }, fails: 'No place called' },
   { mock: { 'https:': 500 }, item: 0, args: { place: 'x' }, fails: 'Open-Meteo is not answering' },
+  { mock, item: 0, args: { place: 'Ericeira' }, then: { enter: true, copies: 'Ericeira: waves 2.1 m (6.9 ft) from the northwest. Water 15 °C (60 °F).', preview: true } },
 ]

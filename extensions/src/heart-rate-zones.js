@@ -44,7 +44,7 @@ export default {
 
 export const demo = 'heart rate zones'
 export const tests = [
-  { item: 0, args: { age: 40 }, rows: 6, first: '180 bpm', shows: ['Zone 2, light', '90–108 bpm', '108–126 bpm', '162–180 bpm', '10 beats higher or lower'], then: { pick: 2, copies: '108–126 bpm' } },
+  { item: 0, args: { age: 40 }, preview: true, rows: 6, first: '180 bpm', shows: ['Zone 2, light', '90–108 bpm', '108–126 bpm', '162–180 bpm', '10 beats higher or lower'], then: { pick: 2, copies: '108–126 bpm' } },
   { item: 0, args: { age: 40, rest: 60 }, shows: ['120–132 bpm', '132–144 bpm', '168–180 bpm'] },
   { item: 0, args: { age: 5 }, fails: 'from 10 to 100' },
   { item: 0, args: { age: 40, rest: 200 }, fails: 'from 30 to 110' },

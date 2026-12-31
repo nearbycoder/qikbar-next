@@ -94,6 +94,14 @@ export const live = [
 
 const mock = {
   'https://geocoding-api.open-meteo.com/v1/search?count=3&name=Tokyo': { results: [{ name: 'Tokyo', admin1: 'Tokyo', country: 'Japan', latitude: 35.69, longitude: 139.69 }] },
+  'https://geocoding-api.open-meteo.com/v1/search?count=3&name=Lisbon': { results: [{ name: 'Lisbon', admin1: 'Lisbon', country: 'Portugal', latitude: 38.72, longitude: -9.13 }] },
+  'https://api.open-meteo.com/v1/forecast?latitude=38.72&longitude=-9.13': {
+    current: { temperature_2m: 14.2, apparent_temperature: 12.9, relative_humidity_2m: 71, wind_speed_10m: 13.4, weather_code: 2 },
+    daily: {
+      time: ['2026-01-15', '2026-01-16', '2026-01-17', '2026-01-18', '2026-01-19', '2026-01-20', '2026-01-21'], weather_code: [2, 1, 0, 3, 61, 80, 1],
+      temperature_2m_max: [15.6, 16.1, 16.8, 15.2, 14.1, 13.7, 15.3], temperature_2m_min: [9.2, 8.7, 8.4, 9.6, 10.8, 9.9, 8.1], precipitation_probability_max: [10, 5, 0, 25, 80, 65, 10],
+    },
+  },
   'https://geocoding-api.open-meteo.com/': {},
   'https://api.open-meteo.com/v1/forecast?latitude=35.69&longitude=139.69': {
     current: { temperature_2m: 3.8, apparent_temperature: 1.8, relative_humidity_2m: 90, wind_speed_10m: 2.2, weather_code: 2 },
@@ -113,4 +121,5 @@ export const tests = [
   { mock, prefs: { unit: 'fahrenheit' }, query: 'weather in Tokyo', rows: 1, first: 'Weather in Tokyo', then: { pick: 0, shows: 'mph' } },
   { query: 'weather', rows: 0 },
   { query: 'temperature 20 c to f', rows: 0 },
+  { mock, item: 0, args: { city: 'Lisbon' }, shows: ['# ⛅ 14° Partly cloudy', '| Mon | 🌦️ Light rain | 14° | 11° | 80% |'], then: { enter: true, copies: 'Lisbon: 14°C, partly cloudy', preview: true } },
 ]

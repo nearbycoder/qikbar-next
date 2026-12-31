@@ -108,4 +108,11 @@ export const tests = [
   { item: 0, then: { submit: { ...filled, items: 'Text, 1.125', currency: 'KWD', tax: 0 }, shows: 'Total: KWD 1.125' } },
   { item: 0, then: { submit: { ...filled, items: 'Design, 12,85' }, shows: '“Design, 12,85” has no price' } },
   { item: 0, then: { submit: { ...filled, items: 'Logo design' }, shows: '“Logo design” has no price' } },
+  {
+    item: 0,
+    then: [
+      { submit: { from: 'Studio North\n12 Harbour Street, Bristol', to: 'Corner Bakery\n3 Market Square, Bath', items: 'Logo design, 12, 85\nMenu layout, 6, 85\nBusiness cards, 250, 0.40', currency: 'GBP', tax: 20, note: 'Please pay within 30 days.' } },
+      { enter: true, copies: /\*\*Total: GBP 1,956.00\*\*/, preview: true },
+    ],
+  },
 ]

@@ -71,7 +71,7 @@ export const tests = [
   // The center is the only answer to a corner that doesn't lose.
   { prefs: perfect, item: 0, rows: 9, first: '1', shows: ['# Your turn', 'Top left'], then: { pick: 0, closed: false, rows: 7, shows: board('❌ | 2 | 3', '4 | ⭕ | 6', '7 | 8 | 9') } },
   // Two in a row are blocked, and three are made when possible.
-  { prefs: perfect, item: 0, then: [{ pick: '1' }, { pick: '2', shows: board('❌ | ❌ | ⭕', '4 | ⭕ | 6', '7 | 8 | 9') }, { pick: '9', rows: 1, shows: ['# The bar wins', board('❌ | ❌ | ⭕', '4 | ⭕ | 6', '⭕ | 8 | ❌')] }, { pick: 0, rows: 9, shows: '# Your turn' }] },
+  { prefs: perfect, item: 0, then: [{ pick: '1' }, { pick: '2', shows: board('❌ | ❌ | ⭕', '4 | ⭕ | 6', '7 | 8 | 9'), preview: true }, { pick: '9', rows: 1, shows: ['# The bar wins', board('❌ | ❌ | ⭕', '4 | ⭕ | 6', '⭕ | 8 | ❌')] }, { pick: 0, rows: 9, shows: '# Your turn' }] },
   { prefs: perfect, item: 0, then: [{ pick: '1' }, { pick: '9' }, { pick: '8' }, { pick: '3' }, { pick: '4', shows: '# A draw' }] },
   // A bar that always takes the first free square loses.
   { before: () => void (Math.random = () => 0), item: 0, then: [{ pick: '5' }, { pick: '3' }, { pick: '7', shows: '# You win' }, { action: 'New Game', rows: 9 }] },

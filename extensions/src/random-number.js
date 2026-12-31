@@ -85,4 +85,5 @@ export const tests = [
   { query: 'random number between -3 and -1', first: /^-[123]$/, then: { action: 'Draw Again', first: /^-[123]$/ } },
   { query: 'random 1 to 99999999999', fails: 'at most 4 billion apart' },
   { query: 'random ideas', rows: 0 },
+  { item: 0, args: { from: 1, to: 49, count: 6, repeats: 'No repeats' }, rows: 6, check: ({ rows }) => new Set(rows.map((r) => r.title)).size === 6, preview: true },
 ]

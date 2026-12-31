@@ -65,4 +65,8 @@ export const tests = [
     then: { pick: 0, closed: true, check: ({ document }) => document.querySelector('[href="#old"]').seen },
   },
   { html: '<svg><a href="#x"><text>x</text></a></svg><a href="#ok">Fine</a><p id="ok"></p>', item: 0, shows: 'Every link within this page works' },
+  {
+    html: '<nav><a href="#install">Installation</a><a href="#config">Configuration</a><a href="#faq">Common questions</a><a href="#license">License</a></nav><h2 id="install">Installation</h2><h2 id="configuration">Configuration</h2>',
+    item: 0, rows: 3, first: 'Configuration', shows: 'No element with id faq', preview: true,
+  },
 ]

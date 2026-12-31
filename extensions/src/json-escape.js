@@ -41,6 +41,7 @@ export default {
 export const demo = 'escape json'
 const text = 'Say "hi"\n\tC:\\dir é😀'
 export const tests = /* @__PURE__ */ (() => [
+  { item: 0, submit: { text: 'She said "hello"\nand left.' }, rows: 3, shows: 'She said \\"hello\\"\\nand left.', preview: true },
   { item: 0, submit: { text }, rows: 3, then: { pick: 'Escaped', copies: 'Say \\"hi\\"\\n\\tC:\\\\dir é😀' } },
   { item: 0, submit: { text }, then: { pick: 'in quotes', copies: JSON.stringify(text) } },
   { item: 0, submit: { text }, then: { pick: 'ASCII', copies: 'Say \\"hi\\"\\n\\tC:\\\\dir \\u00e9\\ud83d\\ude00' } },

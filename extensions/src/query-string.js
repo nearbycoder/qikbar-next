@@ -80,4 +80,5 @@ export const tests = [
   { item: 1, submit: { text: '{"a":1,"b":[1,2],"c":null,"d":{"e":true}}' }, copies: '?a=1&b=1&b=2&d=%7B%22e%22%3Atrue%7D' },
   { item: 1, submit: { text: 'nothing here' }, fails: 'Write name = value' },
   { item: 1, submit: { text: '{a}' }, fails: 'This JSON has a mistake' },
+  { item: 0, type: 'https://shop.example/search?q=running+shoes&size=42&sort=price', rows: 4, first: 'running shoes', shows: '"size":"42"', preview: true },
 ]

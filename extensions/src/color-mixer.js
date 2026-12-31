@@ -89,4 +89,5 @@ export const tests = [
   { before: browser, item: 0, type: 'tomato and #fff 50%', first: '#ffb6a5' },
   { item: 0, type: '#fff #000 150%', rows: 0 },
   { item: 0, type: '#fff', rows: 0 },
+  { item: 0, type: '#ff7a59 #7c3aed', preview: true, rows: 9, shows: ['#b86ab0', '50% #7c3aed'] },
 ]

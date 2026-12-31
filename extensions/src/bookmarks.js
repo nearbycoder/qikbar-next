@@ -82,6 +82,15 @@ export default {
 export const demo = 'bookmark'
 
 const store = { all: [{ title: 'MDN', url: 'https://developer.mozilla.org/', tags: ['docs', 'web'] }, { title: 'Zig', url: 'https://ziglang.org/', tags: [] }] }
+const saved = {
+  all: [
+    { title: 'Can I Use', url: 'https://caniuse.com/', tags: ['web', 'css'] },
+    { title: 'MDN Web Docs', url: 'https://developer.mozilla.org/', tags: ['web', 'docs'] },
+    { title: 'Excalidraw', url: 'https://excalidraw.com/', tags: ['drawing'] },
+    { title: 'Project Gutenberg', url: 'https://www.gutenberg.org/', tags: ['books', 'reading'] },
+    { title: 'OpenStreetMap', url: 'https://www.openstreetmap.org/', tags: ['maps'] },
+  ],
+}
 export const tests = [
   { item: 'Bookmarks', rows: 0, shows: 'No bookmarks' },
   { store, item: 'Bookmarks', rows: 2, shows: ['developer.mozilla.org', 'docs, web'], then: { pick: 'Zig', opens: 'https://ziglang.org/' } },
@@ -98,4 +107,5 @@ export const tests = [
   { item: 'Bookmark This Page', then: { submit: { title: 'x', url: 'ftp://x.example' }, shows: 'Start the link with https://', stores: { all: undefined } } },
   { store, query: 'web moz', rows: 1, first: 'MDN' },
   { store, query: 'nothing like it', rows: 0 },
+  { store: saved, item: 'Bookmarks', rows: 5, first: 'Can I Use', preview: true },
 ]

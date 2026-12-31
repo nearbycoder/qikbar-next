@@ -57,9 +57,9 @@ ul { padding: 0; list-style: none }
 :is(.list li, .links a, .docs-nav a)::before { display: none }
 
 /* Links and buttons in text are red. */
-.go, .plain, .prose a:not(.next *), .in a, .ext > p a, .themes > p a, .none a, .head p a, .code button, .tray button { color: var(--say) }
+.go, .plain, .prose a:not(.next *), .in a, .terms a, .themes > p a, .none a, .head p a, .code button, .tray button { color: var(--say) }
 .go { text-decoration: none; white-space: nowrap; &::after { content: ' ↗' } }
-:is(.go, .plain, .prose a, .ext > p a, .themes > p a, .none a, .head p a, .top a, .top button, .foot a, .toc a):hover { color: var(--ink) }
+:is(.go, .plain, .prose a, .terms a, .themes > p a, .none a, .head p a, .top a, .top button, .foot a, .toc a):hover { color: var(--ink) }
 
 /* Top and bottom */
 .top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; min-height: 66px; padding-block: 12px; color: var(--dim) }
@@ -162,8 +162,44 @@ html:has(.tray:not([hidden])) { scroll-padding-bottom: 60px }
 .market .list li { content-visibility: auto; contain-intrinsic-height: 45px; &:hover, &:focus-within { content-visibility: visible } }
 html:has(.market) { scroll-padding-top: 84px }
 
+/* A still of the bar with an extension at work in it */
+.look { max-width: 640px; background: var(--up); border: 1px solid var(--rule); font-size: .9375rem; line-height: 1.45 }
+.look > p { display: flex; gap: 12px; align-items: center; min-height: 52px; padding: 8px 16px; border-bottom: 1px solid var(--rule); white-space: nowrap; > span { overflow: hidden; text-overflow: ellipsis; color: var(--dim) } > .typed { color: var(--ink) } > b { overflow: hidden; text-overflow: ellipsis } }
+.look .typed::after { content: ''; display: inline-block; width: 2px; height: 1.15em; margin-left: 2px; vertical-align: -.2em; background: var(--say) }
+/* What doesn't fit fades out. */
+.look > div { max-height: 330px; overflow: hidden; mask: linear-gradient(#000 304px, transparent 330px) }
+.look li { display: flex; align-items: center; gap: 12px; height: 38px; padding: 0 16px; white-space: nowrap; color: var(--dim); > :is(b, span:not(.i)) { overflow: hidden; text-overflow: ellipsis } > b { font-weight: 400; color: var(--ink); &:has(~ span) { flex: none; max-width: 64% } } > span:not(.i) { min-width: 0 } > small { margin-left: auto; flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; font-size: .8125rem } }
+.look li.h { height: 28px; padding-top: 6px; font-size: .75rem; font-weight: 700 }
+.look li.on { background: var(--red); color: var(--bg); :is(b, small) { color: inherit } }
+.look img.i { object-fit: contain }
+.look .grid ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 8px; li { flex-direction: column; justify-content: center; gap: 6px; height: 92px; padding: 6px; font-size: .75rem; > b { flex: none; max-width: 100% } > :is(span:not(.i), small) { display: none } .i { width: 40px; height: 40px; font-size: 30px; line-height: 40px } &.on img.i { background: var(--up) } &.h { grid-column: 1 / -1; height: 24px; align-items: start } &:only-child { grid-column: 1 / -1; height: auto; padding: 16px; background: none; color: var(--dim); img.i { width: auto; height: 170px } } } }
+.look .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); > :is(dl, pre) { grid-column: 1 / -1 } li > :is(span:not(.i), small) { display: none } .md { border-left: 1px solid var(--rule) } }
+.look dl { padding: 12px 16px; display: grid; gap: 8px; > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 16px } dt { color: var(--dim) } dd { overflow: hidden; text-overflow: ellipsis; white-space: pre-wrap } }
+.look dl:has(+ :is(ul, .md, pre)), .look > div > pre { border-bottom: 1px solid var(--rule) }
+.look > div > pre { padding: 12px 16px; color: var(--dim); font-size: .875rem; white-space: pre-wrap; overflow-wrap: anywhere }
+.look > p > small { flex: none; margin-left: auto; font-size: .75rem }
+.look .pic { display: grid; place-items: center; height: 110px; color: var(--dim); background: repeating-linear-gradient(135deg, var(--rule) 0 1px, transparent 1px 6px) }
+.look .md + dl { border-top: 1px solid var(--rule) }
+.look .md { padding: 14px 16px; overflow: hidden; > * + * { margin-top: .7em } .h1 { font-size: 1.25em; font-weight: 700 } .h2 { font-weight: 700 } :is(ul, ol) { padding-left: 1.4em } li { display: list-item; height: auto; padding: 0; white-space: normal; color: inherit; &::marker { content: '– ' } } ol li::marker { content: counter(list-item) '. ' } :is(th, td) { padding: 4px 14px 4px 0 } [align='right'] { text-align: right } figcaption { display: none } pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .875rem } u { text-underline-offset: .2em } img { max-width: 100%; max-height: 260px } blockquote { box-shadow: -3px 0 var(--red); padding-left: 14px } }
+.look > figcaption { display: flex; gap: 10px; padding: 10px 16px; border-top: 1px solid var(--rule); color: var(--dim); font-size: .8125rem; white-space: nowrap; > span { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 7.3em } > kbd { color: var(--say) } }
+.shot { display: block; width: 100%; height: auto }
+#look { display: none }
+@media (min-width: 1180px) {
+  .shelves:has(#look) { grid-template-columns: 170px minmax(0, 1fr) 420px; gap: 0 44px }
+  .beside { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 0 44px; align-items: start }
+  #look { display: block; position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow: auto; > p { margin: 6px 0 16px; color: var(--dim) } .facts { margin-top: 16px } }
+  .shelves #look { grid-column: 3; grid-row: 1 / 3 }
+  .beside #look { top: 24px }
+  :is(.market, .beside) .list li { contain-intrinsic-height: 70px; > small { display: none } > a { flex-wrap: wrap; gap: 0 14px } b { flex: 1 1 60% } > a > span:not(.i) { flex-basis: 100%; padding-left: 32px } }
+}
+
 /* One extension */
 .ext > h2 { margin-block: 56px 14px }
+.show .head { padding-bottom: 0 }
+.show { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; padding-bottom: 8px; > .terms { margin: 0 } }
+@media (min-width: 1000px) {
+  .show { grid-template-columns: minmax(0, 1fr) minmax(0, 580px); grid-template-rows: auto auto 1fr; gap: 28px 64px; align-items: start; > * { grid-column: 1 } > .look { grid-column: 2; grid-row: 1 / 5; margin-top: clamp(28px, 4.5vw, 56px) } }
+}
 .facts { display: flex; flex-wrap: wrap; gap: 16px 56px; dt { color: var(--dim) } }
 .terms { background: var(--up); padding: 12px 18px; margin-top: 24px; width: fit-content; max-width: 100% }
 .ext .prose { max-width: none }
@@ -246,5 +282,5 @@ html:has(.market) { scroll-padding-top: 84px }
   .keys { gap: 4px; dd { margin-bottom: 12px } grid-template-columns: 1fr }
 }
 @media (forced-colors: active) { .list li:hover { outline: 2px solid Highlight } .k, .main { border: 1px solid } }
-@media (scripting: none) { .search, .find, .mode, .build, .none, .acts, [data-add], [data-copy], [data-theme-name], .tabs { display: none !important } [role='tabpanel'][hidden] { display: block !important } #bar { min-height: 0; padding: 20px } }
+@media (scripting: none) { #look, .search, .find, .mode, .build, .none, .acts, [data-add], [data-copy], [data-theme-name], .tabs { display: none !important } [role='tabpanel'][hidden] { display: block !important } #bar { min-height: 0; padding: 20px } }
 @media print { .top, .foot, .tray, .docs-nav, .toc { display: none } }

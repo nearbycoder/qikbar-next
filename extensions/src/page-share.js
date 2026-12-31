@@ -43,6 +43,7 @@ export const demo = 'share this page on'
 
 const before = ({ document }) => void (document.title = 'Bees & U')
 export const tests = [
+  { before: ({ document }) => void (document.title = 'Pancakes'), url: 'https://site.example/pancakes', item: 0, preview: true, rows: 12, first: 'Email' },
   { before, url: 'https://site.example/a?b=1', item: 0, rows: 12, then: { pick: 'Email', opens: 'mailto:?subject=Bees%20%26%20U&body=https%3A%2F%2Fsite.example%2Fa%3Fb%3D1' } },
   { before, item: 0, pick: 'X (Twitter)', opens: 'https://x.com/intent/post?text=Bees%20%26%20U&url=https%3A%2F%2Fsite.example%2Fpage' },
   { before, item: 0, pick: 'WhatsApp', opens: 'https://wa.me/?text=Bees%20%26%20U%20https%3A%2F%2Fsite.example%2Fpage' },

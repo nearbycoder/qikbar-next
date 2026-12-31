@@ -41,6 +41,7 @@ export default {
 
 export const demo = 'search tailwind colors'
 export const tests = [
+  { item: 0, type: 'sky', preview: true, rows: 11, first: 'sky-50', shows: '#00a6f4' },
   { item: 0, rows: 286, first: 'red-50', shows: ['#fef2f2', '#030712'], then: { type: 'red 500', first: 'red-500', shows: '#fb2c36' } },
   { item: 0, type: 'sky-500', rows: 1, shows: '#00a6f4', then: { pick: 0, copies: '#00a6f4' } },
   { item: 0, type: 'gray-950', action: 'Copy Name', copies: 'gray-950' },

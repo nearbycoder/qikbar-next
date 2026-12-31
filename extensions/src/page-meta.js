@@ -58,4 +58,8 @@ export const tests = [
   { item: 0, shows: ['Missing\n↵ copies <title></title>', 'index, follow\nNot set', '<link rel="canonical" href="https://site.example/page">'] },
   { html: '<html><head><meta name="robots" content="index, max-image-preview:none"></head><body></body></html>', item: 0, shows: 'Set by the page', hides: 'leave this page out' },
   { html, url: 'https://site.example/page?ref=1', item: 0, type: 'canonical', rows: 1, shows: 'Another address', then: { enter: true, copies: 'https://site.example/page' } },
+  {
+    html: '<html lang="en"><head><title>Sourdough for beginners</title><meta name="description" content="Make your first loaf with four ingredients and no mixer. With a timeline for a weekend, and what to do when the dough is too wet."><link rel="canonical" href="https://site.example/page"></head><body></body></html>',
+    item: 0, first: 'Sourdough for beginners', shows: ['129 characters', 'Missing'], preview: true,
+  },
 ]

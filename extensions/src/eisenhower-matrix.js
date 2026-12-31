@@ -60,4 +60,8 @@ export const tests = [
   { store, item: 0, rows: 2, first: 'Fix outage', then: [{ enter: true, rows: 1, shows: 'Done: Fix outage' }, { undo: true, rows: 2 }] },
   { store, item: 0, select: 'Read', action: 'Move to Delegate', stores: { all: [{ text: 'Read paper', box: 2 }, { box: 0 }] }, shows: 'Delegate: urgent, not important' },
   { store, item: 0, type: 'Fix outage', rows: 1 },
+  {
+    store: { all: [{ text: 'Send the tax form', box: 0 }, { text: 'Call the landlord back', box: 0 }, { text: 'Plan the summer trip', box: 1 }, { text: 'Book a dentist appointment', box: 1 }, { text: 'Order printer paper', box: 2 }, { text: 'Sort old photos', box: 3 }] },
+    item: 0, rows: 6, first: 'Send the tax form', preview: true,
+  },
 ]

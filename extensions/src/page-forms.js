@@ -60,6 +60,10 @@ const html = `<label for="a">Name</label><input id="a"><label>Mail <input name="
 <label><select name="size"><option>S</option></select></label><textarea id="t"></textarea><input aria-label="Code"><b id="l">City</b><input aria-labelledby="l"><input type="checkbox">`
 export const tests = [
   {
+    html: '<input name="email" type="email" placeholder="Email address"><input name="phone" type="tel" placeholder="Phone number"><label><select name="country"><option>Portugal</option></select></label><textarea name="message"></textarea><input name="newsletter" type="checkbox">',
+    item: 0, rows: 5, first: 'email', shows: ['Only a placeholder, “Phone number”', 'country\nIts label is empty\nselect', 'newsletter\nNo label\ncheckbox'], then: { action: 'Label Tag', preview: true, copies: '<label for="field-id">Email address</label>' },
+  },
+  {
     html,
     before: ({ window }) => void (window.Element.prototype.scrollIntoView = function () { this.seen = true }),
     item: 0,

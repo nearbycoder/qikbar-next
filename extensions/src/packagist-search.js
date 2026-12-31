@@ -50,6 +50,23 @@ const mock = {
   'https://packagist.org/search.json?per_page=20&q=zzz': { results: [] },
 }
 export const tests = [
+  {
+    mock: {
+      'https://packagist.org/': {
+        results: [
+          { name: 'guzzlehttp/guzzle', description: 'Guzzle is a PHP HTTP client library', url: 'https://packagist.org/packages/guzzlehttp/guzzle', downloads: 985000000 },
+          { name: 'symfony/http-client', description: 'Provides powerful methods to fetch HTTP resources synchronously or asynchronously', url: 'https://packagist.org/packages/symfony/http-client', downloads: 312000000 },
+          { name: 'php-http/discovery', description: 'Finds and installs PSR-7, PSR-17, PSR-18 and HTTPlug implementations', url: 'https://packagist.org/packages/php-http/discovery', downloads: 405000000 },
+          { name: 'nyholm/psr7', description: 'A fast PHP7 implementation of PSR-7', url: 'https://packagist.org/packages/nyholm/psr7', downloads: 298000000 },
+        ],
+      },
+    },
+    item: 0,
+    type: 'http client',
+    rows: 4,
+    shows: '985M installs',
+    preview: true,
+  },
   { mock, item: 0, rows: 0, shows: 'such as monolog', then: [{ type: 'monolog', rows: 2, shows: ['1.2B installs', 'Abandoned'] }, { pick: 0, copies: 'composer require monolog/monolog' }] },
   { mock, item: 0, type: 'monolog', action: 'Dev Command', copies: 'composer require --dev monolog/monolog' },
   { mock, item: 0, type: 'monolog', action: 'Open Repository', opens: 'https://github.com/Seldaek/monolog' },

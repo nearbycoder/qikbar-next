@@ -37,7 +37,7 @@ export default {
 
 export const demo = 'inflation'
 export const tests = [
-  { item: 0, args: { amount: 1000, rate: 3, years: 10 }, rows: 3, first: '1,343.92', shows: ['744.09', '25.6%', 'Buying power lost'], then: { pick: 1, copies: '744.09' } },
+  { item: 0, args: { amount: 1000, rate: 3, years: 10 }, rows: 3, first: '1,343.92', shows: ['744.09', '25.6%', 'Buying power lost'], preview: true, then: { pick: 1, copies: '744.09' } },
   { item: 0, args: { amount: 100, rate: -2, years: 1 }, first: '98.00', shows: ['2.0%', 'gained', 'in 1 year\n'] },
   { item: 0, args: { amount: 100, rate: 3, years: 0 }, fails: 'up to 100 years' },
 ]

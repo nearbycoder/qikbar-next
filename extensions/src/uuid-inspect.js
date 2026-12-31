@@ -57,7 +57,7 @@ export default {
 export const demo = '017f22e2-79b0-7cc3-98c4-dc0c0c07398f'
 const time = '2022-02-22T19:22:22.000Z'
 export const tests = [
-  { query: demo, rows: 3, first: '7: Unix time, then random', shows: time, then: { pick: '.000Z', copies: time } },
+  { query: demo, rows: 3, first: '7: Unix time, then random', shows: time, preview: true, then: { pick: '.000Z', copies: time } },
   { item: 0, args: { uuid: 'C232AB00-9414-11EC-B3C8-9F6BDECED846' }, rows: 7, first: '1: time and network card', shows: [time, 'Node, random', '9f:6b:de:ce:d8:46', '13256'] },
   { item: 0, args: { uuid: '{1EC9414C-232A-6B00-B3C8-9F6BDECED846}' }, first: '6: time first, then network card', shows: time },
   { item: 0, args: { uuid: '919108f752d133205bacf847db4148a8' }, shows: 'NCS' },

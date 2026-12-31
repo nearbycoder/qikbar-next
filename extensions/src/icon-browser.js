@@ -29,7 +29,7 @@ export default {
 export const demo = 'qikbar icons'
 export const tests = [
   // The test bar refuses unknown icon names, so this also proves that every name exists.
-  { item: 0, rows: 135, first: 'alert', then: { pick: 'trash', copies: 'trash' } },
+  { item: 0, preview: true, rows: 135, first: 'alert', then: { pick: 'trash', copies: 'trash' } },
   { item: 0, type: 'delete', rows: 1, first: 'trash' },
   { item: 0, type: 'sign out', first: 'logout' },
   { item: 0, type: 'dinosaur', rows: 0, shows: 'No built-in icon' },

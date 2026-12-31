@@ -46,7 +46,7 @@ export const demo = '01ARZ3NDEKTSV4RRFFQ69G5FAV'
 export const tests = [
   // 1768478400000 in Base32 is 01KF0RDQG0.
   { item: 0, copies: /^01KF0RDQG0[0-9A-HJKMNP-TV-Z]{16}$/, shows: 'ULID copied' },
-  { query: demo, rows: 4, shows: ['2016-07-30T23:54:10.259Z', '01563e3a-b5d3-d676-4c61-efb99302bd5b', 'TSV4RRFFQ69G5FAV'], then: { pick: '2016-07', copies: '2016-07-30T23:54:10.259Z' } },
+  { query: demo, rows: 4, shows: ['2016-07-30T23:54:10.259Z', '01563e3a-b5d3-d676-4c61-efb99302bd5b', 'TSV4RRFFQ69G5FAV'], preview: true, then: { pick: '2016-07', copies: '2016-07-30T23:54:10.259Z' } },
   { item: 1, args: { ulid: '7ZZZZZZZZZZZZZZZZZZZZZZZZZ' }, rows: 4, shows: ['ffffffff-ffff-ffff-ffff-ffffffffffff', '+010889-08-02T05:31:50.655Z'] },
   { item: 1, args: { ulid: 'hello' }, fails: 'A ULID has 26 characters' },
   { query: '81ARZ3NDEKTSV4RRFFQ69G5FAV', rows: 0 },

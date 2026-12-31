@@ -109,6 +109,7 @@ export const tests = [
     before: browser(Object.keys(data)),
     item: 0,
     rows: 8,
+    preview: true,
     first: 'LCP  2.60 s',
     shows: ['Needs work', 'INP  96 ms', 'CLS  0.080', 'FCP  640 ms', 'TTFB  120 ms', 'Document ready', '800 ms', '1.50 s', '14.2 kB'],
     then: { action: 'Copy All', copies: /^https:\/\/site\.example\/page\nLCP 2\.60 s\nINP 96 ms/ },

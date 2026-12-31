@@ -113,11 +113,13 @@ function finder() {
     show()
     found.hidden = !found.childElementCount
     none.hidden = !query || good.length > 0
+    if (!list) point()
     none.querySelector('h2')!.textContent = `Nothing matches “${query}”`
     none.querySelector('span')!.textContent = shown.length ? 'The closest are below. ' : 'Try other words. '
     $<HTMLAnchorElement>('#wish')!.search = String(new URLSearchParams({ template: 'extension.yml', title: 'Extension: ' + query }))
     if (!list) return
     list.hidden = !!query
+    point()
     $('.search output')!.textContent = good.length ? `${good.length} found` : ''
     const top = list.parentElement!.offsetTop - input.parentElement!.offsetHeight
     // Results start under the box, wherever the page was.
@@ -171,6 +173,54 @@ function follow() {
   for (const section of all('#list section')) seen.observe(section)
 }
 
+/** Aims the pane at the first row that shows. */
+let point = () => {}
+
+/** The pane beside the list: what the row under the pointer, or with the focus, does. */
+function look() {
+  const pane = $('#look')
+  if (!pane) return
+  const wide = matchMedia('(min-width: 1180px)')
+  const stills = new Map<string, Promise<Element[]>>()
+  // The still is on the extension's page, which is also what a click opens next.
+  const get = (href: string) => {
+    let still = stills.get(href)
+    if (!still) {
+      still = fetch(href).then(async (r) => r.ok ? all('.show .look, .show .facts', new DOMParser().parseFromString(await r.text(), 'text/html')) : [])
+      still.catch(() => stills.delete(href))
+      stills.set(href, still)
+    }
+    return still
+  }
+  let timer: ReturnType<typeof setTimeout>
+  let now = ''
+  const aim = (link?: HTMLAnchorElement | null) => {
+    if (!wide.matches || !link || link.pathname == now) return
+    now = link.pathname
+    clearTimeout(timer)
+    // Not for every row the pointer crosses on its way.
+    timer = setTimeout(async () => {
+      const at = now
+      const still = await get(at).catch(() => [])
+      if (!still.length || at != now) return
+      pane.querySelector('h2')!.textContent = link.querySelector('b')!.textContent
+      pane.querySelector('p')!.textContent = link.querySelector(':scope > span:not(.i)')!.textContent
+      pane.replaceChildren(...[...pane.children].slice(0, 2), ...still)
+    }, 70)
+  }
+  const row = (e: Event) => aim((e.target as Element).closest?.('.list li')?.querySelector('a'))
+  document.addEventListener('pointerover', row)
+  document.addEventListener('focusin', row)
+  point = () => {
+    const first = all<HTMLAnchorElement>('.list li > a').find((a) => a.offsetParent)
+    pane.style.visibility = first ? '' : 'hidden'
+    aim(first)
+  }
+  // After the panel has changed.
+  for (const type of ['click', 'keydown']) document.addEventListener(type, (e) => { if ((e.target as Element).closest?.('.beside [role=tab]')) setTimeout(point) })
+}
+
+look()
 finder()
 follow()
 show()

@@ -44,7 +44,7 @@ export default {
 
 export const demo = '1.5 GB'
 export const tests = [
-  { query: '1.5 GB', first: '1,500,000,000 bytes', shows: ['1,500 MB', '1.397 GiB', '1,430.51 MiB', '0.0015 TB', '12,000,000,000 bits'], then: { pick: '1.397 GiB', copies: '1.397 GiB' } },
+  { query: '1.5 GB', first: '1,500,000,000 bytes', shows: ['1,500 MB', '1.397 GiB', '1,430.51 MiB', '0.0015 TB', '12,000,000,000 bits'], preview: true, then: { pick: '1.397 GiB', copies: '1.397 GiB' } },
   { query: '1 KiB', first: '1,024 bytes', shows: ['1.024 kB', '1 KiB', '8,192 bits'] },
   { query: '100 Mbit', shows: '12.5 MB' },
   { query: '100 Mb', first: '12,500,000 bytes', shows: 'Mb means bits. For bytes, type MB' },

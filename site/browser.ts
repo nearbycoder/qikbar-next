@@ -91,7 +91,7 @@ async function test(name: string, url: string, run: (page: Page, requests: strin
   page.on('request', (r) => requests.push(r.url()))
   page.on('pageerror', (e) => problems.push(e.stack || e.message))
   // Firefox reports the interface as failed when a page is left while it loads, as an object without text.
-  page.on('console', (m) => { if (m.type() == 'error' && !/WebAssembly|^JSHandle@object$|Shader, line 2/.test(m.text())) problems.push(m.text()) })
+  page.on('console', (m) => { if (m.type() == 'error' && !/WebAssembly|^JSHandle@object$|Shader, line 2/.test(m.text()) && (chrome || !/^TypeError: error loading dynamically imported module/.test(m.text()))) problems.push(m.text()) })
   try {
     await page.goto(url)
     await page.evaluate(() => document.querySelector('[data-qikbar]')?.addEventListener('click', () => { document.title = 'made' }))
@@ -205,6 +205,90 @@ await test('marketplace: search, keyboard, history', site + '/extensions', async
   assert.equal(await box.inputValue(), '')
   assert.match(page.url(), /#text$/)
 })
+
+await test('marketplace: the pane follows the row', site + '/extensions', async (page, requests) => {
+  const title = page.locator('#look h2')
+  assert.ok(await page.locator('#look .look').isVisible())
+  await page.locator('#list a[href="/extensions/uuid"]').hover()
+  await page.waitForFunction(() => document.querySelector('#look h2')!.textContent == 'UUID Generator')
+  assert.match((await page.locator('#look .look').textContent())!, /generate uuid/i)
+  assert.match((await page.locator('#look .facts').textContent())!, /KB/)
+  // Also from the keyboard, and among what a search found.
+  await page.locator('#q').fill('weather')
+  await page.locator('#found b', { hasText: /^Weather$/ }).waitFor()
+  await page.keyboard.press('ArrowDown')
+  await page.waitForFunction(() => document.querySelector('#look h2')!.textContent != 'UUID Generator')
+  assert.equal(await title.textContent(), await page.evaluate(() => document.activeElement!.querySelector('b')!.textContent))
+  // Each page is asked for once, and a pointer that only passes asks for nothing.
+  const asked = () => requests.filter((r) => /\/extensions\/./.test(r)).length
+  const before = asked()
+  await page.locator('#q').fill('')
+  await page.locator('#list a[href="/extensions/uuid"]').hover()
+  await page.waitForFunction(() => document.querySelector('#look h2')!.textContent == 'UUID Generator')
+  assert.equal(requests.filter((r) => r.endsWith('/extensions/uuid')).length, 1)
+  assert.ok(asked() <= before + 2)
+  // Without a pointer it shows the first that was found, or nothing.
+  await page.mouse.move(5, 5)
+  await page.locator('#q').fill('qr code')
+  const first = () => page.waitForFunction(() => document.querySelector('#look h2')!.textContent == [...document.querySelectorAll<HTMLElement>('.list li b')].find((b) => b.offsetParent)?.textContent)
+  await page.locator('#found b', { hasText: 'QR' }).first().waitFor()
+  await first()
+  await page.locator('#q').fill('§§§§')
+  await page.locator('#look').waitFor({ state: 'hidden' })
+  await page.goto(site)
+  await page.locator('.beside [role=tab]').nth(2).click()
+  await first()
+  // It fits into a low window.
+  await page.setViewportSize({ width: 1320, height: 420 })
+  assert.ok((await page.locator('#look').boundingBox())!.height <= 420)
+}, { viewport: { width: 1320, height: 860 } })
+
+await test('marketplace: every still is whole', site + '/extensions', async (page) => {
+  const bad = await page.evaluate(async () => {
+    const out: string[] = []
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('#list li > a')].map((a) => a.pathname)
+    const work = async () => {
+      for (let path; (path = links.pop()); ) {
+        const html = await (await fetch(path)).text()
+        const look = new DOMParser().parseFromString(html, 'text/html').querySelector('.look')
+        if (!look?.querySelector('li, .md, dd, .shot')) out.push(path + ' has none')
+        else if (look.querySelector('a, button, input, script, iframe, [id], [style], [onclick]')) out.push(path + ' has something live')
+        for (const image of look?.querySelectorAll('img') ?? []) if (!/^(data:image\/|\/previews\/[\w-]+\.webp$)/.test(image.getAttribute('src')!)) out.push(path + ' loads ' + image.src)
+        const shot = look?.querySelector<HTMLImageElement>('.shot')
+        if (shot && !(await fetch(shot.getAttribute('src')!)).ok) out.push(path + ' has no picture')
+      }
+    }
+    await Promise.all(Array.from({ length: 12 }, work))
+    return out
+  })
+  assert.deepEqual(bad, [])
+})
+
+await test('marketplace: every page fits a phone', site + '/extensions', async (page) => {
+  const paths = await page.evaluate(() => [...document.querySelectorAll<HTMLAnchorElement>('#list li > a')].map((a) => a.pathname))
+  assert.ok(paths.length >= 500)
+  await page.goto(site + paths[0])
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 800 })
+    const wide = await page.evaluate(async (paths) => {
+      const out: string[] = []
+      const main = document.querySelector('main')!
+      const all = (window as any).pages ??= await Promise.all(paths.map(async (path) => new DOMParser().parseFromString(await (await fetch(path)).text(), 'text/html').querySelector('main')!.innerHTML))
+      for (const [i, html] of all.entries()) {
+        main.innerHTML = html
+        if (document.documentElement.scrollWidth > innerWidth || main.querySelector('.look')!.getBoundingClientRect().right > innerWidth) out.push(paths[i]!)
+      }
+      return out
+    }, paths)
+    assert.deepEqual(wide, [], `${wide.length} are wider than ${width} px`)
+  }
+})
+
+await test('an extension on a phone', site + '/extensions/weather', async (page) => {
+  assert.ok(await page.locator('.show .look').isVisible())
+  assert.ok((await overflow(page)) <= 0)
+  await shot(page, 'extension-phone')
+}, { viewport: { width: 390, height: 844 } })
 
 await test('marketplace: without scripts', site + '/extensions', async (page) => {
   assert.ok((await page.locator('#list li:visible').count()) > 10)
@@ -358,6 +442,177 @@ await test('strict policy, without WebAssembly', other + '/?strict&tag=data-use=
   await wait(page, 'Billing')
   await search(page).fill('generate uuid')
   await wait(page, 'Generate UUID')
+})
+
+/** The layer the extras draw on. It never takes a click, and screen readers don't hear of it. */
+const layer = (page: Page) => page.locator('canvas[aria-hidden=true][style*="pointer-events: none"]')
+const gone = async (page: Page) => { await layer(page).first().waitFor({ state: 'detached' }) }
+const drawn = (page: Page) => page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'))
+
+await test('extras: keys', site + '/docs', async (page, requests) => {
+  const keys = async () => { for (const key of ['Up', 'Up', 'Down', 'Down', 'Left', 'Right', 'Left', 'Right']) await page.keyboard.press('Arrow' + key); await page.keyboard.type('ba') }
+  await open(page)
+  await keys()
+  assert.ok(!requests.some((r) => r.includes('/more.')), 'loaded before it was asked for')
+  await page.keyboard.press('Escape')
+  if (!await drawn(page)) return
+  await keys()
+  await layer(page).waitFor()
+  await page.waitForTimeout(600)
+  await shot(page, 'extras-keys')
+  // The page still works.
+  await page.locator('.docs-nav a', { hasText: 'Views' }).click({ trial: true })
+  assert.ok((await overflow(page)) <= 0)
+  await page.keyboard.press('Escape')
+  await gone(page)
+})
+
+await test('extras: a button', site + '/docs', async (page) => {
+  if (!await drawn(page)) return
+  const button = page.locator('[data-mode]')
+  for (let i = 0; i < 6; i++) await button.click()
+  await page.waitForTimeout(300)
+  assert.equal(await layer(page).count(), 0)
+  await button.click()
+  await layer(page).waitFor()
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark')
+  await page.waitForTimeout(1700)
+  await shot(page, 'extras-button')
+  // Whoever goes on gets the page back.
+  await page.mouse.click(600, 500)
+  await gone(page)
+})
+
+await test('extras: the bar', site + '/docs', async (page) => {
+  await open(page)
+  await page.keyboard.type('good night')
+  await wait(page, 'Good night')
+  await page.waitForTimeout(400)
+  await shot(page, 'extras-bar')
+  const theme = () => page.evaluate(() => !!(window as any).qikbar.config.theme)
+  assert.ok(await theme())
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(() => !(window as any).qikbar.config.theme)
+  await open(page)
+  await page.keyboard.type('good night')
+  await page.waitForFunction(() => (window as any).qikbar.config.theme)
+  await search(page).fill('goo')
+  await page.waitForFunction(() => !(window as any).qikbar.config.theme)
+  await search(page).fill('xyzzy')
+  await wait(page, 'Go behind')
+  await page.keyboard.press('Enter')
+  const said = page.locator('.p')
+  const go = async (words: string, then: string) => {
+    await search(page).fill(words)
+    await wait(page, words)
+    await page.keyboard.press('Enter')
+    await said.locator('*', { hasText: then }).first().waitFor()
+  }
+  await said.waitFor()
+  await go('Go down', 'pitch dark')
+  await go('Take', 'It comes loose')
+  await go('Go east', 'The engine room')
+  await go('Pick up', 'It is a key')
+  await go('Go west', 'Behind the search box')
+  await go('Go down', 'The long list')
+  await go('Go to the cellar', 'The cellar')
+  await go('Decline', 'It asks again')
+  await go('Accept', 'gives you a cookie')
+  await go('Go back', 'The long list')
+  await go('Go to the door', 'The door')
+  await go('Press', 'in 12 moves')
+  await page.keyboard.press('Enter')
+  await page.locator('.o', { hasText: 'Good night, then' }).waitFor()
+  assert.equal(await page.locator('dialog.d').isVisible(), false)
+  await page.keyboard.press('Escape')
+  await gone(page)
+})
+
+await test('extras: the marketplace', site + '/extensions', async (page, requests) => {
+  await page.locator('#q').fill('cat')
+  await layer(page).waitFor()
+  await page.waitForTimeout(3000)
+  await shot(page, 'extras-marketplace')
+  // The search goes on as always.
+  await page.locator('#q').fill('uuid')
+  await page.locator('#found b', { hasText: 'UUID' }).first().waitFor()
+  await page.keyboard.press('Escape')
+  await gone(page)
+  assert.equal(requests.filter((r) => r.includes('/more.')).length, 1)
+})
+
+await test('extras: the missing page', site + '/404', async (page) => {
+  await page.mouse.move(700, 200)
+  await page.mouse.down()
+  for (let y = 200; y < 520; y += 20) await page.mouse.move(y % 40 ? 1100 : 660, y, { steps: 8 })
+  await page.mouse.up()
+  await layer(page).waitFor()
+  await page.waitForTimeout(300)
+  await shot(page, 'extras-missing')
+  assert.equal(await page.evaluate(() => `${getSelection()}`), '')
+  assert.ok((await overflow(page)) <= 0)
+  // Printed without it.
+  await page.evaluate(() => { dispatchEvent(new Event('beforeprint')) })
+  await gone(page)
+  await page.mouse.click(700, 260)
+  await layer(page).waitFor()
+  await page.locator('main button').click()
+  await search(page).waitFor()
+  await page.keyboard.press('Escape')
+  await gone(page)
+})
+
+await test('extras: the console', site + '/docs', async (page) => {
+  const said: string[] = []
+  // Firefox adds warnings of its own about graphics.
+  page.on('console', (m) => { if (m.type() == 'log') said.push(m.text()) })
+  for (let i = 0; i < 7; i++) await page.evaluate(() => (window as any).dig())
+  for (let i = 0; i < 40 && said.length < 7; i++) await page.waitForTimeout(50)
+  assert.equal(said.length, 7)
+  if (!await drawn(page)) return
+  await layer(page).waitFor()
+  await page.keyboard.press('Escape')
+  await gone(page)
+})
+
+await test('extras: a day', site, async (page) => {
+  const on = async (day: string) => {
+    await page.clock.setFixedTime(new Date(day + 'T12:00:00'))
+    await page.goto(site)
+  }
+  await on('2027-05-04')
+  await page.waitForTimeout(3000)
+  assert.equal(await layer(page).count(), 0)
+  for (const day of ['2027-01-01', '2027-08-13', '2027-10-31', '2028-10-13']) {
+    await on(day)
+    await layer(page).waitFor()
+    await page.waitForTimeout(1500)
+    await shot(page, 'extras-day-' + day)
+    // Once is enough.
+    await page.reload()
+    await page.waitForTimeout(3000)
+    assert.equal(await layer(page).count(), 0)
+  }
+})
+
+await test('extras: less motion', site + '/extensions', async (page) => {
+  await page.locator('#q').fill('cat')
+  await layer(page).waitFor()
+  const look = () => layer(page).evaluate((el: HTMLCanvasElement) => el.toDataURL())
+  await page.waitForTimeout(1200)
+  const before = await look()
+  await page.waitForTimeout(400)
+  // A picture, and it leaves by itself.
+  assert.equal(await layer(page).evaluate((el) => +getComputedStyle(el).opacity > 0.3), true)
+  assert.ok(before.length > 2000)
+  await layer(page).waitFor({ state: 'detached', timeout: 8000 })
+}, { reducedMotion: 'reduce' })
+
+await test('extras: a file', site, async () => {
+  const response = await fetch(site + '/humans.txt')
+  assert.equal(response.status, 200)
+  assert.match(response.headers.get('content-type')!, /text\/plain/)
+  assert.match(await response.text(), /Hello, human/)
 })
 
 await test('320 px wide', site, async (page) => {

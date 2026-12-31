@@ -50,6 +50,23 @@ const mock = {
   [API]: { search: [] },
 }
 export const tests = [
+  {
+    mock: {
+      'https://www.wikidata.org/': {
+        search: [
+          { id: 'Q308', label: 'Mercury', description: 'first planet from the Sun in the Solar System' },
+          { id: 'Q925', label: 'mercury', description: 'chemical element with symbol Hg and atomic number 80' },
+          { id: 'Q1150', label: 'Mercury', description: 'Roman god of trade, merchants and travel' },
+          { id: 'Q15869', label: 'Freddie Mercury', description: 'British singer and songwriter (1946–1991)' },
+        ],
+      },
+    },
+    item: 0,
+    type: 'mercury',
+    rows: 4,
+    shows: ['first planet', 'Q925'],
+    preview: true,
+  },
   { mock, item: 0, rows: 0, shows: 'Type a person', then: [{ type: 'ada lovelace', rows: 2, first: 'Ada Lovelace', shows: ['English mathematician', 'Q7259'] }, { pick: 0, opens: 'https://www.wikidata.org/entity/Q7259' }] },
   { mock, item: 0, args: { type: 'property' }, type: 'born', action: 'Copy ID', copies: 'P569' },
   { mock, item: 0, type: 'zzz', rows: 0 },

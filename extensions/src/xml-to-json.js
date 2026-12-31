@@ -48,4 +48,10 @@ export const tests = [
   json('<?xml version="1.0"?>\n<a href="x">Text</a>', { a: { '@href': 'x', '#text': 'Text' } }),
   json('<a>just text</a>', { a: 'just text' }),
   { item: 0, submit: { xml: '<a><b></a>' }, fails: /not valid XML: line 1 at column \d+/ },
+  {
+    item: 0,
+    submit: { xml: '<book lang="en"><title>Dracula</title><author>Bram Stoker</author><year>1897</year><genre>Horror</genre><genre>Gothic</genre></book>' },
+    shows: ['"@lang": "en"', '"title": "Dracula"', '"Gothic"'],
+    then: { enter: true, copies: /^{\n  "book"/, preview: true },
+  },
 ]

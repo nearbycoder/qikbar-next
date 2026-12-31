@@ -69,4 +69,9 @@ export const tests = [
   { item: 0, submit: { csv: 'a,a,,"x;y;z"\r\n1,2,3,4\r\n' }, then: [{ submit: {} }, { enter: true, copies: 'a,a,Column 3,x;y;z\n1,2,3,4' }] },
   { ...start, then: { submit: { columns: 'nope' }, fails: 'There is no column “nope”' } },
   { item: 0, submit: { csv: 'one\n1' }, fails: 'at least two columns' },
+  {
+    item: 0,
+    submit: { csv: 'sku,product,supplier,price,stock\nT-101,Oak table,Nordwood,249,12\nC-204,Desk chair,Seatline,129,40\nL-310,Floor lamp,Lumen,79,25\nS-415,Bookshelf,Nordwood,159,8\n' },
+    then: [{ submit: { columns: 'product = Product\nprice = Price\nstock = In stock' } }, { enter: true, copies: 'Product,Price,In stock\nOak table,249,12\nDesk chair,129,40\nFloor lamp,79,25\nBookshelf,159,8', preview: true }],
+  },
 ]

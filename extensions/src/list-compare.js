@@ -65,4 +65,5 @@ export const tests = [
   { ...lists(true), then: { pick: 'Only in B', copies: 'Di' } },
   { ...lists(false), shows: 'A has 4, B has 3', then: { pick: 'Only in A', copies: 'Ann\nbo\nCy' } },
   { item: 0, submit: { a: 'x', b: 'x' }, then: { pick: 'Only in A', shows: 'Nothing to copy' } },
+  { item: 0, submit: { a: 'Milk\nEggs\nBread\nButter\nCoffee\nRice', b: 'eggs\nbutter\nrice\nTomatoes' }, rows: 4, shows: ['A has 6, B has 4', 'Milk\nBread\nCoffee'], preview: true },
 ]

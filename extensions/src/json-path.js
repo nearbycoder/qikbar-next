@@ -148,13 +148,13 @@ export default {
 }
 
 export const demo = 'query json'
-const data = { shop: { items: [{ name: 'Tea', price: 5, tags: ['hot'] }, { name: 'Mug', price: 12.5 }, { name: 'Pot', price: 30, sale: true }], 'opening hours': null }, name: 'x' }
+const data = { shop: { items: [{ name: 'Tea', price: 5, tags: ['hot'] }, { name: 'Mug', price: 12.5 }, { name: 'Pot', price: 30, sale: true }], 'opening hours': null }, name: 'Corner Shop' }
 const finds = (query, ...values) => ({ name: query, item: 0, submit: { text: JSON.stringify(data) }, then: [{ type: query, action: 'Copy All', copies: JSON.stringify(values, null, 2) }] })
 export const tests = /* @__PURE__ */ (() => [
   { item: 0, submit: { text: JSON.stringify(data) }, rows: 3, shows: ['$.shop', '$.name'], then: [{ type: '$.shop', rows: 3, shows: '$.shop["opening hours"]' }, { type: 'shop.it', rows: 1, first: '$.shop.items' }, { select: 0, action: 'Look Inside', rows: 4, first: '$.shop.items' }] },
   { item: 0, submit: { text: JSON.stringify(data) }, then: [{ type: '$.shop.items[1].name', first: '$.shop.items[1].name', shows: '"Mug"' }, { enter: true, copies: 'Mug' }] },
   finds('$.shop.items[*].name', 'Tea', 'Mug', 'Pot'),
-  finds('$..name', 'x', 'Tea', 'Mug', 'Pot'),
+  finds('$..name', 'Corner Shop', 'Tea', 'Mug', 'Pot'),
   finds('$.shop.items[-1].price', 30),
   finds('$.shop.items[1:].name', 'Mug', 'Pot'),
   finds('$.shop.items[0,2].price', 5, 30),

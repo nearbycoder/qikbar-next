@@ -67,7 +67,7 @@ const before = ({ document }) => {
 }
 const video = ({ document }, id = 'b') => document.getElementById(id)
 export const tests = [
-  { html, before, item: 0, rows: 13, first: 'Pause', then: [{ pick: 'Speed 1.5×', shows: 'Playing at 1.5×', check: (page) => video(page).playbackRate === 1.5 && video(page, 'a').playbackRate === 1.5 }, { item: 0, pick: 'Loop', shows: 'Loop on', check: (page) => video(page).loop && !video(page, 'a').loop }] },
+  { html, before, item: 0, rows: 13, first: 'Pause', then: [{ pick: 'Speed 1.5×', preview: true, shows: 'Playing at 1.5×', check: (page) => video(page).playbackRate === 1.5 && video(page, 'a').playbackRate === 1.5 }, { item: 0, pick: 'Loop', shows: 'Loop on', check: (page) => video(page).loop && !video(page, 'a').loop }] },
   { html, before, item: 0, type: '2.5x', rows: 1, then: { pick: 0, check: (page) => video(page).playbackRate === 2.5 } },
   { html, before, item: 0, type: 'pic', pick: 0, check: ({ document }) => document.title === 'b' },
   { html, before, item: 0, pick: 'Pause', check: (page) => video(page).paused },

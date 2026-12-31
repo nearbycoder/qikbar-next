@@ -53,4 +53,5 @@ export const tests = /* @__PURE__ */ (() => [
   { item: 0, type: 'Привет мир', rows: 1, first: 'привет-мир' },
   { item: 0, type: 'one', rows: 1 },
   { item: 0, type: '?!', rows: 0 },
+  { item: 0, type: 'How to Make Crème Brûlée in 5 Easy Steps', first: 'how-to-make-creme-brulee-in-5-easy-steps', shows: 'make-creme-brulee-5-easy-steps', preview: true },
 ])()

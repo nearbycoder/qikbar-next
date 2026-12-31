@@ -54,4 +54,5 @@ export const tests = [
   { query: '01001000 01101001', rows: 1, first: 'Hi', then: { pick: 0, copies: 'Hi' } },
   { query: '10101010', rows: 0 },
   { query: '00000000 00000001', rows: 0 },
+  { item: 0, type: 'Hello', rows: 2, first: '01001000 01100101 01101100 01101100 01101111', preview: true },
 ]

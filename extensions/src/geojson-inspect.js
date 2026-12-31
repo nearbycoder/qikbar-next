@@ -118,4 +118,17 @@ export const tests = [
   { ...submit({ type: 'Circle' }), fails: '“Circle” is not a GeoJSON type' },
   { ...submit('{"a":1}'), fails: 'needs a “type”' },
   { ...submit('hi'), fails: 'This is not JSON' },
+  {
+    ...submit({
+      type: 'FeatureCollection',
+      features: [
+        feature('Point', [2.3522, 48.8566], { name: 'Paris', population: 2102650 }),
+        feature('Point', [4.8357, 45.764], { name: 'Lyon', population: 522250 }),
+        feature('Point', [5.3698, 43.2965], { name: 'Marseille', population: 873076 }),
+        feature('LineString', [[2.3522, 48.8566], [4.8357, 45.764], [5.3698, 43.2965]], { name: 'Railway' }),
+      ],
+    }),
+    shows: ['Point: 3', 'LineString: 1', 'population: 3 of 4'],
+    then: { enter: true, copies: '[2.3522,43.2965,5.3698,48.8566]', preview: true },
+  },
 ]

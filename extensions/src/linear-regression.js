@@ -53,7 +53,7 @@ export default {
 
 export const demo = 'linear regression'
 export const tests = [
-  { item: 0, type: '1 2, 2 3, 3 5, 4 4, 5 6', rows: 6, first: 'y = 0.9x + 1.3', shows: ['0.81', '0.9', '5 points'], then: { pick: 'Predict', args: { x: 10 }, copies: '10.3', shows: 'y = 10.3 at x = 10' } },
+  { item: 0, type: '1 2, 2 3, 3 5, 4 4, 5 6', rows: 6, first: 'y = 0.9x + 1.3', shows: ['0.81', '0.9', '5 points'], preview: true, then: { pick: 'Predict', args: { x: 10 }, copies: '10.3', shows: 'y = 10.3 at x = 10' } },
   { selection: '0\t5\n1\t3\n2\t1', item: 0, first: 'y = -2x + 5', shows: 'Slope' },
   { item: 0, type: '1 -1 2 -2', first: 'y = -1x + 0' },
   { item: 0, type: '1 4 2 4', first: 'y = 0x + 4', rows: 4 },

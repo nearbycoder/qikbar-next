@@ -49,4 +49,12 @@ export const tests = [
   { html: '<main></main>', before, selection: 'Two words', item: 0, first: '2', shows: ['Selected Text', '1\nSentences'] },
   { html: '<p>One two</p>', item: 0, first: '2', shows: 'Whole Page' },
   { html: '<main> </main>', item: 0, fails: 'no text to count' },
+  {
+    html: '<main></main>',
+    before: ({ document }) => void Object.defineProperty(document.querySelector('main'), 'innerText', { value: Array(23).fill('Most bees sleep five to eight hours a day. Foragers rest at night, when it is too dark and too cold to fly. Young bees nap at any hour, often inside an empty cell. A tired bee dances less clearly, so the others find fewer flowers.').join('\n\n') }),
+    item: 0,
+    first: '1,058',
+    shows: '4 min\nReading time',
+    preview: true,
+  },
 ]

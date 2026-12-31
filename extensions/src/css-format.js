@@ -68,8 +68,9 @@ export default {
 
 export const demo = 'format css'
 
-const css = (css, copies, indent = '2 spaces') => ({ item: 0, then: [{ submit: { css, indent } }, { enter: true, copies }] })
+const css = (css, copies, indent = '2 spaces', preview) => ({ item: 0, then: [{ submit: { css, indent } }, { enter: true, copies, preview }] })
 export const tests = [
+  css('.card{padding:16px;border-radius:12px;background:#fff}.card h2{margin:0;font-size:20px}@media (max-width:600px){.card{padding:12px}}', '.card {\n  padding: 16px;\n  border-radius: 12px;\n  background: #fff;\n}\n\n.card h2 {\n  margin: 0;\n  font-size: 20px;\n}\n\n@media (max-width:600px) {\n  .card {\n    padding: 12px;\n  }\n}', '2 spaces', true),
   css('a,b:is(i,u){color:red;margin:0 auto}c{top:0}', 'a,\nb:is(i,u) {\n  color: red;\n  margin: 0 auto;\n}\n\nc {\n  top: 0;\n}'),
   css('@media (min-width:40em){a{b:c}}', '@media (min-width:40em) {\n\ta {\n\t\tb: c;\n\t}\n}', 'Tab'),
   css('/* x */a:hover{background:url(data:image/png;base64,AA==);content:"};"}', '/* x */\na:hover {\n  background: url(data:image/png;base64,AA==);\n  content: "};";\n}'),

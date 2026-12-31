@@ -51,7 +51,7 @@ export default {
 
 export const demo = 'fuel cost'
 export const tests = [
-  { item: 0, then: [{ submit: { distance: 250, use: 6.4, price: 1.75, people: 4 }, rows: 4, first: '28.00', shows: ['16.0 L', '56.00', '7.00', '14.00'], stores: { car: { use: 6.4, price: 1.75 } } }, { pick: 1, copies: '56.00' }] },
+  { item: 0, then: [{ submit: { distance: 250, use: 6.4, price: 1.75, people: 4 }, rows: 4, first: '28.00', shows: ['16.0 L', '56.00', '7.00', '14.00'], stores: { car: { use: 6.4, price: 1.75 } }, preview: true }, { pick: 1, copies: '56.00' }] },
   { store: { car: { use: 30, price: 3.5, units: 'miles, US mpg, price per gallon' } }, item: 0, then: { submit: { distance: 120 }, rows: 2, first: '14.00', shows: '4.0 gal' } },
   { item: 0, then: { submit: { distance: 100, use: 50, price: 1.4, units: 'miles, UK mpg, price per liter' }, first: '12.73', shows: '9.1 L' } },
   { item: 0, then: { submit: { distance: 100, use: 0, price: 1 }, shows: 'above 0' } },

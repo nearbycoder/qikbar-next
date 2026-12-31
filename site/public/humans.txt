@@ -1,0 +1,39 @@
+
+      ########################
+    ####  __   _  _  __   ####
+    ###  /  \ | || |/ /    ###
+    ###  | () || ||   <    ###
+    ###  \__\_\|_||_|\_\   ###
+    ####                  ####
+      ########################
+
+
+      Hello, human.
+
+      Machines get /llms.txt, which is longer and has no pictures.
+      This one is for you.
+
+
+      Made with     Blood, TypeScript and a lot of Backspace
+      Letters       all as wide as each other
+      Colors        black, paper, and that red
+      Cookies       none, though one was offered
+
+
+      Overheard, late, when nobody was typing:
+
+          "Six times the moon was patient."
+
+          "Up, up, and so on. The old way still works.
+           The name comes off if you stir."
+
+          "A box on a shelf stays empty only until you call for one."
+
+          "Lost pages leave an impression. Use the side of the crayon."
+
+          "There is ground under every page. You would need a console,
+           and something to dig() with."
+
+
+      Say good night to the bar when you go.
+

@@ -81,4 +81,5 @@ export const tests = [
   { item: 0, type: '3000x2000', rows: 1, first: 'Custom size', shows: '3:2 · 6.0 megapixels' },
   { item: 0, min: 25 },
   { item: 0, type: 'gameboy', rows: 0, shows: 'Type a name such as 4K' },
+  { item: 0, type: 'monitor', preview: true, rows: 4, first: 'Full HD, 1080p', shows: ['QHD, 1440p', '3840 × 2160'] },
 ]

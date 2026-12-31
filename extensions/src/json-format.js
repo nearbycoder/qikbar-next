@@ -85,9 +85,10 @@ export default {
 }
 
 export const demo = 'format json'
-const makes = (text, copies, style = '2 spaces') => ({ name: text.slice(0, 30), item: 0, submit: { text, style }, then: { enter: true, copies } })
+const makes = (text, copies, style = '2 spaces', preview) => ({ name: text.slice(0, 30), item: 0, submit: { text, style }, then: { enter: true, copies, preview } })
 const fails = (text, message) => ({ name: text.slice(0, 30), item: 0, submit: { text }, fails: message })
 export const tests = /* @__PURE__ */ (() => [
+  makes('{"order":1042,"paid":true,"items":[{"name":"Coffee beans","price":14.5},{"name":"Filter paper","price":3.2}],"ship_to":{"city":"Lisbon"}}', '{\n  "order": 1042,\n  "paid": true,\n  "items": [\n    {\n      "name": "Coffee beans",\n      "price": 14.5\n    },\n    {\n      "name": "Filter paper",\n      "price": 3.2\n    }\n  ],\n  "ship_to": {\n    "city": "Lisbon"\n  }\n}', '2 spaces', true),
   makes('{"a":[1,{"b":null}],"c":{},"d":[ ]}', '{\n  "a": [\n    1,\n    {\n      "b": null\n    }\n  ],\n  "c": {},\n  "d": []\n}'),
   makes(' { "id" : 12345678901234567890 , "x": 1.50e3, "a": "\\u00e9 \\"q\\"", "a": true } ', '{"id":12345678901234567890,"x":1.50e3,"a":"\\u00e9 \\"q\\"","a":true}', 'One line, smallest'),
   makes('[[1]]', '[\n\t[\n\t\t1\n\t]\n]', 'Tabs'),

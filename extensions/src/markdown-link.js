@@ -71,4 +71,5 @@ export const tests = /* @__PURE__ */ (() => [
   { name: 'text from the host', item: 0, args: { url: 'www.a.example/42' }, first: '[a.example](https://www.a.example/42)' },
   { selection: 'picked', item: 0, args: { url: 'https://a.example' }, first: '[picked](https://a.example/)', then: { type: 'bbcode', rows: 1, first: '[url=https://a.example/]picked[/url]' } },
   { item: 0, args: { url: 'not a link' }, fails: 'Enter an address such as' },
+  { item: 0, args: { url: 'https://developer.mozilla.org/', text: 'MDN Web Docs' }, rows: 6, then: { pick: 0, copies: '[MDN Web Docs](https://developer.mozilla.org/)', preview: true } },
 ])()

@@ -51,7 +51,7 @@ export const live = 'https://api.github.com/users/octocat'
 const user = { login: 'octocat', name: 'The Octocat', bio: null, company: '@github', blog: 'github.blog', location: null, followers: 26936, public_repos: 8, created_at: '2011-01-25T18:44:36Z', html_url: 'https://github.com/octocat' }
 const repo = (name, stars, more) => ({ name, stargazers_count: stars, html_url: 'https://github.com/octocat/' + name, description: null, ...more })
 const mock = {
-  'https://api.github.com/search/repositories?per_page=8&sort=stars&q=user:octocat': { items: [repo('Spoon-Knife', 13000, { description: 'A repo to fork' }), repo('Hello-World', 1200)] },
+  'https://api.github.com/search/repositories?per_page=8&sort=stars&q=user:octocat': { items: [repo('Spoon-Knife', 13000, { description: 'A repo to fork' }), repo('Hello-World', 1200, { description: 'My first repository on GitHub!' }), repo('git-consortium', 480, { description: 'This repo is for demonstration purposes only.' })] },
   'https://api.github.com/search/repositories?per_page=8&sort=stars&q=user:hidden': 422,
   'https://api.github.com/users/octocat': user,
   'https://api.github.com/users/hidden': { ...user, login: 'hidden', name: 'Hidden' },

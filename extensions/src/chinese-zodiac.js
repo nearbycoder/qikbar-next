@@ -44,7 +44,7 @@ export default {
 export const demo = 'chinese zodiac'
 export const tests = [
   // Lunar New Year dates from the Hong Kong Observatory.
-  { item: 0, rows: 12, first: 'Fire Horse', shows: 'February 17, 2026 to February 5, 2027' },
+  { item: 0, rows: 12, first: 'Fire Horse', shows: 'February 17, 2026 to February 5, 2027', preview: true },
   { item: 0, type: '2024', rows: 1, first: 'Wood Dragon', shows: 'February 10, 2024 to January 28, 2025', then: { enter: true, copies: 'Wood Dragon' } },
   { item: 0, type: '1990-01-26', first: 'Earth Snake' },
   { item: 0, type: '1990-01-27', first: 'Metal Horse' },

@@ -67,3 +67,16 @@ test "raw HTML and scripts in Markdown stay text" {
     assert !d.html.contains("<img")
     assert !d.html.contains("href=\"javascript")
 }
+
+test "a preview without a screen is not shown" {
+    assert (Look {}).is_empty()
+    let l = std.json.decode<Look>("{\"typed\":\"1 + 1\",\"rows\":[{\"title\":\"2\",\"on\":true}],\"does\":\"Copies\",\"what\":\"2\"}")?
+    assert !l.is_empty()
+    assert l.rows[0].on
+    assert l.typed == "1 + 1"
+}
+
+test "an extension without a preview still has a page" {
+    let c = std.json.decode<Catalog>("{\"extensions\":[{\"id\":\"a\",\"title\":\"A\"}]}")?
+    assert c.extensions[0].preview.is_empty()
+}

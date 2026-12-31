@@ -68,7 +68,7 @@ export default {
           'Aspect ratio': w / d < 100 ? `${w / d}:${h / d}` : (w / h).toFixed(3) + ':1',
           Pixels: `${((w * h) / 1e6).toFixed(2)} megapixels`,
           Format: file.type.slice(6).toUpperCase(),
-          'File size': `${(file.size / 1000).toFixed(1)} KB`,
+          'File size': file.size < 1e6 ? `${(file.size / 1000).toFixed(1)} KB` : `${(file.size / 1e6).toFixed(1)} MB`,
           Changed: new Date(file.lastModified).toLocaleString(),
         }
         // Broken EXIF data must not hide the rest.
@@ -144,4 +144,5 @@ export const tests = [
   { before: /* @__PURE__ */ both(/* @__PURE__ */ picks(/* @__PURE__ */ new File(['Exif\0\0II*\0\xff\xff\xff\xff'], 'a.jpg', { type: 'image/jpeg' })), /* @__PURE__ */ bitmap(10, 10)), item: 0, shows: 'Can’t be read' },
   { before: /* @__PURE__ */ picks(), item: 0, returns: false },
   { before: /* @__PURE__ */ both(/* @__PURE__ */ picks(/* @__PURE__ */ new File(['x'], 'a.txt')), ({ window }) => void Object.assign(window, { createImageBitmap: async () => { throw new Error('decode') } })), item: 0, fails: 'can’t read this file' },
+  { before: /* @__PURE__ */ both(/* @__PURE__ */ picks(/* @__PURE__ */ new File([/* @__PURE__ */ jpeg(), /* @__PURE__ */ 'x'.repeat(386e3)], 'paris.jpg', { type: 'image/jpeg', lastModified: /* @__PURE__ */ Date.UTC(2025, 5, 1, 9, 30) })), /* @__PURE__ */ bitmap(1600, 1200)), item: 0, shows: ['paris.jpg', '4:3', '386.4 KB', '48.85822, -2.29450'], preview: true },
 ]

@@ -44,7 +44,7 @@ export default {
 
 export const demo = 'vat 100 germany'
 export const tests = [
-  { query: 'vat 100 germany', rows: 2, first: '119.00', shows: ['100.00 + 19.00 VAT at 19%, Germany', '84.03', '100.00 contains 15.97 VAT'], then: { pick: 1, copies: '84.03' } },
+  { query: 'vat 100 germany', preview: true, rows: 2, first: '119.00', shows: ['100.00 + 19.00 VAT at 19%, Germany', '84.03', '100.00 contains 15.97 VAT'], then: { pick: 1, copies: '84.03' } },
   { query: 'vat 49,99 germany', first: '59.49', shows: '49.99 + 9.50' },
   { query: 'VAT ON 100 uk', first: '120.00' },
   { query: 'VAT on €1,000 in uk', first: '1,200.00', shows: '833.33' },

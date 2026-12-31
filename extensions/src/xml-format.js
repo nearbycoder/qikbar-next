@@ -74,6 +74,7 @@ export const demo = 'format xml'
 
 const format = (xml, copies, indent = '2 spaces') => ({ item: 0, then: [{ submit: { xml, indent } }, { enter: true, copies }] })
 export const tests = [
+  { item: 0, then: [{ submit: { xml: '<menu><item id="1"><name>Green tea</name><price>2.50</price></item><item id="2"><name>Scone</name><price>3.20</price></item></menu>', indent: '2 spaces' } }, { enter: true, copies: /^<menu>\n {2}<item id="1">\n {4}<name>Green tea/, preview: true }] },
   format('<?xml version="1.0"?><a><b x="1>0">hi</b><c/><d></d></a>', '<?xml version="1.0"?>\n<a>\n  <b x="1>0">hi</b>\n  <c/>\n  <d></d>\n</a>'),
   format('<p>Some <b>bold</b> text</p>', '<p>Some <b>bold</b> text</p>'),
   format('<a>\n  <!-- note -->\n  <b><![CDATA[1 < 2]]></b>\n</a>\n', '<a><!-- note --><b><![CDATA[1 < 2]]></b></a>', 'None, minify'),

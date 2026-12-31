@@ -53,6 +53,24 @@ const mock = {
   'https://geocoding-api.open-meteo.com/': { generationtime_ms: 1 },
 }
 export const tests = [
+  {
+    mock: {
+      'https:': {
+        results: [
+          ['Missouri', 37.21533, -93.29824, 396, 'America/Chicago', 170188],
+          ['Massachusetts', 42.10148, -72.58981, 21, 'America/New_York', 155929],
+          ['Illinois', 39.80172, -89.64371, 182, 'America/Chicago', 114394],
+          ['Oregon', 44.04624, -123.02203, 139, 'America/Los_Angeles', 61851],
+          ['Ohio', 39.92423, -83.80882, 298, 'America/New_York', 58662],
+        ].map(([admin1, latitude, longitude, elevation, timezone, population], id) => ({ id, name: 'Springfield', country: 'United States', admin1, latitude, longitude, elevation, timezone, population })),
+      },
+    },
+    item: 0,
+    type: 'Springfield',
+    rows: 5,
+    shows: '39.80172, -89.64371',
+    preview: true,
+  },
   { mock, item: 0, rows: 0, shows: 'Type the name', then: [{ type: 'Springfield', rows: 2, shows: ['Missouri, United States, 170,188 people, elevation 396 m, America/Chicago', '37.21533, -93.29824', 'elevation 0 m'] }, { pick: 0, copies: '37.21533, -93.29824' }] },
   { mock, item: 0, type: 'Springfield', action: 'Map', opens: 'https://www.openstreetmap.org/?mlat=37.21533&mlon=-93.29824#map=12/37.21533/-93.29824' },
   { mock, item: 0, type: 'Springfield', action: 'Time Zone', copies: 'America/Chicago' },

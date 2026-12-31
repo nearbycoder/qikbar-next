@@ -80,7 +80,7 @@ const before = (page) => {
 }
 const did = (want) => () => JSON.stringify(calls) === JSON.stringify(want) || JSON.stringify(calls)
 export const tests = [
-  { before, item: 0, shows: ['beach.day.png', 'Now 1600 × 900 px, 250 KB'], then: { submit: { width: 800 }, downloads: 'beach.day-800x450.webp', shows: '800 × 450 px, 40 KB instead of 250 KB', check: /* @__PURE__ */ did([['draw', 0, 0, 800, 450], ['image/webp', 0.85]]) } },
+  { before, item: 0, shows: ['beach.day.png', 'Now 1600 × 900 px, 250 KB'], then: { submit: { width: 800 }, downloads: 'beach.day-800x450.webp', preview: true, shows: '800 × 450 px, 40 KB instead of 250 KB', check: /* @__PURE__ */ did([['draw', 0, 0, 800, 450], ['image/webp', 0.85]]) } },
   { before, item: 0, submit: { width: 100, type: 'image/jpeg', quality: 50 }, downloads: 'beach.day-100x56.jpg', check: /* @__PURE__ */ did([['fill', 0, 0, 100, 56], ['draw', 0, 0, 100, 56], ['image/jpeg', 0.5]]) },
   { before, item: 0, submit: { width: 0 }, shows: 'from 1 to 16000' },
   { before: /* @__PURE__ */ picks(), item: 0, returns: false },

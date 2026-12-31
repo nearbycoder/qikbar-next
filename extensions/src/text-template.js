@@ -51,4 +51,5 @@ export const tests = /* @__PURE__ */ (() => [
   { store: { text: 'x' }, selection: 'I am {{me}}', item: 0, submit: {}, then: { submit: { me: 'Bo' }, copies: 'I am Bo' } },
   { name: 'usual value given later', item: 0, submit: { text: '{{a}} {{a = 1}}' }, then: { submit: {}, copies: '1 1' } },
   { item: 0, submit: { text: 'no blanks {x}' }, fails: 'double braces', stores: { text: undefined } },
+  { item: 0, submit: { text: 'Hi {{name}},\n\nyour order {{number}} arrives on {{day = Friday}}.' }, then: { submit: { name: 'Maria', number: '4821' }, copies: 'Hi Maria,\n\nyour order 4821 arrives on Friday.', preview: true } },
 ])()

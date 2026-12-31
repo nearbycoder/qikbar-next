@@ -4,7 +4,7 @@
  */
 
 import { createHash } from 'node:crypto'
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { brotliCompressSync } from 'node:zlib'
 import { bundle, check, checkAll, DIST, list, load, manifest, read, report, SRC, terms, type Module, type Source } from './meta.ts'
 
@@ -55,9 +55,12 @@ for (const b of files) {
 }
 const index = JSON.stringify({ v: 1, extensions: entries })
 writeFileSync(DIST + 'x/index.json', index)
+// Made by preview.ts and kept in the repository.
+const shots = new URL('previews/previews.json', import.meta.url)
+const previews = existsSync(shots) ? JSON.parse(readFileSync(shots, 'utf8')) : {}
 writeFileSync(
   DIST + 'catalog.json',
-  JSON.stringify({ v: 1, extensions: entries.map((m) => ({ ...m, category: m.tags[0], demo: m.try, terms: terms(m.net), source: sources.get(m.id)!.clean })) }),
+  JSON.stringify({ v: 1, extensions: entries.map((m) => ({ ...m, category: m.tags[0], demo: m.try, preview: previews[m.id], terms: terms(m.net), source: sources.get(m.id)!.clean })) }),
 )
 
 const sizes = files.map((b) => b.size).sort((a, b) => a - b)

@@ -72,6 +72,7 @@ export default {
 
 export const demo = 'inspect characters'
 export const tests = /* @__PURE__ */ (() => [
+  { item: 0, type: '☕ Café', preview: true, rows: 6, first: '☕', shows: ['Miscellaneous Symbols', 'U+2615', 'UTF-8: `E2 98 95`', 'U+00E9'] },
   { item: 0, rows: 0, shows: 'Type characters' },
   { item: 0, type: 'é', rows: 1, shows: ['Latin-1 Supplement, lowercase letter', 'U+00E9', 'Decimal: `233`', 'UTF-8: `C3 A9`', 'HTML: `&#xE9;`', 'JavaScript: `\\u00E9`', 'URL: `%C3%A9`'], then: { pick: 0, copies: 'U+00E9' } },
   { name: 'emoji with a joiner', item: 0, type: '😀\u200d', rows: 2, shows: ['Emoticons, symbol', 'F0 9F 98 80', 'D83D DE00', '\\u{1F600}', 'invisible format character'], then: { action: 'Copy UTF-8', copies: 'F0 9F 98 80' } },

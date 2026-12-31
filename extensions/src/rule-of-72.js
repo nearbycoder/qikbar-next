@@ -48,7 +48,7 @@ export default {
 
 export const demo = 'rule of 72'
 export const tests = [
-  { query: 'double at 7%', rows: 5, first: '10.3 years', shows: ['72 ÷ 7', '10.2 years', '16.2 years', '34 years'], then: { pick: 1, copies: '10.2 years' } },
+  { query: 'double at 7%', preview: true, rows: 5, first: '10.3 years', shows: ['72 ÷ 7', '10.2 years', '16.2 years', '34 years'], then: { pick: 1, copies: '10.2 years' } },
   { query: 'double at 72%', first: '1 year' },
   { query: 'double espresso', rows: 0 },
   { item: 0, rows: 0, shows: 'Type a yearly rate', then: [{ type: '8', first: '9 years' }, { type: '10 years', rows: 3, first: '7.2%', shows: ['7.18%', '11.61%'] }, { type: 'fast', rows: 0 }] },

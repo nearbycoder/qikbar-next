@@ -59,6 +59,7 @@ export default {
 
 export const demo = 'unit price'
 export const tests = [
+  { item: 0, type: '$3.99 500g vs $5.49 750g vs $9.75 1.5kg', rows: 3, first: '$9.75 1.5kg', shows: ['6.50 per kg', '7.98 per kg'], preview: true },
   { item: 0, rows: 0, shows: 'Type a price and a size', then: [{ type: '3.99 500g vs $5.49 750 g', rows: 2, first: '$5.49 750 g', shows: ['7.32 per kg', 'Cheapest', '7.98 per kg', '9.0% more'] }, { pick: 0, copies: '$5.49 750 g: 7.32 per kg' }] },
   { item: 0, type: '5.40 6x330ml, 1.20 for 500ml', first: '1.20 for 500ml', shows: ['2.40 per l', '2.73 per l', '13.6% more'] },
   { item: 0, type: '4 16oz vs 7 2lb', first: '7 2lb', shows: ['0.2188 per oz', '0.25 per oz'] },

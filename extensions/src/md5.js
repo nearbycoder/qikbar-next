@@ -98,4 +98,5 @@ export const tests = [
   { item: 0, type: '1234567890'.repeat(8), first: '57edf4a22be3c955ac49da2e2107b67a' },
   { before: choose(new File([''], 'empty')), item: 1, first: 'd41d8cd98f00b204e9800998ecf8427e', then: [{ type: 'D41D8CD98F00B204E9800998ECF8427E', shows: 'It matches' }, { type: 'x', rows: 0, shows: 'No match' }] },
   { before: choose(), item: 1, closed: false },
+  { item: 0, type: 'hello world', then: { pick: 0, copies: '5eb63bbbe01eeed093cb22bb8f5acdc3', preview: true } },
 ]

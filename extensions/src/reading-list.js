@@ -72,4 +72,19 @@ export const tests = [
   { store, item: 'Reading', rows: 2, first: 'New one', shows: 'a.example/x', then: { enter: true, opens: 'https://b.example/', stores: { all: [{ read: true }, { read: true }] } } },
   { store, item: 'Reading', select: 'Old', action: 'Unread', stores: { all: [{ read: false }, {}] } },
   { store, item: 'Reading', select: 'Old', action: 'Remove', rows: 1, then: { undo: true, rows: 2 } },
+  {
+    store: {
+      all: [
+        { url: 'https://en.wikipedia.org/wiki/Aurora', title: 'Aurora - Wikipedia' },
+        { url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout', title: 'CSS grid layout - MDN' },
+        { url: 'https://www.gutenberg.org/ebooks/1342', title: 'Pride and Prejudice by Jane Austen' },
+        { url: 'https://science.nasa.gov/moon/', title: 'Earth’s Moon - NASA Science', read: true },
+        { url: 'https://www.rfc-editor.org/rfc/rfc9110', title: 'RFC 9110: HTTP Semantics', read: true },
+      ],
+    },
+    item: 'Reading',
+    rows: 5,
+    first: 'Aurora - Wikipedia',
+    preview: true,
+  },
 ]

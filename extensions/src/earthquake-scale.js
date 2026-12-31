@@ -76,4 +76,5 @@ export const tests = [
   { item: 0, type: '12', fails: 'from 0 to 10' },
   { item: 0, type: 'windows', rows: 2 },
   { item: 0, type: 'tsunami', rows: 0, shows: 'Type a magnitude' },
+  { item: 0, type: '7.2', first: 'Major', preview: true },
 ]

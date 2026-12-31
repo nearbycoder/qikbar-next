@@ -37,4 +37,9 @@ export const tests = [
   { selection: '*x*', item: 'Preview Markdown', submit: {}, shows: '*x*' },
   { clipboard: '- a\n- b', item: 'from Clipboard', shows: ['- a\n- b', 'Words'] },
   { item: 'from Clipboard', fails: 'no text to preview' },
+  {
+    item: 'Preview Markdown',
+    submit: { text: '# Trip to Lisbon\n\nThree days, **two of them by the sea**.\n\n## To do\n\n- [x] Book the train\n- [x] Find a room in *Alfama*\n- [ ] Pack a rain jacket\n\n| Day | Plan |\n| --- | --- |\n| Friday | Old town and tram 28 |\n| Saturday | Beach in Cascais |\n\n> Bring comfortable shoes: the city has seven hills.' },
+    then: { enter: true, preview: true, copies: /^# Trip to Lisbon\n/ },
+  },
 ]

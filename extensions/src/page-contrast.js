@@ -110,4 +110,8 @@ export const tests = /* @__PURE__ */ (() => [
   { html: `<div style="background-color: rgb(0, 0, 0)">${p('color: rgb(68, 68, 68); font-size: 24px')}</div>`, item: 0, rows: 1, shows: '#444444 on #000000, needs 3:1' },
   { html: p('color: rgb(136, 136, 136)'), before: ({ document }) => void (document.querySelector('p').getBoundingClientRect = () => ({ width: 1, height: 1 })), item: 0, shows: 'All text passes' },
   { html: p('color: rgb(0, 0, 0)'), item: 0, shows: 'All text passes' },
+  {
+    html: p('color: rgb(156, 163, 175)', 'Free returns within 30 days') + p('color: rgb(156, 163, 175)', 'Sold out') + p('color: rgb(249, 115, 22)', 'Only 3 left') + `<div style="background-color: rgb(34, 197, 94)">${p('color: rgb(255, 255, 255)', 'Add to cart')}</div>` + p('color: rgb(17, 24, 39)', 'Desk lamp'),
+    item: 0, preview: true, rows: 3, first: 'Add to cart', shows: ['#ffffff on #22c55e, needs 4.5:1', 'Only 3 left', 'Free returns within 30 days\n#9ca3af on #ffffff'],
+  },
 ])()

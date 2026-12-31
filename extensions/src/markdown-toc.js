@@ -59,4 +59,10 @@ export const tests = /* @__PURE__ */ (() => [
   makes('code and equal names', { text: '## `<Button>`\n## `__init__` x²\n## A-1\n## A\n## A\n## ![logo](x.png) B' }, '- [`<Button>`](#button)\n- [`__init__` x²](#__init__-x)\n- [A-1](#a-1)\n- [A](#a)\n- [A](#a-2)\n- [B](#-b)'),
   { item: 0, submit: { text: 'plain' }, fails: 'No headings found' },
   { selection: '## A', item: 0, submit: {}, shows: '- [A](#a)' },
+  {
+    item: 0,
+    submit: { text: '# Paper Boat\n## Getting Started\n### Install\n### First Steps\n## Configuration\n### Themes\n### Shortcuts\n## Contributing\n## License' },
+    shows: ['- [Getting Started](#getting-started)\n  - [Install](#install)', '- [License](#license)'],
+    then: { enter: true, copies: /^- \[Getting Started\]/, preview: true },
+  },
 ])()

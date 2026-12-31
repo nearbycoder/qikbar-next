@@ -57,4 +57,5 @@ export const tests = [
   { item: 0, type: '8', rows: 1, first: '8 Gale' },
   { item: 0, type: 'gale', rows: 3 },
   { item: 0, type: '13', rows: 0, shows: 'Type a force' },
+  { item: 0, select: '5 Fresh breeze', shows: '17–21 knots', preview: true },
 ]

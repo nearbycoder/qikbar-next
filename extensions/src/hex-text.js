@@ -49,4 +49,5 @@ export const tests = [
   { item: 0, type: 'F09F9880', first: '😀', then: { pick: 0, copies: '😀' } },
   { item: 0, type: '48:ff', shows: 'not all bytes are UTF-8' },
   { item: 0, type: '486', rows: 4, first: '34 38 36' },
+  { item: 0, type: 'Hello', rows: 4, first: '48 65 6c 6c 6f', preview: true },
 ]

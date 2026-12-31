@@ -64,6 +64,7 @@ const html = `<style>p{}</style><h1>Fish &amp; Chips</h1>
 fresh.<br>Daily.</p><ul><li>Cod</li><li><a href="https://a.example/">Hake</a></li></ul><script>alert(1)</script><table><tr><td>a</td><td>b</td></tr></table><pre>x
   y</pre>`
 export const tests = /* @__PURE__ */ (() => [
+  { item: 0, submit: { html: '<h1>Opening Hours</h1><p>We are open <b>every day</b>.</p><ul><li>Weekdays: 9 to 6</li><li>Weekends: 10 to 4</li></ul>' }, copies: 'Opening Hours\n\nWe are open every day.\n\n- Weekdays: 9 to 6\n- Weekends: 10 to 4', preview: true },
   { item: 0, submit: { html }, copies: 'Fish & Chips\n\nHot and fresh.\nDaily.\n\n- Cod\n- Hake\n\na\tb\n\nx\n  y', shows: 'copied as plain text' },
   { item: 0, submit: { html: '<a href="https://a.example/">Hake</a> <a href="/x">here</a>', links: true }, copies: 'Hake (https://a.example/) here' },
   { name: 'text without tags', item: 0, submit: { html: '1 &lt; 2 &copy;' }, copies: '1 < 2 ©' },

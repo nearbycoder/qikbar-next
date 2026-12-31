@@ -75,4 +75,8 @@ export const tests = [
   { html, item: 0, type: 'night', rows: 2 },
   { html, item: 0, type: 'facts A', rows: 0 },
   { html, item: 0, type: 'b.e', rows: 0, shows: 'Type text that is on this page' },
+  {
+    html: '<h1>Morning at the harbor</h1><p>The first boats leave the harbor at five.</p><p>By seven the market begins to fill.</p><p>Walk to the end of the harbor wall before breakfast.</p><p>In winter the harbor is quiet.</p>',
+    item: 0, type: 'harbor', preview: true, rows: 4, first: 'Morning at the harbor', shows: '1 of 4',
+  },
 ]

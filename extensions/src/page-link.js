@@ -30,7 +30,7 @@ export const demo = 'copy page link'
 
 const title = (t) => ({ document }) => void (document.title = t)
 export const tests = [
-  { url: 'https://site.example/a?b=1#c', item: 'Copy Page Link', copies: 'https://site.example/a?b=1#c', shows: 'Link copied' },
+  { url: 'https://site.example/recipes/pancakes?serves=4#method', item: 'Copy Page Link', copies: 'https://site.example/recipes/pancakes?serves=4#method', shows: 'Link copied' },
   { url: 'https://site.example/a_(b)', before: title('Array[0]'), item: 'Markdown', copies: '[Array\\[0\\]](https://site.example/a_%28b%29)' },
   { item: 'Share', copies: 'https://site.example/page', shows: 'not available' },
   {

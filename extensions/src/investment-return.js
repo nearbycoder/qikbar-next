@@ -38,7 +38,7 @@ export default {
 
 export const demo = 'cagr'
 export const tests = [
-  { item: 0, args: { start: 10000, end: 18000, years: 5 }, rows: 4, first: '12.47%', shows: ['80.00%', '1.80 times', '8,000.00', '58,320.00'], then: { pick: 2, copies: '8,000.00' } },
+  { item: 0, args: { start: 10000, end: 18000, years: 5 }, preview: true, rows: 4, first: '12.47%', shows: ['80.00%', '1.80 times', '8,000.00', '58,320.00'], then: { pick: 2, copies: '8,000.00' } },
   { item: 0, args: { start: 100, end: 81, years: 2 }, first: '-10.00%', shows: ['-19.00%', 'Loss', '19.00'] },
   { item: 0, args: { start: 100, end: 0, years: 2 }, first: '-100.00%' },
   { item: 0, args: { start: 0, end: 5, years: 2 }, fails: 'a start value above 0' },

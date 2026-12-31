@@ -202,4 +202,11 @@ services:
   { item: 0, then: { submit: { command: 'docker ps' }, shows: 'Start with docker run' } },
   { item: 0, then: { submit: { command: 'docker run -d --name web' }, fails: 'Enter a whole command' } },
   { query: 'docker ps', rows: 0 },
+  {
+    item: 0,
+    then: [
+      { submit: { command: 'docker run -d --name db -p 5432:5432 -e POSTGRES_DB=shop -v pgdata:/var/lib/postgresql/data --restart unless-stopped postgres:17' } },
+      { enter: true, copies: /^services:\n  db:\n    image: postgres:17\n[^]+POSTGRES_DB=shop/, preview: true },
+    ],
+  },
 ]

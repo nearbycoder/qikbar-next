@@ -80,4 +80,8 @@ export const tests = [
   { store, item: 'Countdowns', select: 'Trip', action: 'Delete', rows: 1, stores: { all: [{ name: 'Lunch' }] }, then: { undo: true, rows: 2 } },
   { item: 'New', args: { name: 'x', date: '2026-01-15' }, fails: 'in the future' },
   { item: 'New', args: { name: 'x', date: '2026-01-17', time: '6 pm' }, fails: 'like 18:30' },
+  {
+    store: { all: [['Product launch', '2026-01-16T09:00Z'], ['Weekend in Lisbon', '2026-01-23T17:45Z'], ['Concert', '2026-02-14T19:30Z'], ['Summer vacation', '2026-07-04T08:15Z']].map(([name, at]) => ({ name, at: Date.parse(at) })) },
+    item: 'Countdowns', rows: 4, first: 'Product launch', shows: ['21:00:00', '8 days 05:45:00'], preview: true,
+  },
 ]

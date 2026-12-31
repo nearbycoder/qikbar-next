@@ -74,4 +74,10 @@ export const tests = /* @__PURE__ */ (() => [
   { item: 0, submit: { text: '[{"a":"é"}]' }, then: { action: 'Save', downloads: { name: 'data.csv', text: /^\ufeff?a\né$/ }, shows: 'data.csv saved' } },
   { item: 0, submit: { text: '[{a}]' }, fails: 'not valid JSON' },
   { item: 0, submit: { text: '[]' }, fails: 'no values' },
+  {
+    item: 0,
+    submit: { text: '[{"product":"Desk lamp","price":39.9,"stock":{"shop":12,"online":80}},{"product":"Bookshelf","price":129,"stock":{"shop":3,"online":25}},{"product":"Chair, oak","price":89,"stock":{"shop":7,"online":0}}]' },
+    shows: 'product,price,stock.shop,stock.online\nDesk lamp,39.9,12,80\nBookshelf,129,3,25\n"Chair, oak",89,7,0',
+    then: { enter: true, copies: /^product,price,/, preview: true },
+  },
 ])()

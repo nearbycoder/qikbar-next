@@ -1,0 +1,83 @@
+/// Previews: a still of the bar with what an extension shows in it.
+namespace site
+
+pub fn Look.is_empty(l: Look) -> bool { l.rows.is_empty() && l.html.is_empty() && l.fields.is_empty() }
+
+priv fn Site.look_row(s: Site, r: LookRow, mut v: web.View<()>) {
+    v.li { v =>
+        if r.on { v.attr("class", "on") }
+        // `attr` takes no `data:` address. This one is a picture, so nothing in it can run.
+        if r.image.starts_with("data:image/") {
+            v.html(web.Html.trusted("<img class=\"i\" src=\"${escape(r.image)}\" alt=\"\">"))
+        } else {
+            s.icon(r.icon, mut v)
+        }
+        v.el("b") { v => v.text(r.title) }
+        if !r.subtitle.is_empty() { v.text(" "); v.span { v => v.text(r.subtitle) } }
+        if !r.hint.is_empty() { v.text(" "); v.small { v => v.text(r.hint) } }
+    }
+}
+
+priv fn pairs(list: [Pair], mut v: web.View<()>) {
+    if list.is_empty() { return }
+    v.dl { v =>
+        for i in 0..list.len() {
+            v.div { v =>
+                v.dt { v => v.text(list[i].label) }
+                v.dd { v => v.text(list[i].value) }
+            }
+        }
+    }
+}
+
+/// The still. Nothing in it can be pressed.
+pub fn Site.look(s: Site, e: Extension, mut v: web.View<()>) {
+    let l = e.preview
+    if l.is_empty() { return }
+    v.el("figure", class: "look") { v =>
+        v.attr("aria-label", "Preview of ${e.title}")
+        v.p { v =>
+            if !l.crumb.is_empty() { v.el("b") { v => v.text(l.crumb) }; v.text(" ") }
+            if !l.typed.is_empty() { v.span(class: "typed") { v => v.text(l.typed) } }
+            if !l.ghost.is_empty() { v.span { v => v.text(l.ghost) } }
+            if !e.net.is_empty() { v.small { v => v.text("sample data") } }
+        }
+        if l.shot {
+            v.el("img", class: "shot") { v =>
+                v.attr("src", "/previews/${e.id}.webp")
+                v.attr("alt", "A page before and after ${e.title}: ${e.about}")
+                v.attr("width", "960")
+                v.attr("height", "400")
+                v.attr("loading", "lazy")
+            }
+        } else {
+            v.div(class: if l.grid { "grid" } else if !l.rows.is_empty() && !l.html.is_empty() { "split" } else { "one" }) { v =>
+                pairs(l.args, mut v)
+                if !l.given.is_empty() { v.pre { v => v.text(l.given) } }
+                if l.rows.len() > 0 {
+                    v.ul { v =>
+                        let section = ""
+                        for i in 0..l.rows.len() {
+                            if l.rows[i].section != section {
+                                section = l.rows[i].section.clone()
+                                v.li(class: "h") { v => v.text(section) }
+                            }
+                            s.look_row(l.rows[i], mut v)
+                        }
+                        if l.more > 0 { v.li(class: "h") { v => v.text("${grouped(l.more)} more") } }
+                    }
+                }
+                if !l.html.is_empty() { v.div(class: "md") { v => v.html(web.Html.trusted(l.html)) } }
+                pairs(l.fields, mut v)
+                pairs(l.meta, mut v)
+            }
+        }
+        if !l.does.is_empty() {
+            v.el("figcaption") { v =>
+                v.el("kbd") { v => v.text(if l.button.is_empty() { "↵" } else { l.button }) }
+                v.text(" ${std.text.ascii_lower_str(l.does)} ")
+                v.span { v => v.text(l.what) }
+            }
+        }
+    }
+}

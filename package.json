@@ -8,6 +8,7 @@
     "build:engine": "bun engine/build.ts",
     "build:lib": "bun packages/qikbar/build.ts",
     "build:ext": "bun extensions/build.ts",
+    "build:previews": "bun extensions/preview.ts",
     "build:site": "bun site/build.ts",
     "dev": "bun site/build.ts --serve",
     "test": "blood test engine && blood test site && blood test server && bun run --filter @qikbar/qikbar test && bun run test:ext && bun run test:docs",

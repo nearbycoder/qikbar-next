@@ -109,4 +109,9 @@ export const tests = [
   { item: 0, submit: { code: 'fetch(url, options)' }, fails: 'Replace options with the options themselves' },
   { item: 0, submit: { code: 'axios.get("/")' }, fails: 'Paste code with a fetch' },
   { item: 0, submit: { code: 'fetch("/a" + b)' }, fails: 'I don’t understand “+ b)”' },
+  {
+    item: 0,
+    submit: { code: "fetch('https://api.example.com/orders', {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },\n  body: JSON.stringify({ product: 'Desk lamp', quantity: 2 }),\n})" },
+    then: { enter: true, preview: true, copies: `curl 'https://api.example.com/orders' \\\n  -H 'Content-Type: application/json' \\\n  -H 'Authorization: Bearer \${token}' \\\n  --data-raw '{"product":"Desk lamp","quantity":2}'` },
+  },
 ]

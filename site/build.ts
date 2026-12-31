@@ -29,7 +29,7 @@ const run = (command: string, ...args: string[]) => {
 async function assets() {
   mkdirSync(made, { recursive: true })
   const built = await Bun.build({
-    entrypoints: ['site.ts', 'engine.ts'].map((name) => join(import.meta.dir, 'client', name)),
+    entrypoints: ['site.ts', 'engine.ts', 'more.ts'].map((name) => join(import.meta.dir, 'client', name)),
     outdir: made,
     minify: true,
     target: 'browser',
@@ -63,6 +63,8 @@ async function assets() {
 function copy() {
   const from = (path: string, to: string) => existsSync(join(root, path)) && cpSync(join(root, path), join(dist, to), { recursive: true })
   from('extensions/dist/x', 'x')
+  // Pictures of pages. The other previews are in the pages.
+  for (const name of readdirSync(join(root, 'extensions/previews'))) if (name.endsWith('.webp')) from(`extensions/previews/${name}`, `previews/${name}`)
   from('packages/qikbar/dist/q.js', 'q.js')
   // `q.js` loads its chunks from `q/`.
   from('packages/qikbar/dist/q', 'q')

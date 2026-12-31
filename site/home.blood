@@ -198,7 +198,7 @@ priv fn Site.many(s: Site, mut v: web.View<()>) {
         v.p { v => v.text("→ press add, then find it in the bar above.") }
         go("/extensions", "browse all ${grouped(n)}", mut v)
     }) { v =>
-        tabs("many", "Categories", names, mut v) { i, v =>
+        v.div(class: "beside") { v => v.div { v => tabs("many", "Categories", names, mut v) { i, v =>
             v.ul(class: "list") { v =>
                 let shown: u64 = 0
                 if i == 0 {
@@ -212,7 +212,8 @@ priv fn Site.many(s: Site, mut v: web.View<()>) {
                     }
                 }
             }
-        }
+        } }
+        s.pane(s.extensions[picks(s.extensions)[0]], mut v) }
     }
 }
 

@@ -53,6 +53,7 @@ export default {
 export const demo = 'markdown table'
 const makes = (name, text, copies) => ({ name, item: 0, submit: { text }, then: { enter: true, copies } })
 export const tests = /* @__PURE__ */ (() => [
+  { item: 0, submit: { text: 'City,Country,People\nTokyo,Japan,14000000\nParis,France,2100000\nOslo,Norway,720000' }, then: { enter: true, copies: /^\| City  \| Country \|   People \|/, preview: true } },
   makes('CSV', 'Name,Price\n"Tea, green",2.50\n"a ""b"" | c",10', '| Name       | Price |\n| ---------- | ----: |\n| Tea, green |  2.50 |\n| a "b" \\| c |    10 |'),
   makes('spreadsheet cells with gaps', 'A\tB\tC\r\n1\t\tx, y\r\n\r\n2', '|   A | B   | C    |\n| --: | --- | ---- |\n|   1 |     | x, y |\n|   2 |     |      |'),
   makes('semicolons and lines in a cell', 'a;b\n"x\ny";1,5', '| a      |   b |\n| ------ | --: |\n| x<br>y | 1,5 |'),

@@ -66,6 +66,12 @@ export default {
 export const demo = 'checklists'
 
 const store = { all: [{ name: 'Release', steps: [{ text: 'Test', done: true }, { text: 'Tag', done: false }] }, { name: 'Trip', steps: [{ text: 'Passport', done: false }] }] }
+const real = {
+  all: [
+    { name: 'Release', steps: [{ text: 'Run all tests', done: true }, { text: 'Update the changelog', done: true }, { text: 'Tag the version', done: false }] },
+    { name: 'Weekend trip', steps: [{ text: 'Passport', done: true }, { text: 'Phone charger', done: false }, { text: 'Water the plants', done: false }] },
+  ],
+}
 export const tests = [
   { item: 'Checklists', rows: 0, shows: 'No checklists' },
   { item: 'New', then: { submit: { name: 'Trip', steps: 'Passport\n\n Keys \nKeys' }, stores: { all: [{ name: 'Trip', steps: [{ text: 'Passport', done: false }, { text: 'Keys', done: false }] }] }, shows: 'saved' } },
@@ -75,4 +81,5 @@ export const tests = [
   { store, item: 'Checklists', action: 'Edit', shows: 'Test\nTag', then: { submit: { steps: 'Test\nShip' }, stores: { all: [{ steps: [{ text: 'Test', done: true }, { text: 'Ship', done: false }] }, { name: 'Trip' }] } } },
   { store, item: 'Checklists', action: 'Markdown', copies: '## Release\n\n- [x] Test\n- [ ] Tag' },
   { store, item: 'Checklists', action: 'Delete', rows: 1, then: { undo: true, rows: 3 } },
+  { store: real, item: 'Checklists', rows: 6, shows: 'Release: 1 of 3 left', preview: true },
 ]

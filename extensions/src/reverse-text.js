@@ -40,7 +40,7 @@ export default {
 export const demo = 'reverse text'
 export const tests = /* @__PURE__ */ (() => [
   { item: 0, rows: 0, shows: 'Type some text' },
-  { item: 0, type: ' Hello big world ', rows: 3, first: 'dlrow gib olleH', shows: ['world big Hello', 'olleH gib dlrow'], hides: 'palindrome', then: { pick: 'world big', copies: 'world big Hello' } },
+  { item: 0, type: ' Hello big world ', rows: 3, first: 'dlrow gib olleH', shows: ['world big Hello', 'olleH gib dlrow'], hides: 'palindrome', preview: true, then: { pick: 'world big', copies: 'world big Hello' } },
   { name: 'accents and emoji', item: 0, type: 'cafe\u0301 👨‍👩‍👧!', first: '!👨‍👩‍👧 e\u0301fac' },
   { item: 0, type: 'Never odd or even', shows: 'A palindrome' },
   { item: 0, type: 'A man, a plan, a canal: Panamá', shows: 'A palindrome' },

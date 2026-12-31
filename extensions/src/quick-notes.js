@@ -53,7 +53,9 @@ export default {
 export const demo = 'quick notes'
 
 const store = { all: [{ id: 2, text: '# Trip\nBook the **train**' }, { id: 1, text: 'Wifi code 1234' }] }
+const notes = ['# Lisbon in May\n\n- [x] Book the train\n- [ ] Find a room near **Alfama**\n- [ ] Ask about surf lessons', 'Gift ideas\nA good pan, or concert tickets', 'Standup\nThe search fix ships on Thursday', 'Books to read'].map((text, i) => ({ id: 9 - i, text }))
 export const tests = [
+  { store: { all: notes }, item: 'Quick', preview: true, rows: 4, first: 'Lisbon in May', shows: '- [x] Book the train' },
   { item: 'Quick', rows: 0, shows: 'No notes here' },
   { item: 'New Note', then: { submit: { text: ' Milk\nand eggs ' }, shows: 'Note saved', stores: { all: [{ id: 1768478400000, text: 'Milk\nand eggs' }] } } },
   { selection: 'Quoted text', item: 'New Note', shows: 'Quoted text' },

@@ -57,4 +57,10 @@ export const tests = /* @__PURE__ */ (() => [
   strips('Heading\n=======\ntext <https://a.example>', 'Heading\n\ntext https://a.example'),
   { selection: '**a**', item: 0, submit: {}, copies: 'a' },
   { item: 0, submit: {}, shows: 'Required' },
+  {
+    item: 0,
+    submit: { text: '**Meeting notes**\n- [Budget](https://docs.example/budget) is *approved*\n- Next call: **Friday**' },
+    copies: 'Meeting notes\n- Budget is approved\n- Next call: Friday',
+    preview: true,
+  },
 ])()

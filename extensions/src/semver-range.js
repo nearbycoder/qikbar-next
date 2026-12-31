@@ -102,6 +102,7 @@ const means = (range, first) => ({ item: 0, args: { range }, first })
 const check = (range, type, ...hints) => ({ item: 0, args: { range }, type, check: ({ rows }) => `${rows.map((r) => r.hint === 'fits')}` === `${hints}` })
 // Expected values are from npm's documentation of node-semver.
 export const tests = [
+  { ...check('^1.4.0', '1.4.0 1.4.9 1.12.1 2.0.0', true, true, true, false), preview: true },
   { ...means('^1.2.3', '>=1.2.3 <2.0.0'), then: { pick: 0, copies: '>=1.2.3 <2.0.0' } },
   means('^0.2.3', '>=0.2.3 <0.3.0'),
   means('^0.0.3', '>=0.0.3 <0.0.4'),

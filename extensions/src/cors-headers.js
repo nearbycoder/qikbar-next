@@ -110,4 +110,5 @@ export const tests = [
   { item: 0, then: { submit: { origins: 'https://a.example', as: 'nginx' }, shows: ['"https://a.example" $http_origin;', 'add_header Access-Control-Allow-Origin "$cors_origin" always;', 'return 204;'] } },
   { item: 0, then: { submit: { credentials: true }, shows: 'With cookies, browsers ignore *' } },
   { item: 0, then: { submit: { origins: 'example.com/' }, shows: 'Write each as https://example.com' } },
+  { item: 0, then: [{ submit: { origins: 'https://app.example.com', credentials: true } }, { enter: true, preview: true, copies: /^# Every response\nAccess-Control-Allow-Origin: https:\/\/app\.example\.com\nVary: Origin\n/ }] },
 ]

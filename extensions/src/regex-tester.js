@@ -92,6 +92,7 @@ export default {
 export const demo = 'regex tester'
 const text = 'Ann 1990\nBob 2001'
 export const tests = [
+  { selection: 'Kickoff is on 2026-02-03.\nThe draft is due 2026-02-17, the final 2026-03-02.\nLaunch: 2026-03-24', item: 0, type: '(\\d{4})-(\\d\\d)-(\\d\\d)', preview: true, rows: 4, first: '2026-02-03', shows: ['line 2', 'line 3'] },
   { item: 0, submit: { text }, rows: 0, shows: ['Regex on 17 characters', 'No match'], then: [{ type: '\\d+', rows: 2, first: '1990', shows: ['line 1, at 4', 'line 2, at 13'] }, { pick: 1, copies: '2001' }] },
   { selection: text, item: 0, type: '/(?<name>[a-z]+) (\\d)(x)?/i', rows: 2, shows: '1: Ann  2: 1  3: none  name: Ann', then: { action: 'Copy All', copies: 'Ann 1\nBob 2' } },
   { selection: text, item: 0, type: '(', fails: 'Invalid regular expression' },

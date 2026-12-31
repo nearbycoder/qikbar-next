@@ -81,4 +81,10 @@ export const tests = /* @__PURE__ */ (() => [
   { name: 'added at the end', item: 0, submit: { before: 'a\na', after: 'a\na\na' }, shows: ['Lines added\n1', 'Lines removed\n0'] },
   { name: 'too long', item: 0, submit: { before: many(1, 4001), after: many(5000, 5001) }, fails: 'up to 4000 changed lines' },
   { selection: 'old text', item: 0, shows: 'old text', then: { submit: {}, shows: 'After: Required' } },
+  {
+    item: 0,
+    submit: { before: 'Lunch menu\nTomato soup, 6.50\nCaesar salad, 9.00\nApple pie, 5.00', after: 'Lunch menu\nTomato soup, 6.90\nCaesar salad, 9.00\nMushroom risotto, 12.50\nApple pie, 5.00' },
+    shows: ['- Tomato soup, 6.50\n+ Tomato soup, 6.90', '+ Mushroom risotto, 12.50'],
+    then: { enter: true, copies: /^  Lunch menu\n- Tomato/, preview: true },
+  },
 ])()

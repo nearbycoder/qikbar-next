@@ -92,7 +92,7 @@ export const tests = [
       { enter: true, copies: (text) => data(text, { '@type': 'Product', name: 'Mug </script>', offers: { '@type': 'Offer', price: '9.5', priceCurrency: 'EUR' } }) },
     ],
   },
-  { item: 0, then: [{ pick: 'FAQ' }, { submit: { faq: 'Why?\nBecause.\n\nHow?\nWell.' } }, { enter: true, copies: /"name": "How\?",\s+"acceptedAnswer": \{\s+"@type": "Answer",\s+"text": "Well\."/ }] },
+  { item: 0, then: [{ pick: 'FAQ' }, { submit: { faq: 'Do you ship abroad?\nYes, to most countries.\n\nCan I return an order?\nWithin 30 days, free of charge.' } }, { enter: true, copies: /"name": "Can I return an order\?",\s+"acceptedAnswer": \{\s+"@type": "Answer",\s+"text": "Within 30 days, free of charge\."/, preview: true }] },
   { item: 0, then: [{ pick: 'Product' }, { submit: { name: 'Mug', 'offers.price': '$1,299', 'offers.priceCurrency': 'USD' }, fails: 'digits with a point' }] },
   { item: 0, then: [{ pick: 'FAQ' }, { submit: { faq: 'Why?' }, fails: 'Each question needs' }] },
   { item: 0, then: [{ pick: 'Breadcrumb' }, { submit: { trail: 'Home https://a.example/\nOld Books https://a.example/b' } }, { enter: true, copies: /"position": 2,\s+"name": "Old Books",\s+"item": "https:\/\/a\.example\/b"/ }] },

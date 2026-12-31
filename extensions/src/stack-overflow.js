@@ -55,6 +55,23 @@ const mock = {
   [API + '&sort=relevance&q=zzz&tagged=']: { items: [] },
 }
 export const tests = [
+  {
+    mock: {
+      'https://api.stackexchange.com/': {
+        items: [
+          { ...question, question_id: 114543, title: 'How can I horizontally center an element?', tags: ['css', 'html'], score: 5012, answer_count: 133, link: 'https://stackoverflow.com/questions/114543' },
+          { ...question, question_id: 19026884, title: 'Flexbox: center horizontally and vertically', tags: ['html', 'css', 'flexbox'], score: 978, answer_count: 16, link: 'https://stackoverflow.com/questions/19026884' },
+          { ...question, question_id: 396145, title: 'How can I vertically center a div element for all browsers using CSS?', tags: ['html', 'css', 'vertical-alignment'], score: 1695, answer_count: 48, link: 'https://stackoverflow.com/questions/396145' },
+          { ...question, question_id: 7273338, title: 'How to vertically align an image inside a div', tags: ['html', 'css'], score: 1757, answer_count: 37, link: 'https://stackoverflow.com/questions/7273338' },
+        ],
+      },
+    },
+    item: 0,
+    type: 'center a div',
+    rows: 4,
+    shows: '978 votes, 16 answers',
+    preview: true,
+  },
   { mock, item: 0, rows: 0, shows: 'Type a question', then: [{ type: '[css][html] center', rows: 2, first: 'How to use "flat" & map?', shows: ['218 votes, 18 answers', 'javascript, arrays'] }, { pick: 0, opens: question.link }] },
   { mock, item: 0, type: '[css]', action: 'Accepted', opens: 'https://stackoverflow.com/a/22' },
   { mock, item: 0, type: 'zzz', rows: 0 },

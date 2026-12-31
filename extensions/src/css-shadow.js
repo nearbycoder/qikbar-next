@@ -77,4 +77,5 @@ export const tests = [
   { item: 0, type: '#1e3a8a', select: 'Inset', action: 'Value Only', copies: 'inset 0 2px 5px rgb(30 58 138 / 0.2)' },
   { before: browser, item: 0, type: 'tomato', pick: 'Glow', copies: 'box-shadow: 0 0 24px rgb(255 99 71 / 0.6);' },
   { before: browser, item: 0, type: 'shiny', rows: 0, shows: 'Type a CSS color' },
+  { item: 0, type: '#7c3aed', pick: 'Glow', copies: 'box-shadow: 0 0 24px rgb(124 58 237 / 0.6);', preview: true },
 ]

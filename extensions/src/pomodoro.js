@@ -86,4 +86,5 @@ export const tests = [
   // The computer sleeps for half an hour.
   { item: 0, pick: 0, then: [{ check: slept }, { wait: 5000, shows: 'Pomodoro 1 is done' }] },
   { prefs: { work: 0 }, item: 0, pick: 0, fails: '1 to 600 minutes' },
+  { store: { done: 3, day: today }, item: 0, rows: 2, shows: '3 done today', preview: true },
 ]

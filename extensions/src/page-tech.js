@@ -99,6 +99,10 @@ export const demo = 'page technology'
 
 const html = '<html><head><meta name="generator" content="WordPress 6.7"><link href="https://site.example/wp-content/a.css"><script src="https://www.googletagmanager.com/gtag/js?id=1"></script></head><body><p ng-version="19.1.0">x</p></body></html>'
 export const tests = [
+  {
+    html: '<html><head><script src="https://site.example/_next/static/main.js"></script><script src="https://js.stripe.com/v3/"></script><script src="https://plausible.io/js/script.js"></script><link href="https://fonts.googleapis.com/css2?family=Inter"></head><body><p>x</p></body></html>',
+    before: ({ window }) => void Object.assign(window, { next: { version: '15.1.0' }, __SENTRY__: {} }), item: 0, preview: true, rows: 5, first: 'Next.js', shows: ['Version 15.1.0', 'Google Fonts', 'Plausible', 'Sentry', 'Stripe'],
+  },
   { html, item: 0, rows: 4, first: 'WordPress 6.7', shows: ['Made with', 'Site builder', 'Google Analytics', 'Angular', 'Version 19.1.0'], then: { pick: 'Angular', copies: 'Angular 19.1.0' } },
   { before: ({ window }) => void Object.assign(window, { jQuery: { fn: { jquery: '3.7.1' } } }), item: 0, rows: 1, first: 'jQuery', shows: '3.7.1' },
   { html: '<div>x</div>', before: ({ document }) => void (document.querySelector('div').__reactFiber$a1 = {}), item: 0, first: 'React' },

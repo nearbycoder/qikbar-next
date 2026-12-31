@@ -60,6 +60,17 @@ export const demo = 'images on this page'
 const html = `<img src="/img/hero.jpg?w=1600" alt="A beach"><img src="/img/hero.jpg?w=1600"><img src="https://cdn.example/logo.svg"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Dot"><img>`
 const before = ({ document }) => void Object.defineProperties(document.querySelector('img'), { naturalWidth: { value: 1600 }, naturalHeight: { value: 900 } })
 export const tests = [
+  {
+    html: '<img src="/beach.jpg"><img src="/harbor.jpg"><img src="/team.webp"><img src="/map.png"><img src="/logo.svg"><img src="/icon.png">',
+    before({ document }) {
+      const sizes = [[2400, 1600], [1600, 1067], [1280, 720], [1024, 768], [320, 80], [64, 64]]
+      document.querySelectorAll('img').forEach((img, i) => Object.defineProperties(img, { naturalWidth: { value: sizes[i][0] }, naturalHeight: { value: sizes[i][1] } }))
+    },
+    item: 0,
+    rows: 6,
+    first: '2400×1600  beach.jpg',
+    preview: true,
+  },
   { html, before, item: 0, rows: 3, first: '1600×900  hero.jpg', shows: ['Not loaded  logo.svg', 'inline image'], then: { pick: 0, opens: 'https://site.example/img/hero.jpg?w=1600' } },
   { html, item: 0, type: 'beach', rows: 1, action: 'Download', downloads: 'hero.jpg' },
   { html, item: 0, select: 'logo', action: 'Copy Address', copies: 'https://cdn.example/logo.svg' },

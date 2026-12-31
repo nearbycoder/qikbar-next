@@ -66,6 +66,23 @@ const mock = {
   },
 }
 export const tests = [
+  {
+    mock: {
+      'https://registry.npmjs.org/': {
+        objects: [
+          { downloads: { weekly: 38000000 }, package: { name: 'date-fns', version: '4.1.0', description: 'Modern JavaScript date utility library', license: 'MIT', date: '2024-09-17T12:00:00Z', links: { homepage: 'https://date-fns.org' } } },
+          { downloads: { weekly: 32000000 }, package: { name: 'dayjs', version: '1.11.19', description: '2KB immutable date time library alternative to Moment.js with the same modern API', license: 'MIT', date: '2025-10-31T12:00:00Z', links: { homepage: 'https://day.js.org' } } },
+          { downloads: { weekly: 16000000 }, package: { name: 'luxon', version: '3.7.2', description: 'Immutable date wrapper', license: 'MIT', date: '2025-09-05T12:00:00Z', links: { homepage: 'https://moment.github.io/luxon' } } },
+          { downloads: { weekly: 24000000 }, package: { name: 'moment', version: '2.30.1', description: 'Parse, validate, manipulate, and display dates', license: 'MIT', date: '2023-12-27T12:00:00Z', links: { homepage: 'https://momentjs.com' } } },
+        ],
+      },
+    },
+    item: 0,
+    type: 'date',
+    rows: 4,
+    shows: ['npm install date-fns', '38,000,000'],
+    preview: true,
+  },
   { item: 0, rows: 0, shows: 'Type a package name' },
   { mock, item: 0, type: 'react', rows: 2, shows: ['280M', 'npm install react', '**Published:** 10/14/2026', '279,727,122'], then: { pick: 'react', copies: 'npm install react' } },
   { mock, prefs: { tool: 'bun' }, item: 0, type: 'react', pick: '@x/react', copies: 'bun add @x/react' },

@@ -93,4 +93,5 @@ export const tests = [
   { item: 'Split a Bill', args: { total: 90, people: 1 }, fails: 'from 2 to 100 people' },
   { query: 'split 0 by 3', fails: 'total of the bill' },
   { query: 'split screen', rows: 0 },
+  { item: 'by Order', submit: { orders: 'Anna 23.50\nBen 18\nCarla 31.20\nDavid 14', total: 104.04 }, rows: 4, shows: ['Anna pays 28.20', 'Carla pays 37.44'], preview: true },
 ]

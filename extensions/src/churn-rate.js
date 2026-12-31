@@ -39,7 +39,7 @@ export default {
 
 export const demo = 'churn rate'
 export const tests = [
-  { item: 0, args: { start: 400, lost: 20 }, rows: 4, first: '5%', shows: ['95%', '45.96%', '20 months', '20 of 400'], then: { pick: 0, copies: '5%' } },
+  { item: 0, args: { start: 400, lost: 20 }, preview: true, rows: 4, first: '5%', shows: ['95%', '45.96%', '20 months', '20 of 400'], then: { pick: 0, copies: '5%' } },
   { item: 0, args: { start: 1000, lost: 271, months: '3' }, rows: 5, first: '27.1%', shows: ['10%', '71.76%', '10 months', 'Churn a quarter'] },
   { item: 0, args: { start: 100, lost: 0, months: '12' }, rows: 3, first: '0%', hides: 'lifetime' },
   { item: 0, args: { start: 10, lost: 20 }, fails: 'how many of them left' },

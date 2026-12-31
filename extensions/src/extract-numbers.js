@@ -56,4 +56,5 @@ export const tests = /* @__PURE__ */ (() => [
   { name: 'long whole numbers', item: 0, type: '123456789012345', first: '123,456,789,012,345', then: { pick: 0, copies: '123456789012345' } },
   { name: 'tiny numbers', item: 0, type: '1e-12', first: '0.000000000001' },
   { item: 0, type: 'no numbers', rows: 0 },
+  { item: 0, type: 'Rent 1,250, power 84.50, internet 39.99, food 410', first: '1,784.49', shows: ['446.12', '1,250'], preview: true },
 ])()

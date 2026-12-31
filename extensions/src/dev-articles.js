@@ -43,6 +43,20 @@ const mock = {
   'https://dev.to/api/articles?per_page=30&top=30&tag=': [article, { ...article, id: 6 }],
 }
 export const tests = [
+  {
+    mock: {
+      'https://dev.to/': [
+        { ...article, id: 1, title: 'What CSS grid can do now', user: { name: 'Maya' }, readable_publish_date: 'Jan 12', reading_time_minutes: 6, tag_list: ['css', 'webdev'], positive_reactions_count: 412 },
+        { ...article, id: 2, title: 'Ten Git commands I use every day', user: { name: 'Tom' }, readable_publish_date: 'Jan 9', reading_time_minutes: 4, tag_list: ['git', 'beginners'], positive_reactions_count: 356 },
+        { ...article, id: 3, title: 'Faster React lists without a library', user: { name: 'Lena' }, readable_publish_date: 'Jan 7', reading_time_minutes: 9, tag_list: ['react', 'performance'], positive_reactions_count: 287 },
+        { ...article, id: 4, title: 'How I test small Node.js tools', user: { name: 'Sam' }, readable_publish_date: 'Dec 29', reading_time_minutes: 7, tag_list: ['node', 'testing'], positive_reactions_count: 194 },
+      ],
+    },
+    item: 0,
+    rows: 4,
+    shows: 'Maya, Jan 12, 6 min, css webdev',
+    preview: true,
+  },
   { mock, item: 0, rows: 2, shows: ['Ada, Dec 25, 8 min, css webdev', '♥ 72'], then: [{ type: 'Web Dev', rows: 1 }, { pick: 0, opens: article.url }] },
   { mock, item: 0, action: 'Copy Link', copies: article.url },
   { mock, item: 0, type: 'zzz', rows: 0, shows: 'No articles with that tag' },

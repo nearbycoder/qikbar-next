@@ -67,4 +67,10 @@ export const tests = [
   },
   { before: (page) => choose(new page.window.File(['abc'], 'a.txt', { type: 'text/plain' }))(page), item: 0, fails: 'Choose an image file' },
   { before: choose(), item: 0, closed: false },
+  {
+    before: (page) => choose(new page.window.File(['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2l10 18H2z"/></svg>'], 'logo.svg', { type: 'image/svg+xml' }))(page),
+    item: 0,
+    preview: true,
+    shows: ['logo.svg: 92 B', 'data:image/svg+xml;base64,PHN2Zy'],
+  },
 ]

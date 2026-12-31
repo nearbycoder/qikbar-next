@@ -105,4 +105,17 @@ export const tests = [
   { mock, item: 1, shows: ['# Black Russian\n\n- Vodka and coffee liqueur', 'does not say how'] },
   { mock, item: 0, type: 'zzz', rows: 0 },
   { mock: { 'https:': 500 }, item: 0, type: 'x', fails: 'Wikipedia is not answering' },
+  {
+    mock: {
+      '/action=query.+&gsrsearch=margarita/': { query: { pages: [page(4, 'Margarita', 1, '{{plainlist|* 50 ml tequila}}')] } },
+      '/action=parse.+&page=Margarita$/': rows({
+        Ingredients: '<ul><li>50 ml tequila</li><li>20 ml triple sec</li><li>15 ml freshly squeezed lime juice</li></ul>',
+        'Standard drinkware': 'Margarita glass',
+        'Standard garnish': 'Slice of lime, salt on the rim',
+        Preparation: 'Shake all ingredients with ice. Strain into a chilled cocktail glass with a salted rim.',
+      }),
+    },
+    item: 0, type: 'margarita', pick: 0, shows: ['- 50 ml (1.7 oz) tequila', 'Margarita glass'],
+    then: { enter: true, preview: true, copies: /^Margarita\n50 ml/ },
+  },
 ]

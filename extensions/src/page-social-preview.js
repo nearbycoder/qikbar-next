@@ -65,4 +65,10 @@ export const tests = [
     item: 0,
     shows: 'All important tags are set',
   },
+  {
+    html: /* @__PURE__ */ head('<meta property="og:site_name" content="The Plant Guide"><meta property="og:title" content="How to Repot a Monstera"><meta property="og:description" content="Five steps, the right soil and the best time of year."><meta property="og:image" content="https://cdn.example/monstera.jpg"><meta property="og:url" content="https://site.example/monstera">'),
+    item: 0,
+    shows: ['The Plant Guide', 'X shows a small picture', 'No og:image:alt'],
+    then: { action: 'Copy Tags', copies: /^<meta property="og:site_name" content="The Plant Guide">/, preview: true },
+  },
 ]

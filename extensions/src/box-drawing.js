@@ -52,7 +52,7 @@ export default {
 export const demo = 'text box'
 const draws = (pick, values, copies) => ({ name: pick, item: 0, submit: values, then: { pick, copies } })
 export const tests = /* @__PURE__ */ (() => [
-  draws('Rounded', { text: 'Hello\nyou all\n\n' }, '╭─────────╮\n│ Hello   │\n│ you all │\n╰─────────╯'),
+  draws('Rounded', { text: 'Release 2.0\nShips Friday\n\n' }, '╭──────────────╮\n│ Release 2.0  │\n│ Ships Friday │\n╰──────────────╯'),
   draws('ASCII', { text: 'a\n\nbcd', center: true }, '+-----+\n|  a  |\n|     |\n| bcd |\n+-----+'),
   draws('Shadow', { text: 'ab' }, '┌────┐\n│ ab █\n└▄▄▄▄█'),
   draws('comment', { text: 'Setup' }, '/*********\n * Setup *\n ********/'),

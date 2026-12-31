@@ -56,4 +56,5 @@ export const tests = /* @__PURE__ */ (() => [
   { item: 0, submit: { text, find: 'bird' }, fails: '“bird” is not in the text' },
   { item: 0, submit: { text, find: '(', regex: true }, fails: 'This regular expression does not work' },
   { selection: 'abc', item: 0, submit: { find: 'b' }, copies: 'ac' },
+  { item: 0, submit: { text: 'See you on Monday. Lunch on Monday is on me.', find: 'monday', by: 'Tuesday' }, copies: 'See you on Tuesday. Lunch on Tuesday is on me.', shows: '2 replaced', preview: true },
 ])()

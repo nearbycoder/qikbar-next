@@ -60,6 +60,7 @@ export default {
 
 export const demo = 'check readability'
 export const tests = /* @__PURE__ */ (() => [
+  { item: 0, type: 'Bees sleep at night. They hold on to a flower or rest inside the hive. A tired bee makes more mistakes when it looks for food the next day.', preview: true, rows: 7, shows: ['Flesch reading ease', 'Very easy'] },
   { item: 0, rows: 0, shows: 'Paste a few' },
   // 6 words, 1 sentence, 6 syllables, 17 letters.
   { item: 0, type: 'The cat sat on the mat.', rows: 7, first: '116.1', shows: ['Very easy', '-1.4', '2.4', '-5.1', '-4.1', '6.0'], then: { pick: 0, copies: 'Flesch reading ease: 116.1' } },

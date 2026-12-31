@@ -28,7 +28,7 @@ export default {
 export const demo = 'repeat text'
 export const tests = /* @__PURE__ */ (() => [
   { item: 0, args: { text: 'ab ', times: 3 }, copies: 'ab \nab \nab ', shows: 'Copied 3 times' },
-  { item: 0, args: { text: 'item-{n}', times: 3, between: 'With commas' }, copies: 'item-1, item-2, item-3' },
+  { item: 0, args: { text: 'item-{n}', times: 3, between: 'With commas' }, copies: 'item-1, item-2, item-3', preview: true },
   { item: 0, args: { text: '=', times: 40, between: 'With nothing between' }, copies: '='.repeat(40) },
   { item: 0, args: { text: 'a', times: 0 }, fails: 'from 1 to 100000' },
   { item: 0, args: { text: 'a', times: 2.5 }, fails: 'whole number' },

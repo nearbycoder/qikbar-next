@@ -83,8 +83,12 @@ export default {
 
 export const demo = 'format html'
 
-const same = (html, copies, indent = '2 spaces') => ({ item: 0, then: [{ submit: { html, indent } }, { enter: true, copies }] })
+const same = (html, copies, indent = '2 spaces', preview) => ({ item: 0, then: [{ submit: { html, indent } }, { enter: true, copies, preview }] })
 export const tests = [
+  same(
+    '<nav class="menu"><ul><li><a href="/">Home</a></li><li><a href="/shop">Shop</a></li></ul></nav><main><h1>Fresh bread</h1><p>Baked <b>every</b> morning.</p></main>',
+    '<nav class="menu">\n  <ul>\n    <li><a href="/">Home</a></li>\n    <li><a href="/shop">Shop</a></li>\n  </ul>\n</nav>\n<main>\n  <h1>Fresh bread</h1>\n  <p>Baked <b>every</b> morning.</p>\n</main>', '2 spaces', true,
+  ),
   same(
     '<!DOCTYPE html><html><head><title>Hi</title><meta charset="utf-8"></head><body><div class="a"><p>One <b>two</b>\n three</p><br></div></body></html>',
     '<!DOCTYPE html>\n<html>\n  <head>\n    <title>Hi</title>\n    <meta charset="utf-8">\n  </head>\n  <body>\n    <div class="a">\n      <p>One <b>two</b> three</p>\n      <br>\n    </div>\n  </body>\n</html>',

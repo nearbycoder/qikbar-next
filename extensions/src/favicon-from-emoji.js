@@ -64,7 +64,7 @@ export const tests = [
     item: 0,
     type: '🚀',
     rows: 3,
-    then: { pick: 0, copies: '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext x=%2250%22 y=%22.9em%22 text-anchor=%22middle%22 font-size=%2288%22%3E🚀%3C/text%3E%3C/svg%3E">' },
+    then: { pick: 0, copies: '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext x=%2250%22 y=%22.9em%22 text-anchor=%22middle%22 font-size=%2288%22%3E🚀%3C/text%3E%3C/svg%3E">', preview: true },
   },
   { item: 0, type: 'see 👩‍💻 2', pick: 0, copies: /%3E👩‍💻%3C\/text/ },
   { item: 0, type: '🚀', pick: 1, downloads: 'favicon.svg' },

@@ -55,6 +55,7 @@ export default {
 export const demo = 'extract links'
 const text = 'See (https://en.wikipedia.org/wiki/Bar_(unit)), [docs](https://a.example/x?q=1#top). <a href="https://a.example/x?q=1#top">x</a> www.b.example! http://'
 export const tests = [
+  { item: 0, submit: { text: 'Agenda: https://docs.example.com/kickoff. Slides (https://slides.example.com/q1-plan), and [the budget](https://sheets.example.com/budget-2026). Agenda again: https://docs.example.com/kickoff, or www.example.com' }, preview: true, rows: 5, first: 'Copy All 4 Links', shows: '2 times' },
   {
     item: 0,
     submit: { text },

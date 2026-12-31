@@ -79,8 +79,13 @@ export default {
 }
 
 export const demo = 'json to typescript'
-const makes = (json, copies, name = 'Root') => ({ name: JSON.stringify(json).slice(0, 30), item: 0, submit: { text: JSON.stringify(json), name }, then: { enter: true, copies } })
+const makes = (json, copies, name = 'Root', preview) => ({ name: JSON.stringify(json).slice(0, 30), item: 0, submit: { text: JSON.stringify(json), name }, then: { enter: true, copies, preview } })
 export const tests = /* @__PURE__ */ (() => [
+  makes(
+    { id: 1042, paid: true, items: [{ name: 'Coffee beans', price: 14.5 }, { name: 'Filter paper', price: 3.2, note: 'Size 4' }], address: { city: 'Lisbon', zip: '1100-148' } },
+    'export interface Order {\n  id: number\n  paid: boolean\n  items: Item[]\n  address: Address\n}\n\nexport interface Item {\n  name: string\n  price: number\n  note?: string\n}\n\nexport interface Address {\n  city: string\n  zip: string\n}\n',
+    'Order', true,
+  ),
   makes(
     { id: 1, 'first-name': 'A', tags: [], mixed: [1, 'a', null], categories: [{ x: 1, y: null }, { x: 'a' }], home: { zip: 1 }, work: { zip: 2 }, meta: {} },
     'export interface Root {\n  id: number\n  "first-name": string\n  tags: unknown[]\n  mixed: (number | string | null)[]\n  categories: Category[]\n  home: Home\n  work: Home\n  meta: Record<string, unknown>\n}\n\nexport interface Category {\n  x: number | string\n  y?: null\n}\n\nexport interface Home {\n  zip: number\n}\n',

@@ -74,4 +74,13 @@ export const tests = [
   { item: 0, then: [{ submit: { options: 'A\nB', criteria: 'Cost' } }, { submit: {}, shows: '## A and B tie' }] },
   { item: 0, then: { submit: { options: 'A', criteria: '\n' }, shows: ['Write two to six options', 'Write one to six things'] } },
   { item: 0, then: { submit: { options: 'A\nB', criteria: 'Price 10\nNoise 0' }, shows: 'Leave out what has no weight' } },
+  {
+    item: 0,
+    then: [
+      { submit: { options: 'Train\nCar\nPlane', criteria: 'Price 3\nTime 2\nComfort 2\nClimate 1' } },
+      // Train: 4×3 + 3×2 + 5×2 + 5 = 33 of 40.
+      { submit: { '0-0': '4', '0-2': '5', '0-3': '5', '1-1': '2', '1-2': '4', '1-3': '2', '2-0': '2', '2-1': '5', '2-2': '2', '2-3': '1' }, shows: ['## Train wins', '| Train | 4 | 3 | 5 | 5 | **33** (83%) |'] },
+      { enter: true, copies: /^## Train wins/, preview: true },
+    ],
+  },
 ]

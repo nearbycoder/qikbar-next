@@ -64,4 +64,11 @@ export const tests = [
   { before, item: 0, action: 'Open', opens: 'https://cdn.example/hero%20big.webp' },
   { before, item: 0, action: 'Copy All', copies: /^URL\tType\tms\tBytes\nhttps:\/\/cdn\.example\/hero%20big\.webp\timg\t310\t0\n/ },
   { before: ({ window }) => void Object.defineProperty(window, 'performance', { value: { getEntriesByType: () => [] } }), item: 0, rows: 0, shows: 'no other files' },
+  {
+    before: ({ window }) => {
+      const files = [['https://site.example/img/harbor.jpg', 'img', 412, 284000], ['https://cdn.example/app.js', 'script', 236, 148200], ['https://site.example/fonts/inter.woff2', 'css', 121, 48300], ['https://site.example/api/stories', 'fetch', 94, 6100], ['https://site.example/styles.css', 'link', 58, 18700]]
+      Object.defineProperty(window, 'performance', { value: { getEntriesByType: () => files.map(([name, initiatorType, duration, transferSize]) => ({ name, initiatorType, duration, transferSize, decodedBodySize: 1 })) } })
+    },
+    item: 0, preview: true, rows: 5, first: 'harbor.jpg', shows: ['image, 284.0 kB, site.example', '5 files, 505.3 kB loaded', 'font, 48.3 kB'],
+  },
 ]

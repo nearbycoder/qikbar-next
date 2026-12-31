@@ -64,4 +64,21 @@ export const tests = [
   { mock, item: 0, args: { language: 'zig' }, rows: 1, shows: 'Last 7 days, zig', then: { action: 'Clone', copies: 'git clone https://github.com/a/fast.git' } },
   { mock, item: 0, args: { language: 'zug' }, rows: 0, shows: 'Check the spelling' },
   { mock, item: 0, args: { since: 'Last 30 days' }, fails: 'GitHub is not answering' },
+  {
+    mock: {
+      [url('created:>=2026-01-08')]: {
+        items: [
+          repo('tidewater-dev/pocket-search', 4812, { language: 'Rust', description: 'A search engine for your documents in a single file' }),
+          repo('papertrail-kit/receipts', 3270, { language: 'TypeScript', description: 'Scan, sort and export receipts on your own server' }),
+          repo('plainforms/plainforms', 2145, { language: 'JavaScript', description: 'Accessible forms without a framework' }),
+          repo('slowmaps/slowmaps', 1690, { language: 'Python', description: 'Walking maps for any city, made for printing' }),
+          repo('quietterm/quietterm', 1204, { language: 'Go', description: 'A terminal that shows less' }),
+        ],
+      },
+    },
+    item: 0,
+    rows: 5,
+    shows: ['★ 4,812', 'TypeScript, Scan'],
+    preview: true,
+  },
 ]

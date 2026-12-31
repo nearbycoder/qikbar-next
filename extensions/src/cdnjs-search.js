@@ -60,6 +60,18 @@ const mock = {
   'https://api.cdnjs.com/libraries?fields=version,description,sri&limit=30&search=react': { results: [{ name: 'react', latest: CDN + 'react/19/cjs/react.production.min.js', version: '19' }, { name: 'reactive', latest: CDN + 'reactive/1/r.mjs', version: '1' }] },
   'https://api.cdnjs.com/': { results: [] },
 }
+const charts = {
+  'https://api.cdnjs.com/': {
+    results: [
+      ['echarts', '6.1.0', 'A powerful, interactive charting and data visualization library for browser'],
+      ['Chart.js', '4.6.4', 'Simple HTML5 charts using the canvas element.'],
+      ['recharts', '3.11.3', 'React charts'],
+      ['lightweight-charts', '5.4.0', 'Performant financial charts built with HTML5 canvas'],
+      ['apexcharts', '8.11.0', 'A JavaScript Chart Library'],
+      ['chartist', '0.11.4', 'Simple, responsive charts'],
+    ].map(([name, version, description]) => ({ name, version, description, latest: `${CDN}${name}/${version}/${name.toLowerCase().replace('.js', '')}.min.js` })),
+  },
+}
 export const tests = [
   {
     mock, item: 0, rows: 0, shows: 'such as alpine',
@@ -70,4 +82,5 @@ export const tests = [
   { mock, item: 0, type: 'react', rows: 2, shows: 'does not run from a script tag', then: { pick: 1, copies: /^<script type="module" src="[^"]+r\.mjs" cross/ } },
   { mock, item: 0, type: 'zzz', rows: 0 },
   { mock: { 'https:': 500 }, item: 0, type: 'x', fails: 'cdnjs is not answering' },
+  { mock: charts, item: 0, type: 'chart', rows: 6, first: 'Chart.js', shows: 'canvas element', preview: true },
 ]

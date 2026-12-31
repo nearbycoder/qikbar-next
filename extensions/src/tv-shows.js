@@ -66,7 +66,12 @@ const mock = {
   'https://api.tvmaze.com/shows/17861?embed=nextepisode': dark,
   'https://api.tvmaze.com/shows/2?embed=nextepisode': { name: 'Dark Noon', genres: [], status: 'Running', rating: {}, premiered: '2025-01-01', summary: null, _embedded: { nextepisode: { season: 2, number: 3, airstamp: '2026-02-01T20:00:00+00:00' } } },
 }
+const winds = {
+  'https://api.tvmaze.com/search/shows?q=dark': [['Dark Winds', 'AMC', '2022'], ['Dark', 'Netflix', '2017'], ['Dark Matter', 'Apple TV', '2024'], ['His Dark Materials', 'BBC One', '2019'], ['Dark Angel', 'FOX', '2000']].map(([name, network, year], i) => ({ show: { id: 90 + i, url: `https://www.tvmaze.com/shows/${90 + i}/x`, name, network: { name: network }, premiered: year + '-01-01' } })),
+  'https://api.tvmaze.com/shows/90?': { name: 'Dark Winds', genres: ['Drama', 'Crime', 'Mystery'], status: 'Running', rating: { average: 7.7 }, network: { name: 'AMC' }, premiered: '2022-06-12', summary: '<p>Two Navajo police officers investigate crimes in the Southwest of the 1970s.</p>', _embedded: { nextepisode: { season: 4, number: 1, airstamp: '2026-02-15T20:00:00Z' } } },
+}
 export const tests = [
+  { mock: winds, item: 0, type: 'dark', preview: true, rows: 5, first: 'Dark Winds', shows: ['AMC', '**Next episode:** Feb 15, 2026, season 4 episode 1', 'Navajo'] },
   {
     mock, item: 0, rows: 0, shows: 'Type the name',
     then: [

@@ -72,7 +72,7 @@ export default {
 
 export const demo = 'is 97 prime'
 export const tests = [
-  { query: 'is 97 prime', rows: 3, first: '97 is prime', shows: ['101', '89'], then: { pick: '101', copies: '101' } },
+  { query: 'is 97 prime', rows: 3, first: '97 is prime', shows: ['101', '89'], preview: true, then: { pick: '101', copies: '101' } },
   { query: '91 prime?', first: '91 is not prime', shows: 'divided by 7' },
   { item: 0, rows: 0, shows: 'up to 24 digits' },
   { item: 0, type: '1', first: '1 is not prime', rows: 2, shows: '2' },

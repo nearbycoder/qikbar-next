@@ -81,4 +81,9 @@ export const tests = /* @__PURE__ */ (() => [
   makes(['2026-02-30'], { type: 'array', items: { type: 'string' } }),
   { item: 0, submit: { text: '{' }, fails: 'not valid JSON' },
   { selection: '["2026-01-15"]', item: 0, submit: {}, shows: '"format": "date"' },
+  {
+    item: 0,
+    submit: { text: '{"id":42,"name":"Desk lamp","price":39.5,"added":"2026-01-15","tags":["home","light"]}' },
+    then: { enter: true, preview: true, copies: /"name": \{\n      "type": "string"\n    \}.+"format": "date".+"items"/s },
+  },
 ])()

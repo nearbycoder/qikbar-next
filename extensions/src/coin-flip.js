@@ -37,7 +37,7 @@ export default {
 export const demo = 'flip a coin'
 export const tests = [
   { item: 'Flip a Coin', closed: true, shows: /^(Heads|Tails)$/m },
-  { item: 'Many', args: { count: 200 }, rows: 4, shows: '200 Coins', check: ({ rows }) => parseInt(rows[0].title) + parseInt(rows[1].title) === 200, then: { pick: 3, copies: /^[HT]{200}$/ } },
+  { item: 'Many', args: { count: 200 }, rows: 4, shows: '200 Coins', check: ({ rows }) => parseInt(rows[0].title) + parseInt(rows[1].title) === 200, preview: true, then: { pick: 3, copies: /^[HT]{200}$/ } },
   { item: 'Many', args: { count: 1 }, shows: ['1 Coin', '1 (100.0%)', '0 (0.0%)'], hides: 'Coins' },
   { item: 'Many', args: { count: 10001 }, fails: 'from 1 to 10,000' },
 ]

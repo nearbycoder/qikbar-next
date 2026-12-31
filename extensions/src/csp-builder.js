@@ -71,4 +71,5 @@ export const tests = [
   { item: 0, then: { submit: { as: 'Header that only reports' }, shows: ['Content-Security-Policy-Report-Only: default', 'Nothing is blocked'] } },
   { item: 0, then: { submit: { img: 'self; https://x.example' }, shows: '“self;” is not a source' } },
   { item: 0, then: { submit: { font: 'none https://x.example' }, shows: 'can’t be combined' } },
+  { item: 0, then: [{ submit: { script: 'self https://cdn.example.com', font: 'self https://fonts.example.com' } }, { enter: true, preview: true, copies: /script-src 'self' https:\/\/cdn\.example\.com; .*font-src 'self' https:\/\/fonts\.example\.com/ }] },
 ]

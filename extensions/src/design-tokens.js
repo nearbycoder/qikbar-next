@@ -61,4 +61,8 @@ export const tests = [
   { html, before, item: 0, type: 'brand', rows: 1, action: 'Copy Value', copies: '#f43f5e' },
   { html, before, item: 0, action: 'Copy All', copies: /^:root \{\n  --brand: #f43f5e;\n(.+\n){3}\}$/ },
   { item: 0, rows: 0, shows: 'No CSS variable found' },
+  {
+    html: '<style>:root { --color-accent: #f97316; --color-primary: #6366f1; --color-surface: #f8fafc; --color-text: #0f172a; --font-body: Inter, sans-serif; --radius-card: 12px; --space-4: 16px }</style>',
+    before, item: 0, preview: true, rows: 7, first: '--color-accent', shows: ['#6366f1', '--radius-card\n12px'],
+  },
 ]

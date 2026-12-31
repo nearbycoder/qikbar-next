@@ -83,7 +83,7 @@ export default {
 
 export const demo = 'solve triangle'
 export const tests = [
-  { item: 0, submit: { a: 3, b: 4, C: 90 }, rows: 8, first: '3', shows: ['Side c', '5', '36.8699°', '53.1301°', '90°', '6', '12', 'is right-angled'], then: { pick: '36.8699', copies: '36.8699' } },
+  { item: 0, submit: { a: 3, b: 4, C: 90 }, preview: true, rows: 8, first: '3', shows: ['Side c', '5', '36.8699°', '53.1301°', '90°', '6', '12', 'is right-angled'], then: { pick: '36.8699', copies: '36.8699' } },
   { item: 0, submit: { a: 7, b: 8, c: 9 }, shows: ['48.1897°', '58.4119°', '73.3985°', '26.8328', 'acute'] },
   { item: 0, submit: { A: 30, B: 45, c: 10 }, shows: ['105°', '5.1764', '7.3205', 'obtuse'] },
   // Two sides and an angle not between them: two triangles.

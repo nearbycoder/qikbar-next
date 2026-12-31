@@ -50,7 +50,7 @@ export default {
 
 export const demo = 'note frequencies'
 export const tests = [
-  { item: 0, rows: 12, first: 'C4', shows: ['261.63 Hz', 'MIDI 60', 'C♯4 / D♭4'] },
+  { preview: true, item: 0, rows: 12, first: 'C4', shows: ['261.63 Hz', 'MIDI 60', 'C♯4 / D♭4'] },
   { item: 0, type: 'a4', rows: 1, shows: ['440 Hz', 'MIDI 69'], then: { enter: true, copies: '440' } },
   { item: 0, type: 'F#3', shows: '185 Hz' },
   { item: 0, type: 'Cb4', first: 'B3', shows: '246.94 Hz' },

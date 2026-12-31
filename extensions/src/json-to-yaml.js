@@ -67,4 +67,9 @@ export const tests = /* @__PURE__ */ (() => [
   makes('text', 'text\n'),
   { item: 0, submit: { text: '{"id":12345678901234567890}' }, shows: 'id: 12345678901234567890' },
   { selection: '{', item: 0, submit: {}, fails: 'not valid JSON' },
+  {
+    item: 0,
+    submit: { text: '{"services":{"web":{"image":"nginx:1.27","ports":["80:80"],"depends_on":["api"]},"api":{"image":"node:24","environment":{"NODE_ENV":"production"}}}}' },
+    then: { enter: true, copies: 'services:\n  web:\n    image: nginx:1.27\n    ports:\n      - "80:80"\n    depends_on:\n      - api\n  api:\n    image: node:24\n    environment:\n      NODE_ENV: production\n', preview: true },
+  },
 ])()

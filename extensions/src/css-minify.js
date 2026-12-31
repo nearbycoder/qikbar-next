@@ -46,7 +46,7 @@ export default {
 
 export const demo = 'minify css'
 
-const css = (css, copies) => ({ item: 0, then: [{ submit: { css } }, { enter: true, copies }] })
+const css = (css, copies, preview) => ({ item: 0, then: [{ submit: { css } }, { enter: true, copies, preview }] })
 export const tests = [
   css('/* note */\na , b > c {\n  color : red;\n  margin: 0.5em -0.25em;\n}\n', 'a,b>c{color:red;margin:.5em -.25em}'),
   css('a :hover { width: calc(100% - (2px + 1px)) !important; }', 'a :hover{width:calc(100% - (2px + 1px))!important}'),
@@ -54,4 +54,9 @@ export const tests = [
   css('/*! MIT */ a { background: url(data:image/png;base64,a/*b) ; }', '/*! MIT */ a{background:url(data:image/png;base64,a/*b)}'),
   css('.a { & :focus { color: red; } &.b { top: 10.5px } }', '.a{& :focus{color:red}&.b{top:10.5px}}'),
   { item: 0, submit: { css: 'a {  }' }, shows: ['6 → 3 bytes, 50% smaller', 'a{}'] },
+  css(
+    '/* Buttons */\n.button {\n  display: inline-block;\n  padding: 0.5em 1em;\n  border-radius: 6px;\n  color: white;\n  background: #2563eb;\n}\n\n.button:hover,\n.button:focus {\n  background: #1d4ed8;\n}\n\n@media (max-width: 40em) {\n  .button {\n    width: 100%;\n  }\n}\n',
+    '.button{display:inline-block;padding:.5em 1em;border-radius:6px;color:white;background:#2563eb}.button:hover,.button:focus{background:#1d4ed8}@media (max-width:40em){.button{width:100%}}',
+    true,
+  ),
 ]

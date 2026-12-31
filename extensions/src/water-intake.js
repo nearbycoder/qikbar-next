@@ -42,7 +42,7 @@ export default {
 
 export const demo = 'daily water intake'
 export const tests = [
-  { item: 0, args: { weight: 70 }, rows: 4, first: '1.7 L to 2.0 L', shows: ['7 to 8', 'follow your doctor', '1 L in an hour'], then: { pick: 0, copies: '1.7 L to 2.0 L' } },
+  { item: 0, args: { weight: 70 }, preview: true, rows: 4, first: '1.7 L to 2.0 L', shows: ['7 to 8', 'follow your doctor', '1 L in an hour'], then: { pick: 0, copies: '1.7 L to 2.0 L' } },
   { item: 0, args: { weight: 154.3, unit: 'lb', exercise: 60 }, first: '2.2 L to 2.5 L', shows: '9 to 10' },
   { item: 0, args: { weight: 250 }, first: '2.4 L to 2.8 L' },
   { item: 0, args: { weight: 10 }, fails: 'from 35 to 300 kg' },

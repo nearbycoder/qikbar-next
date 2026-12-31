@@ -70,4 +70,13 @@ export const tests = [
   { item: 0, submit: { csv: 'a,b\n1,2\n1,2,3', table: 't' }, fails: 'Row 2 has more cells' },
   { item: 0, submit: { csv: 'n\n' + '1\n'.repeat(1001), table: 't' }, then: { enter: true, copies: (t) => t.split('INSERT').length === 3 && t.split('(1)').length === 1002 } },
   { item: 0, submit: { csv: 'a,b', table: 't' }, fails: 'at least one row' },
+  {
+    item: 0,
+    submit: { csv: "sku,name,price,stock\nLMP-01,Desk lamp,39.50,12\nCHR-04,Reader's chair,189,3\nRUG-11,Wool rug,120,\nMUG-02,Coffee mug,9.90,48", table: 'products' },
+    then: { enter: true, preview: true, copies: `INSERT INTO "products" ("sku", "name", "price", "stock") VALUES
+  ('LMP-01', 'Desk lamp', 39.50, 12),
+  ('CHR-04', 'Reader''s chair', 189, 3),
+  ('RUG-11', 'Wool rug', 120, NULL),
+  ('MUG-02', 'Coffee mug', 9.90, 48);` },
+  },
 ]

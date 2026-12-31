@@ -45,6 +45,7 @@ export default {
 
 export const demo = 'language codes'
 export const tests = [
+  { item: 0, type: 'norwegian', preview: true, rows: 3, shows: ['no  nor', 'nb  nob', 'nn  nno'] },
   { item: 0, rows: 183, first: 'Abkhazian', then: [{ type: 'german', rows: 1, shows: ['Deutsch', 'de  deu or ger'] }, { enter: true, copies: 'de' }] },
   { item: 0, type: '日本語', rows: 1, first: 'Japanese', then: { action: 'Copy jpn', copies: 'jpn' } },
   { item: 0, type: 'tagalog', rows: 1, shows: 'tl  tgl' },

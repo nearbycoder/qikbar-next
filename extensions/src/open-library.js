@@ -49,6 +49,9 @@ const mock = {
       { key: '/works/OL1W', title: 'Dunes', ebook_access: 'public' },
     ],
   },
+  '/&q=jane%20austen$/': {
+    docs: [['Pride and Prejudice', 1813], ['Sense and Sensibility', 1811], ['Emma', 1815], ['Mansfield Park', 1814], ['Northanger Abbey', 1817]].map(([title, first_publish_year]) => ({ key: '/works/' + title, title, author_name: ['Jane Austen'], first_publish_year, ebook_access: 'public' })),
+  },
   'https://openlibrary.org/': { docs: [] },
 }
 export const tests = [
@@ -57,4 +60,5 @@ export const tests = [
   { mock, item: 0, type: 'dune', select: 1, action: 'Title and Author', copies: 'Dunes, Unknown author' },
   { mock, item: 0, type: 'zzz', rows: 0 },
   { mock: { 'https:': 503 }, item: 0, type: 'x', fails: 'Open Library is not answering' },
+  { mock, item: 0, type: 'jane austen', rows: 5, first: 'Pride and Prejudice', shows: 'Jane Austen, free to read', then: { action: 'Title and Author', copies: 'Pride and Prejudice, Jane Austen (1813)', preview: true } },
 ]

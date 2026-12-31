@@ -55,6 +55,15 @@ const before = ({ document }) => {
   document.cookie = 'token=a=b==; path=/'
 }
 export const tests = [
+  {
+    before({ document }) {
+      for (const c of ['theme=dark', 'language=en-US', 'consent=%7B%22analytics%22%3Afalse%2C%22ads%22%3Afalse%7D', 'last_visit=2026-01-14']) document.cookie = c + '; path=/'
+    },
+    item: 0,
+    rows: 4,
+    shows: '{"analytics":false,"ads":false}',
+    preview: true,
+  },
   { before, item: 0, rows: 2, first: 'theme', shows: 'dark blue', then: { pick: 'token', copies: 'a=b==' } },
   { before, item: 0, action: 'Delete', rows: 1, first: 'token', shows: ['Deleted “theme”', 'signed out'] },
   { before, item: 0, mark: ['theme', 'token'], action: 'Delete', rows: 0, shows: 'Deleted 2 cookies' },
