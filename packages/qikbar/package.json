@@ -13,7 +13,7 @@
   "types": "./dist/index.d.ts",
   "unpkg": "./dist/q.js",
   "jsdelivr": "./dist/q.js",
-  "bin": { "qikbar": "./bin/qikbar.mjs" },
+  "bin": { "qikbar": "bin/qikbar.mjs" },
   "exports": {
     ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
     "./ai": { "types": "./dist/ai/index.d.ts", "default": "./dist/ai.js" },

@@ -23,7 +23,7 @@
       "name": "@qikbar/qikbar",
       "version": "1.0.0",
       "bin": {
-        "qikbar": "./bin/qikbar.mjs",
+        "qikbar": "bin/qikbar.mjs",
       },
       "devDependencies": {
         "@types/node": "^26.6.6",
