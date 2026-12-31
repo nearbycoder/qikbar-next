@@ -68,5 +68,5 @@ jobs:
       - run: |
           docker run -d --name site --read-only --cap-drop ALL -p 3000:3000 qikbar
           for _ in $(seq 20); do curl -fs localhost:3000/healthz && break || sleep .5; done
-          curl -fsS localhost:3000/ | grep -q '<h1>'
+          curl -fsS localhost:3000/ | grep -q '<h1'
           docker stop site && test "$(docker inspect -f '{{.State.ExitCode}}' site)" = 0

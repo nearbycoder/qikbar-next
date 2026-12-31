@@ -117,7 +117,15 @@ function world(test, net, onError) {
     b[8] = (b[8] & 63) | 128
     return [...b].map((x, i) => ([4, 6, 8, 10].includes(i) ? '-' : '') + x.toString(16).padStart(2, '0')).join('')
   }
-  const crypto = { getRandomValues, randomUUID, subtle: globalCrypto.subtle }
+  // Signing and hashing take real time, also when the clock stands still. `settle` waits for them.
+  let busy = 0
+  const subtle = new Proxy(globalCrypto.subtle, {
+    get: (o, k) => typeof o[k] !== 'function' ? o[k] : async (...a) => {
+      busy++
+      try { return await o[k](...a) } finally { busy-- }
+    },
+  })
+  const crypto = { getRandomValues, randomUUID, subtle }
 
   // Network
   const requests = []
@@ -227,7 +235,10 @@ function world(test, net, onError) {
     /** Let promises finish. Timers fire only if `promise` can't settle without them. */
     async settle(promise) {
       if (!promise) {
-        for (let i = 0; i < 4; i++) await tick()
+        for (let i = 0; i < 4; i++) {
+          await tick()
+          for (; busy; i = 0) await pause(1)
+        }
         return
       }
       let state = 0
@@ -239,7 +250,8 @@ function world(test, net, onError) {
         await tick()
         if (state) break
         const waited = real.performance() - from
-        if (waited > 3 && due() && now < limit) step()
+        if (busy) await pause(1)
+        else if (waited > 3 && due() && now < limit) step()
         else if (waited > 1500 || now >= limit) fail('a promise never settled')
         else if (i > 20) await pause(1)
       }
@@ -252,6 +264,7 @@ function world(test, net, onError) {
         if (n > 100_000) fail('too many timers')
         step()
         await tick()
+        while (busy) await pause(1)
       }
       now = end
     },

@@ -73,7 +73,7 @@ export const demo = 'two-factor code'
 const secret = 'gezd gnbv gy3t qojq GEZDGNBVGY3TQOJQ'
 export const tests = [
   { now: '1970-01-01T00:00:59Z', item: 0, args: { secret }, rows: 2, first: '287 082', shows: '1 s left', then: { pick: 0, copies: '287082' } },
-  { now: '2005-03-18T01:58:29Z', item: 0, args: { secret: `otpauth://totp/ACME:ann?secret=${secret.replaceAll(' ', '')}&digits=8&issuer=ACME` }, first: '07081804', then: [{ wait: 1000 }, { wait: 1 }, { wait: 1 }, { wait: 1, first: '14050471', shows: '30 s left' }] },
+  { now: '2005-03-18T01:58:29Z', item: 0, args: { secret: `otpauth://totp/ACME:ann?secret=${secret.replaceAll(' ', '')}&digits=8&issuer=ACME` }, first: '07081804', then: { wait: 1000, first: '14050471', shows: '30 s left' } },
   { item: 0, args: { secret: 'hello 1' }, fails: 'A secret has at least 8' },
   // RFC 6238, appendix B, for SHA-256 with its own 32 byte key.
   { now: '1970-01-01T00:00:59Z', item: 0, args: { secret: 'otpauth://totp/x?algorithm=SHA256&digits=8&secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQGEZA' }, first: '46119246' },
