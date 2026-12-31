@@ -12,6 +12,7 @@ env:
   BLOOD_VERSION: 0.0.28
   # Named by version: Clang 23.1.0 to 23.1.6 compile some loops wrong.
   BLOOD_CC: clang-18
+  BLOOD_WASM_LD: wasm-ld-18
 
 jobs:
   test:
