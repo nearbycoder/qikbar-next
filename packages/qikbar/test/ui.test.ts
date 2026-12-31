@@ -7,7 +7,11 @@ import type { Config, Context, Extension, Item } from '../src/types'
 
 let bar: UI
 const events: any[] = []
-const wait = (ms = 0) => new Promise((done) => setTimeout(done, ms))
+/** Parts of the bar load on first use, which takes longer on a slow machine. */
+const wait = async (ms = 0) => {
+  await new Promise((done) => setTimeout(done, ms))
+  await vi.dynamicImportSettled()
+}
 const all = (selector: string) => [...bar.root.querySelectorAll<HTMLElement>(selector)]
 const rows = () => all('.f:not([hidden]) .r .t').map((el) => el.textContent)
 const heads = () => all('.f:not([hidden]) .h').map((el) => el.textContent)

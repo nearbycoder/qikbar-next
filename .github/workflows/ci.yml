@@ -50,7 +50,7 @@ jobs:
       - run: bun run build:site
       - name: Attack the web server
         run: |
-          PORT=4000 target/site/server site/dist &
+          PORT=4000 SITE_URL=https://qikbar.com target/site/server site/dist &
           sleep 1
           ulimit -n 20000
           bun site/server/loadtest.ts 4000 $!

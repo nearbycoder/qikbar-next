@@ -1,7 +1,7 @@
 /**
  * Tries to break the web server, then measures it.
  *
- *   bun site/server/loadtest.ts <port> [pid]     the server must already be running on site/dist
+ *   bun site/server/loadtest.ts <port> [pid]     the server must already be running on site/dist, with SITE_URL=https://qikbar.com
  */
 
 import { connect, type Socket } from 'node:net'
