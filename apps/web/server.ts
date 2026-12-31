@@ -50,7 +50,7 @@ const ACCEPT_GZIP = /(?:^|,\s*)gzip(?:\s*;\s*q=([0-9.]+))?/i
 const WWW_HOST_RE = /^www\.([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+)(?::\d{1,5})?$/i
 
 const CSP_MAIN =
-  "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self'; font-src 'self' data:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; frame-src 'self'; frame-ancestors 'self'; form-action 'self'; object-src 'none'; base-uri 'self'"
+  "default-src 'self'; script-src 'self' 'unsafe-inline' https://app.bloodhog.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self'; font-src 'self' data:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; frame-src 'self'; frame-ancestors 'self'; form-action 'self'; object-src 'none'; base-uri 'self'"
 const CSP_PLAYGROUND_FRAME =
   "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; frame-ancestors 'self'; form-action 'self'; object-src 'none'; base-uri 'self'"
 
