@@ -1,0 +1,166 @@
+#!/bin/sh
+# Adds Qikbar, a command bar, to the website in this folder. https://qikbar.com
+#
+#   curl -fsSL https://qikbar.com/setup | sh
+#   curl -fsSL https://qikbar.com/setup | sh -s -- --dry-run
+#
+# With Node 18 or newer this runs `npx @qikbar/qikbar`, which knows your framework.
+# Without Node it adds one script tag to your pages:
+#
+#   --dry-run  show what would change      --yes  do not ask      --remove  undo
+
+# Everything is in a function that the last line calls, so half a download does nothing.
+main() {
+  if command -v npx >/dev/null 2>&1 && node -e 'process.exit(parseInt(process.versions.node) < 18 ? 1 : 0)' 2>/dev/null; then
+    # Piped into sh, standard input is this script. The question needs the terminal.
+    if [ ! -t 0 ] && (: </dev/tty) 2>/dev/null; then
+      npx --yes @qikbar/qikbar@latest "$@" </dev/tty
+    else
+      npx --yes @qikbar/qikbar@latest "$@"
+    fi
+    return
+  fi
+
+  dry='' yes='' remove=''
+  for arg in "$@"; do
+    case $arg in
+      --dry-run) dry=1 ;;
+      --yes | -y) yes=1 ;;
+      --remove | remove) remove=1 ;;
+      --script | init) ;;
+      *) echo "\"$arg\" needs Node 18 or newer: https://nodejs.org" >&2; return 1 ;;
+    esac
+  done
+
+  LC_ALL=C
+  export LC_ALL
+  tag='<script src="https://qikbar.com/q.js" async></script><!-- added by qikbar -->'
+
+  # Pages and templates, without dependencies, build output and mail templates.
+  pages=$(find . \( -name '.?*' -o -name node_modules -o -name bower_components -o -name vendor -o -name dist \
+    -o -name build -o -name _site -o -name coverage -o -name '*[Mm]ail*' \) -prune -o -type f \( -name '*.html' \
+    -o -name '*.htm' -o -name '*.php' -o -name '*.erb' -o -name '*.twig' -o -name '*.liquid' -o -name '*.njk' \
+    -o -name '*.hbs' -o -name '*.ejs' -o -name '*.jinja' -o -name '*.jinja2' -o -name '*.j2' -o -name '*.tmpl' \
+    -o -name '*.gohtml' -o -name '*.cshtml' -o -name '*.jsp' -o -name '*.heex' \) -print | sort)
+
+  if [ "$remove" ]; then
+    files=$(having '<!-- added by qikbar -->')
+    [ "$files" ] || { echo 'Nothing here was added by qikbar.'; return; }
+  else
+    files=$(having '</[Hh][Ee][Aa][Dd]>'; pages=$(having '<[Bb][Oo][Dd][Yy]') && having '</[Bb][Oo][Dd][Yy]>')
+    # A footer template closes the body that another file opens.
+    [ "$files" ] || files=$(having '</[Bb][Oo][Dd][Yy]>')
+    if [ ! "$files" ]; then
+      printf 'No page with a </head> was found here. Add this line to your pages:\n\n  %s\n' "${tag%<!--*}" >&2
+      return 1
+    fi
+    files=$(pages=$(printf '%s\n' "$files" | sort -u) && lacking '/q\.js')
+    [ "$files" ] || { echo 'Qikbar is already set up. Nothing was changed.'; return; }
+  fi
+
+  if [ "$remove" ]; then
+    echo 'Remove the Qikbar script tag from:'
+  else
+    printf 'Add this line:\n\n  %s\n\nto:\n' "$tag"
+  fi
+  printf '%s\n' "$files" | sed 's/^\.\//  /'
+  echo
+
+  if [ "$dry" ]; then
+    echo 'Dry run: nothing was changed.'
+    return
+  fi
+  locked=$(printf '%s\n' "$files" | while IFS= read -r file; do
+    if [ ! -w "$file" ] || [ ! -w "${file%/*}" ]; then printf '  %s\n' "${file#./}"; fi
+  done)
+  if [ "$locked" ]; then
+    printf 'Nothing was changed, because these files or their folders are read-only:\n%s\n' "$locked" >&2
+    return 1
+  fi
+  if [ ! "$yes" ]; then
+    if ! (: </dev/tty) 2>/dev/null; then
+      echo 'Nothing was changed: there is no terminal to ask on. Run it again with --yes.' >&2
+      return 1
+    fi
+    printf 'Go ahead? [Y/n] ' >/dev/tty
+    read -r answer </dev/tty || answer=n
+    case $answer in
+      '' | [Yy]*) ;;
+      *) echo 'Nothing was changed.'; return ;;
+    esac
+  fi
+
+  printf '%s\n' "$files" | while IFS= read -r file; do
+    change "$file" || { echo "Could not change $file" >&2; exit 1; }
+  done || return 1
+
+  if [ "$remove" ]; then
+    echo 'Removed.'
+  else
+    echo 'Done. Open a page and press Cmd+K or Ctrl+K.'
+  fi
+}
+
+# The files in $pages that contain a pattern, or don't.
+having() {
+  printf '%s\n' "$pages" | while IFS= read -r file; do
+    if grep -q -- "$1" "$file" 2>/dev/null; then printf '%s\n' "$file"; fi
+  done
+}
+lacking() {
+  printf '%s\n' "$pages" | while IFS= read -r file; do
+    grep -q -- "$1" "$file" || printf '%s\n' "$file"
+  done
+}
+
+# Rewrite one file through a copy with the same mode, so it is never half written.
+change() {
+  copy=$1.$$.qikbar
+  # The substitution drops a final newline, so text is left only if there was none.
+  end=1
+  [ ! "$(tail -c 1 "$1")" ] || end=0
+  if cp -p "$1" "$copy" && awk -v tag="$tag" -v undo="$remove" -v end="$end" '
+    BEGIN { ORS = "" }
+    { line[NR] = $0 }
+    END {
+      close_at = undo ? 0 : find("</head>")
+      if (!undo && !close_at) close_at = find("</body>")
+      for (i = 1; i <= NR; i++) {
+        s = line[i]
+        if (undo) {
+          gone = 0
+          while (match(s, /(<script[^>]*><\/script>)+<!-- added by qikbar -->/)) {
+            s = substr(s, 1, RSTART - 1) substr(s, RSTART + RLENGTH)
+            gone = 1
+          }
+          if (gone && s ~ /^[ \t\r]*$/) continue
+        } else if (i == close_at) {
+          before = substr(s, 1, column - 1)
+          if (before ~ /[^ \t]/) s = before tag substr(s, column)
+          else s = pad(i, before) tag (s ~ /\r$/ ? "\r" : "") "\n" s
+        }
+        if (printed++) print "\n"
+        print s
+      }
+      if (end) print "\n"
+    }
+    # The last line with a tag that is not in a comment. Sets column.
+    function find(want,   i) {
+      for (i = NR; i; i--) if ((column = index(tolower(line[i]), want)) && substr(line[i], 1, column) !~ /<!--[^>]*$|["\047`]<$/) return i
+      return 0
+    }
+    # Line up with the content above when that is deeper than the tag.
+    function pad(i, own,   above) {
+      while (--i && line[i] ~ /^[ \t\r]*$/);
+      above = i ? line[i] : ""
+      sub(/[^ \t].*$/, "", above)
+      return length(above) > length(own) && substr(above, 1, length(own)) == own ? above : own (own ~ /^\t/ ? "\t" : "  ")
+    }
+  ' "$1" >"$copy" && mv -f "$copy" "$1"; then
+    return 0
+  fi
+  rm -f "$copy"
+  return 1
+}
+
+main "$@"

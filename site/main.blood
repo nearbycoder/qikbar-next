@@ -1,0 +1,65 @@
+/// Writes qikbar.com to a directory: `site <root> <out>`, where `root` is the repository.
+/// `site/build.ts` runs this between preparing the assets and compressing the result.
+namespace site
+
+priv fn run() needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let args = std.os.args()
+    let root = if args.len() > 0 { args[0].clone() } else { "." }
+    let made = std.path.join(root, "target/site")
+
+    let out = web.build.Site.new(if args.len() > 1 { args[1].clone() } else { std.path.join(root, "site/dist") })
+    out.clean = true
+    out.origin = std.sys.Env.var("SITE_URL") ?? "https://qikbar.com"
+    out.public_dir = std.path.join(root, "site/public")
+    out.emit_cf_headers = false
+    out.emit_manifest = false
+
+    let catalog = read_or(std.path.join(root, "extensions/dist/catalog.json"), "{}")
+    let s = Site {
+        origin: web.build.trim_trailing_slash(out.origin),
+        assets: Assets {
+            css: out.add_asset("site.css", "${made}/site.css")?,
+            js: out.add_asset("site.js", "${made}/site.js")?,
+            engine: out.add_asset("engine.js", "${made}/engine.js")?,
+            icons: out.add_asset("icons.svg", "${made}/icons.svg")?,
+            font: "/fonts/mono.woff2",
+        },
+        extensions: std.json.decode<Catalog>(catalog)?.extensions,
+        sizes: read_json(std.path.join(root, "packages/qikbar/dist/sizes.json")),
+        bench: read_json(std.path.join(root, "engine/bench.json")),
+        before: read_json(std.path.join(root, "site/content/before.json")),
+        themes: read_json("${made}/themes.json"),
+        docs: load_docs(std.path.join(root, "site/content/docs"))?,
+    }
+    s.add_home(mut out)
+    s.add_market(mut out)
+    s.add_docs(mut out)
+    s.add_themes(mut out)
+    s.add_not_found(mut out)
+    out.add_raw("llms.txt", s.llms())
+    out.add_raw("llms-full.txt", s.llms_full())
+    out.add_raw("search.json", s.search_items())
+    out.add_raw("_moved", s.moved(std.sys.Fs.read_text(std.path.join(root, "site/content/moved.txt"))?))
+
+    let report = out.build()?
+    for i in 0..report.warnings.len() { std.sys.Stdio.eprintln("site: ${report.warnings[i]}") }
+    std.sys.Stdio.eprintln("site: ${report.pages.len()} pages, ${plural(s.extensions.len(), "extension", "extensions")}")
+}
+
+priv fn stop(why: str) -> u8 needs { std.sys.Stdio } {
+    std.sys.Stdio.eprintln("site: ${why}")
+    1
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        try {
+            run()?
+            0u8
+        } catch {
+            std.sys.IoError { kind, path } => stop("${path}: ${kind}")
+            std.Malformed { .. } => stop("a file could not be read")
+            std.json.Bad { .. } => stop("extensions/dist/catalog.json does not have the expected shape")
+        }
+    }
+}

@@ -1,0 +1,381 @@
+/// The landing page: the bar beside what it is, then its parts, each with something to try or read.
+namespace site
+
+/// Text with a slab of ink behind it.
+priv fn stamp(text: str, mut v: web.View<()>) { v.span(class: "k") { v => v.text(text) } }
+
+priv fn code(text: str, lang: str, mut v: web.View<()>) { v.html(web.Html.trusted(code_block(text, lang))) }
+
+/// Panels of which one shows at a time. `site.ts` switches them.
+priv fn tabs(id: str, label: str, names: [str], mut v: web.View<()>, body: (u64, mut web.View<()>) -> ()) {
+    v.div(class: "tabs", role: "tablist", label: label) { v =>
+        for i in 0..names.len() {
+            v.el("button", role: "tab") { v =>
+                v.attr("id", "${id}-${i}")
+                v.attr("aria-controls", "${id}-${i}-panel")
+                v.attr("aria-selected", if i == 0 { "true" } else { "false" })
+                if i > 0 { v.attr("tabindex", "-1") }
+                v.text(names[i])
+            }
+        }
+    }
+    for i in 0..names.len() {
+        v.div(role: "tabpanel", hidden: i > 0) { v =>
+            v.attr("id", "${id}-${i}-panel")
+            v.attr("aria-labelledby", "${id}-${i}")
+            body(i, mut v)
+        }
+    }
+}
+
+/// A section: what it is on the left, the thing itself on the right.
+priv fn part(title: str, mut v: web.View<()>, about: (mut web.View<()>) -> (), show: (mut web.View<()>) -> ()) {
+    v.section(class: "part") { v =>
+        v.div { v =>
+            v.h2 { v => v.text(title) }
+            about(mut v)
+        }
+        v.div { v => show(mut v) }
+    }
+}
+
+priv fn go(href: str, text: str, mut v: web.View<()>) { v.link(href, class: "go") { v => v.text(text) } }
+
+priv fn change(now: f64, before: f64) -> str {
+    let part = now * 100.0 / before
+    if part <= 100.0 { "${(100.5 - part).to_u64()}% less" } else { "${(part - 99.5).to_u64()}% more" }
+}
+
+/// One measurement: how much is left of what version 0.2.2 needed.
+priv fn bar_row(name: str, now: f64, before: f64, show: (f64) -> str, mut v: web.View<()>) {
+    let width = now * 100.0 / before
+    v.div { v =>
+        v.span(class: "name") { v => v.text(name) }
+        v.span(class: "bar", decorative: true) { v => v.attr("style", "--w:${(if width > 100.0 { 100.0 } else { width }).to_u64()}%") }
+        v.span(class: "less say") { v => v.text(change(now, before)) }
+        v.span(class: "now") { v => v.text(show(now)) }
+        v.span(class: "was") { v => v.text(show(before)) }
+    }
+}
+
+priv fn bars(first: str, mut v: web.View<()>, body: (mut web.View<()>) -> ()) {
+    v.div(class: "bars") { v =>
+        v.div { v =>
+            v.span { v => v.text(first) }
+            v.span(class: "bar-head") { _ => () }
+            v.span(class: "less") { _ => () }
+            v.span(class: "now say") { v => v.text("now") }
+            v.span(class: "was") { v => v.text("0.2.2") }
+        }
+        body(mut v)
+    }
+}
+
+/// Bytes of the interface as the first open loads it: version 0.2.2 had these three in one file.
+priv fn Site.opened(s: Site) -> f64 {
+    (number(s.sizes, "interface.brotli") ?? 0.0) + (number(s.sizes, "chunks.ui-act.brotli") ?? 0.0) + (number(s.sizes, "chunks.ui-ext.brotli") ?? 0.0)
+}
+
+priv fn Site.size_panel(s: Site, mut v: web.View<()>) {
+    let boot = number(s.sizes, "boot.brotli") ?? 0.0
+    let boot_before = number(s.before, "boot") ?? 1.0
+    let ui_before = number(s.before, "ui") ?? 1.0
+    bars("what loads", mut v) { v =>
+        bar_row("with every page", boot, boot_before, kb, mut v)
+        bar_row("when the bar is used", s.opened(), ui_before, kb, mut v)
+        bar_row("all together", boot + s.opened(), boot_before + ui_before, kb, mut v)
+    }
+    v.p(class: "note") { v => v.text("Brotli, measured by the build that made this page. The second row is the interface, the search engine, commands and extensions.") }
+}
+
+priv fn Site.speed_panel(s: Site, sizes: std.json.Value, mut v: web.View<()>) {
+    bars("items to search", mut v) { v =>
+        let i: u64 = 0
+        while sizes.at_view(i) is .Some(size) {
+            bar_row(grouped((number(size, "items") ?? 0.0).to_u64()), number(size, "query.new") ?? 0.0, number(size, "query.old") ?? 1.0, ms, mut v)
+            i += 1
+        }
+    }
+    let last: Option<f64> = .None
+    let at: u64 = 0
+    while sizes.at_view(at) is .Some(size) {
+        last = number(size, "query.fallback")
+        at += 1
+    }
+    v.p(class: "note") { v =>
+        v.text("The median of different searches, from one letter to two words")
+        if s.bench.get_view("machine") is .Some(m) { v.text(" on ${m.as_str() ?? "one machine"}") }
+        if s.bench.get_view("runtime") is .Some(r) { v.text(", ${r.as_str() ?? "Node"}") }
+        v.text(". On short lists you won't notice: both versions are done long before the screen draws its next frame. The engine is WebAssembly, written in ")
+        v.link("https://blood-lang.org/", class: "plain") { v => v.text("Blood") }
+        v.text(". Where a site's security policy blocks it, a small JavaScript matcher takes over")
+        if last is .Some(n) { v.text(", which takes ${ms(n)} for the longest list") }
+        v.text(".")
+    }
+}
+
+/// Every part and when it loads: key in `sizes.json`, name, when.
+priv fn parts_table(s: Site, mut v: web.View<()>) {
+    let parts = [
+        ("boot", "boot script", "with the page"),
+        ("interface", "interface, search engine", "when the browser is idle, or on first use"),
+        ("chunks.ui-act", "commands, actions", "when the bar first opens"),
+        ("chunks.ui-ext", "extensions, lists, grids", "when there are any"),
+        ("chunks.form", "forms", "when one opens"),
+        ("chunks.chat", "AI chat", "when one opens"),
+        ("chunks.md", "markdown", "when text is shown"),
+        ("chunks.store", "extension store", "when it opens"),
+        ("chunks.themes", "themes", "when you name one"),
+        ("chunks.shader", "shaders", "when a theme has one"),
+    ]
+    v.div(class: "scroll") { v =>
+        v.attr("tabindex", "0")
+        v.table { v =>
+            v.thead { v => v.tr { v =>
+                v.th { v => v.text("part") }
+                v.th { v => v.text("loads") }
+                v.th { v => v.text("size") }
+            } }
+            v.tbody { v =>
+                for i in 0..parts.len() {
+                    let (key, name, when) = parts[i]
+                    if number(s.sizes, "${key}.brotli") is .Some(n) {
+                        v.tr { v =>
+                            v.td { v => v.text(name) }
+                            v.td(class: "dim") { v => v.text(when) }
+                            v.td { v => v.text(kb(n)) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+priv fn Site.small(s: Site, mut v: web.View<()>) {
+    if number(s.sizes, "boot.brotli") is .None { return }
+    part("Small and fast", mut v, { v =>
+        v.p { v =>
+            if number(s.before, "ui") is .Some(b) { stamp(change(s.opened(), b), mut v); v.text(" to download than version 0.2.2.") }
+        }
+        v.p { v => v.text("a page pays for the boot script. the rest waits until someone wants the bar.") }
+        go("/docs/production", "going to production", mut v)
+    }) { v =>
+        let sizes = s.bench.get("sizes") catch { _ => std.json.Value.Null }
+        tabs("small", "Measurements", ["size", "speed", "every part"], mut v) { i, v =>
+            if i == 0 { s.size_panel(mut v) } else if i == 1 { s.speed_panel(sizes, mut v) } else { parts_table(s, mut v) }
+        }
+    }
+}
+
+/// The first tab: ones that show at once what an extension can do, then whatever else there is.
+const PICKS: [str; 8] = ["weather", "currency", "emoji", "colors", "github", "world-clock", "timer", "uuid"]
+
+pub fn picks(list: [Extension]) -> Vec<u64> {
+    let out: Vec<u64> = []
+    for i in 0..PICKS.len() {
+        for j in 0..list.len() {
+            if list[j].id == PICKS[i] { out.push(j) }
+        }
+    }
+    for j in 0..list.len() {
+        if out.len() < 8 && !out.any({ k => k == j }) { out.push(j) }
+    }
+    out
+}
+
+priv fn Site.many(s: Site, mut v: web.View<()>) {
+    let n = s.extensions.len()
+    if n == 0 { return }
+    let cats = categories(s.extensions)
+    let names: Vec<str> = ["popular"]
+    for i in 0..cats.len() {
+        let (name, _) = cats[i]
+        names.push(name.clone())
+    }
+    part(plural(n, "extension", "extensions"), mut v, { v =>
+        v.p { v => stamp("one click", mut v); v.text(" adds it. each is one small file you can read, and none is loaded until you ask for it.") }
+        v.p { v => v.text("→ press add, then find it in the bar above.") }
+        go("/extensions", "browse all ${grouped(n)}", mut v)
+    }) { v =>
+        tabs("many", "Categories", names, mut v) { i, v =>
+            v.ul(class: "list") { v =>
+                let shown: u64 = 0
+                if i == 0 {
+                    let first = picks(s.extensions)
+                    for k in 0..first.len() { s.extension_row(s.extensions[first[k]], mut v) }
+                }
+                for j in 0..n {
+                    if shown < 8 && s.extensions[j].category == names[i] {
+                        s.extension_row(s.extensions[j], mut v)
+                        shown += 1
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// The names in `themes.json` with the colours of their swatch.
+pub fn Site.theme_buttons(s: Site, mut v: web.View<()>) {
+    v.div(class: "swatches", role: "group", label: "Theme") { v =>
+        let i: u64 = 0
+        while s.themes.at_view(i) is .Some(t) {
+            let name = if t.get_view("name") is .Some(x) { x.as_str() ?? "" } else { "" }
+            let style = if t.get_view("style") is .Some(x) { x.as_str() ?? "" } else { "" }
+            v.el("button") { v =>
+                v.attr("data-theme-name", name)
+                v.attr("aria-pressed", if i == 0 { "true" } else { "false" })
+                v.attr("style", style)
+                v.text(std.text.replace(name, "-", " "))
+            }
+            i += 1
+        }
+    }
+}
+
+pub fn Site.add_home(s: Site, mut out: web.build.Site) {
+    let page = Page {
+        path: "/",
+        title: "Qikbar: Cmd+K for any website",
+        description: "A free command bar for any website. One script tag, a few kilobytes, keyboard first, with extensions you add in one click.",
+        class: "landing",
+    }
+    s.page(page, mut out) { v =>
+        v.div(class: "hero") { v =>
+            v.div { v =>
+                v.h1(label: "Qikbar") { v => v.html(web.Html.trusted(WORD)) }
+                v.p { v =>
+                    v.text("a ")
+                    stamp("tiny", mut v)
+                    v.text(" command bar for ")
+                    stamp("any website", mut v)
+                    v.text(".")
+                    v.br()
+                    v.text("press ")
+                    v.kbd { v => v.text("⌘K") }
+                    v.text(", find any page, run anything.")
+                    v.br()
+                    stamp(plural(s.extensions.len(), "extension", "extensions"), mut v)
+                    v.text(". ")
+                    stamp("your own AI", mut v)
+                    v.text(". no account.")
+                }
+                v.p(class: "dim") { v =>
+                    v.span(class: "say") { v => v.text("${kb(number(s.sizes, "boot.brotli") ?? 0.0)} on every page.") }
+                    v.text(" the rest loads when someone wants it.")
+                }
+                tabs("get", "Ways to install", ["script tag", "terminal", "agent"], mut v) { i, v =>
+                    if i == 0 {
+                        copy_line(TAG, mut v)
+                        v.p(class: "dim") { v => v.text("it makes a bar from the links your page already has.") }
+                    } else if i == 1 {
+                        copy_line(NPX, mut v)
+                        v.p(class: "dim") { v => v.text("it finds your framework, installs the package and shows you what it changed.") }
+                    } else {
+                        copy_line("read https://qikbar.com/prompt.txt and add qikbar to this project", mut v)
+                        v.p(class: "dim") { v => v.text("paste it into Claude Code, Cursor or any other coding agent.") }
+                    }
+                }
+            }
+            v.div(id: "bar") { v => v.el("noscript") { v => v.text("The bar needs JavaScript.") } }
+        }
+        s.small(mut v)
+        s.many(mut v)
+        part("Your colors", mut v, { v =>
+            v.p { v => v.text("${s.themes.len()} themes, or eight CSS variables. light and dark follow the page. blood, chrome and glass move: they are shaders, and you can write your own.") }
+            v.p { v => stamp("auto", mut v); v.text(" takes the font, colors and corners of your site.") }
+            v.p { v => v.text("→ press one to see it in the bar above.") }
+            go("/themes", "make your own", mut v)
+        }) { v => s.theme_buttons(mut v) }
+        part("Any framework", mut v, { v =>
+            v.p { v => stamp("or none", mut v); v.text(". items are plain objects, and the same ones work everywhere.") }
+            go("/docs/frameworks", "all of them", mut v)
+        }) { v =>
+            tabs("any", "Frameworks", ["react", "vue", "svelte", "solid", "html"], mut v) { i, v =>
+                if i == 0 {
+                    code("import { Qikbar } from '@qikbar/qikbar/react'\n\n<Qikbar navigate={router.push} items={[\n  { title: 'Billing', href: '/settings/billing', icon: 'card' },\n  { title: 'New project', shortcut: 'c p', run: () => openNewProject() },\n]} />", "tsx", mut v)
+                } else if i == 1 {
+                    code("<script setup>\nimport { Qikbar } from '@qikbar/qikbar/vue'\n\nconst items = [\n  { title: 'Billing', href: '/settings/billing', icon: 'card' },\n  { title: 'New project', shortcut: 'c p', run: () => openNewProject() },\n]\n</script>\n\n<template>\n  <Qikbar :items=\"items\" :navigate=\"router.push\" />\n</template>", "vue", mut v)
+                } else if i == 2 {
+                    code("<script>\n  import { goto } from '$$app/navigation'\n  import { qikbar } from '@qikbar/qikbar/svelte'\n\n  const items = [\n    { title: 'Billing', href: '/settings/billing', icon: 'card' },\n    { title: 'New project', shortcut: 'c p', run: () => openNewProject() },\n  ]\n</script>\n\n<svelte:body use:qikbar={{ items, navigate: goto }} />", "svelte", mut v)
+                } else if i == 3 {
+                    code("import { Qikbar } from '@qikbar/qikbar/solid'\n\n<Qikbar navigate={(href) => navigate(href)} items={[\n  { title: 'Billing', href: '/settings/billing', icon: 'card' },\n  { title: 'New project', shortcut: 'c p', run: () => openNewProject() },\n]} />", "tsx", mut v)
+                } else {
+                    code("<script type=\"module\" src=\"https://cdn.jsdelivr.net/npm/@qikbar/qikbar@1/dist/element.js\"></script>\n\n<qik-bar placeholder=\"Search Acme\" use=\"weather uuid\">\n  <a href=\"/settings/billing\" data-icon=\"card\">Billing</a>\n  <button onclick=\"openNewProject()\" data-shortcut=\"c p\">New project</button>\n</qik-bar>", "html", mut v)
+                }
+            }
+        }
+        part("More than links", mut v, { v =>
+            v.p { v => v.text("commands that ask for what they need, live results from your API, forms, grids, side panes and undo.") }
+            go("/docs/commands", "commands", mut v)
+        }) { v =>
+            tabs("more", "Examples", ["live search", "commands", "undo"], mut v) { i, v =>
+                if i == 0 {
+                    code("qikbar({\n  sources: [{\n    title: 'Customers',\n    search: (q, { signal }) =>\n      fetch('/api/customers?q=' + encodeURIComponent(q), { signal }).then((r) => r.json()),\n  }],\n})", "ts", mut v)
+                } else if i == 1 {
+                    code("qikbar({\n  items: [{\n    title: 'Invite someone',\n    icon: 'user',\n    args: [{ name: 'email', placeholder: 'Email address' }],\n    run: ({ args }) => invite(args.email),\n  }],\n})", "ts", mut v)
+                } else {
+                    code("qikbar({\n  items: [{\n    title: 'Archive project',\n    run: ({ toast }) => {\n      archive(project)\n      toast({ title: 'Archived', undo: () => restore(project) })\n    },\n  }],\n})", "ts", mut v)
+                }
+            }
+        }
+        part("Your own AI", mut v, { v =>
+            v.p { v => v.text("press tab to ask. the answer streams in. the model can run your commands and search your data, and it asks first when you say so.") }
+            v.p { v => stamp("your key", mut v); v.text(" stays on your server with this handler.") }
+            go("/docs/ai", "set it up", mut v)
+        }) { v =>
+            tabs("ai", "Models", ["claude", "openai", "gemini", "local"], mut v) { i, v =>
+                let model = if i == 0 {
+                    ("claude", "claude({ key: process.env.ANTHROPIC_API_KEY })")
+                } else if i == 1 {
+                    ("openai", "openai({ key: process.env.OPENAI_API_KEY })")
+                } else if i == 2 {
+                    ("gemini", "gemini({ key: process.env.GEMINI_API_KEY })")
+                } else {
+                    ("openai", "openai({ url: 'http://localhost:11434/v1', model: 'llama3.3' })")
+                }
+                let (name, call) = model
+                code("import { handler, ${name} } from '@qikbar/qikbar/server'\n\nexport const POST = handler({\n  provider: ${call},\n  authorize: async (request) => !!(await currentUser(request)),\n})", "ts", mut v)
+            }
+        }
+        part("Keyboard first", mut v, { v =>
+            v.p { v => v.text("a native dialog, so focus stays inside and screen readers announce each result. touch works too.") }
+            v.p { v => v.text("ten languages. works with reduced motion and high contrast.") }
+            go("/docs/accessibility", "every key", mut v)
+        }) { v =>
+            let keys = [
+                ("⌘K", "opens the bar, and closes it"),
+                ("↑ ↓", "move"),
+                ("↵", "runs the row"),
+                ("⌘.", "lists everything else the row can do"),
+                ("tab", "asks the AI, or fills in what a command needs"),
+                ("⌘⇧P", "pins the row to the top"),
+                ("esc", "goes back one step, then closes"),
+            ]
+            v.dl(class: "keys") { v =>
+                for i in 0..keys.len() {
+                    let (key, does) = keys[i]
+                    v.dt { v => v.text(key) }
+                    v.dd { v => v.text(does) }
+                }
+            }
+        }
+        part("Free and private", mut v, { v =>
+            v.p { v => stamp("MIT", mut v); v.text(" license. use it anywhere, change anything.") }
+            go(REPO, "source on GitHub", mut v)
+        }) { v =>
+            v.dl(class: "keys") { v =>
+                v.dt { v => v.text("no account") }
+                v.dd { v => v.text("nothing to sign up for, nothing to pay.") }
+                v.dt { v => v.text("no tracking") }
+                v.dd { v => v.text("Qikbar reports nothing about your visitors to anyone.") }
+                v.dt { v => v.text("no cookies") }
+                v.dd { v => v.text("pins, recent items and settings stay in their browser.") }
+                v.dt { v => v.text("no surprises") }
+                v.dd { v => v.text("only what you turn on contacts other servers: AI asks the endpoint you set, and extensions with live data ask the sites listed on their page. the script tag loads from qikbar.com.") }
+            }
+        }
+        tray(mut v)
+    }
+}

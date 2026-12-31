@@ -1,0 +1,11 @@
+// Qikbar's Blood packages. `blood` downloads this compiler version if it is missing.
+Workspace {
+    toolchain: "0.0.28"
+    members: ["engine", "site", "site/server"]
+    // What the web server's HTTP package may use.
+    grants: [
+        Grant { source: .Blood, via: ["http", "schedule"], caps: [.Clock] }
+        Grant { source: .Blood, via: ["http", "tls"], caps: [.Fs] }
+        Grant { source: .Blood, via: ["http", "tls.io"], caps: [.Fs, .Net] }
+    ]
+}

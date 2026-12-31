@@ -1,0 +1,6 @@
+/* Everything a careless page can do. None of it may reach the bar. */
+* { color: red !important; font-size: 40px !important; border: 5px solid lime !important; box-sizing: content-box !important; opacity: .9 !important }
+div, dialog, qik-ui { display: none !important; position: static !important; transform: rotate(5deg) !important }
+body > div { display: block !important }
+input { background: magenta !important; width: 30px !important }
+nav, p, h2, body { font-size: 16px !important; border: 0 !important }

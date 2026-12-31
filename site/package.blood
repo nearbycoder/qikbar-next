@@ -1,0 +1,13 @@
+/// Generates qikbar.com into site/dist.
+Package {
+    name: "site"
+    src: "."
+    entry: "site.main"
+    caps: [.Fs, .Stdio, .Env]
+    deps: [
+        Dep { name: "web", source: .Git { url: "https://github.com/anomalyco/blood-web.git", rev: "6c5bf35a295272aa863b7b6f11ff21ebdbd56eaa", path: "pkg/web" } }
+        Dep { name: "web.build", source: .Git { url: "https://github.com/anomalyco/blood-web.git", rev: "6c5bf35a295272aa863b7b6f11ff21ebdbd56eaa", path: "pkg/web/build" }, caps: [.Fs, .Stdio] }
+        Dep { name: "md", source: .Blood }
+        Dep { name: "syntax", source: .Blood }
+    ]
+}

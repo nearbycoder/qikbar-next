@@ -1,0 +1,101 @@
+/// Small pages and files for machines.
+namespace site
+
+pub fn Site.add_not_found(s: Site, mut out: web.build.Site) {
+    let page = Page {
+        path: "/404.html",
+        title: "Page not found",
+        description: "This page does not exist.",
+        class: "lost",
+        hidden: true,
+    }
+    s.page(page, mut out) { v =>
+        v.div(class: "head") { v =>
+            v.h1 { v => v.text("No results") }
+            v.p(class: "lead") { v => v.text("There is no page at this address. Search for it instead.") }
+            v.el("button", class: "main") { v =>
+                v.attr("data-qikbar-open", "")
+                v.text("Search the site")
+            }
+        }
+    }
+}
+
+/// `/llms.txt`: an index of the docs for language models.
+pub fn Site.llms(s: Site) -> str {
+    let out = "# Qikbar\n\n> A free, open-source command bar (Cmd+K) for any website. One script tag or the npm package @qikbar/qikbar.\n\nSetup prompt for coding agents: ${s.origin}/prompt.txt\nEverything below in one file: ${s.origin}/llms-full.txt\nExtension registry: ${s.origin}/x/index.json\n"
+    let group = ""
+    for i in 0..s.docs.len() {
+        let d = s.docs[i]
+        if d.group != group {
+            group = d.group.clone()
+            out.push("\n## ${group}\n\n")
+        }
+        out.push("- [${d.title}](${s.origin}/docs/${d.slug}.md): ${d.description}\n")
+    }
+    out
+}
+
+pub fn Site.llms_full(s: Site) -> str {
+    let out = "Qikbar documentation. Source: ${s.origin}/docs\n"
+    for i in 0..s.docs.len() {
+        out.push("\n---\n\n")
+        out.push(s.docs[i].markdown())
+    }
+    out
+}
+
+@derive(std.Json)
+priv struct Hit {
+    title: str
+    href: str
+    section: str
+    @std.Json(omit_empty)
+    icon: str = ""
+    @std.Json(omit_empty)
+    subtitle: str = ""
+    @std.Json(omit_empty)
+    keywords: Vec<str> = []
+}
+
+/// `/search.json`: items for this site's own bar.
+pub fn Site.search_items(s: Site) -> str {
+    let hits: Vec<Hit> = []
+    for i in 0..s.docs.len() {
+        let d = s.docs[i]
+        // The address may have a word the title lacks: "theming" is "Look and language".
+        let keywords = d.headings.map({ h => h.id.replace("-", " ") })
+        keywords.push(d.slug.clone())
+        hits.push(Hit {
+            title: d.title.clone(),
+            href: d.path(),
+            section: "Documentation",
+            icon: "book",
+            subtitle: d.description.clone(),
+            keywords,
+        })
+    }
+    for i in 0..s.extensions.len() {
+        let e = s.extensions[i]
+        hits.push(Hit { title: e.title.clone(), href: "/extensions/${e.id}", section: "Extensions", icon: e.icon.clone(), subtitle: e.about.clone() })
+    }
+    std.json.encode(hits)
+}
+
+/// Redirects as `old new` lines. A docs page that isn't there falls back to the first one.
+pub fn Site.moved(s: Site, text: str) -> str {
+    let out = ""
+    let lines = text.lines()
+    for i in 0..lines.len() {
+        let gap = lines[i].find(" ") catch { std.NotFound { .. } => continue }
+        let from = lines[i][0..gap]
+        let to = lines[i][(gap + 1)..lines[i].len()].trim()
+        let known = !to.starts_with("/docs/") || s.docs.any({ d => d.path() == to })
+        let target = if known { to } else { "/docs" }
+        out.push("${from} ${target}\n")
+        // Every docs page also had a Markdown version and a picture.
+        if from.starts_with("/docs/") { out.push("${from}.md ${if target == "/docs" { "/docs/index" } else { target }}.md\n/og${from}.png /og.png\n") }
+    }
+    for i in 0..s.docs.len() { out.push("/og/docs/${s.docs[i].slug}.png /og.png\n") }
+    out
+}

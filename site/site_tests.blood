@@ -1,0 +1,69 @@
+namespace site
+
+test "sizes are shown in KB of 1,000 bytes" {
+    assert kb(1843.0) == "1.8 KB"
+    assert kb(700.0) == "0.7 KB"
+    assert kb(38450.0) == "38.5 KB"
+    assert kb(150400.0) == "150 KB"
+    assert ms(0.702) == "0.7 ms"
+    assert ms(24.3) == "24 ms"
+    assert ms(0.0469) == "0.05 ms"
+    assert ms(0.00437) == "under 0.01 ms"
+    assert grouped(10000) == "10,000"
+    assert grouped(500) == "500"
+    assert plural(1, "extension", "extensions") == "1 extension"
+}
+
+test "categories are in alphabetical order and have an address" {
+    let list: Vec<Extension> = [
+        Extension { id: "b", title: "B", category: "Text" },
+        Extension { id: "weather", title: "Weather", category: "Live" },
+        Extension { id: "c", title: "C", category: "Text" },
+    ]
+    let found = categories(list)
+    let (first, one) = found[0]
+    let (second, two) = found[1]
+    assert first == "Live" && one == 1
+    assert second == "Text" && two == 2
+    assert anchor("Page Tools") == "page-tools"
+    // The known ones lead on the landing page.
+    assert picks(list) == [1, 0, 2]
+}
+
+test "a choice is described by its titles" {
+    let s = std.json.decode<Setting>("{\"name\":\"unit\",\"options\":[\"Plain\",{\"title\":\"Metric\",\"value\":\"m\"}]}")?
+    assert s.about() == "Plain / Metric"
+}
+
+test "structured data can't end its script" {
+    assert quoted("a \"b\" </script>") == "\"a \\\"b\\\" \\u003c/script>\""
+}
+
+test "code is escaped and highlighted" {
+    let html = highlight("const a = \"<b>\" // x & y", "ts")
+    assert html == "<b>const</b> a = <q>&quot;&lt;b&gt;&quot;</q> <i>// x &amp; y</i>"
+    assert !highlight("<script>alert(1)</script>", "html").contains("<script")
+}
+
+test "a page has a title, headings and code with a copy button" {
+    let d = parse_doc("theming", "---\ntitle: Theming\ndescription: Colors.\ngroup: Guides\norder: 3\n---\n\n## One & two\n\nText\n\n```ts\nlet a = 1\n```\n\n## Two\n\n| A |\n| --- |\n| b |\n")?
+    assert d.title == "Theming"
+    assert d.order == 3
+    assert d.path() == "/docs/theming"
+    assert d.headings.len() == 2
+    assert d.headings[0].text == "One &amp; two"
+    assert d.html.contains("<b>let</b> a = 1</code></pre><button data-copy>Copy</button>")
+    assert d.html.contains("<div class=\"scroll\" tabindex=\"0\"><table>")
+    assert d.markdown().starts_with("# Theming\n\nColors.\n")
+}
+
+test "front matter is required" {
+    assert (try parse_doc("x", "# Hi")) is .Err(_)
+    assert (try parse_doc("x", "---\ntitle: X\n---\nHi")) is .Err(_)
+}
+
+test "raw HTML and scripts in Markdown stay text" {
+    let d = parse_doc("x", "---\ntitle: X\ngroup: G\norder: 1\n---\n<img src=x onerror=alert(1)> [a](javascript:alert(1))\n")?
+    assert !d.html.contains("<img")
+    assert !d.html.contains("href=\"javascript")
+}

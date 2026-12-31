@@ -1,140 +1,177 @@
 // @vitest-environment node
-import { execFile } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { spawn } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { createServer, type Server } from 'node:http'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import type { AddressInfo } from 'node:net'
+import { transformSync } from 'esbuild'
+import { afterAll, afterEach, beforeAll, expect, it } from 'vitest'
+import { cleanup, CLI, deps, PKG, project } from './projects'
 
-const CLI = join(__dirname, '..', 'bin', 'qikbar.mjs')
-const index = {
-  version: 1,
-  extensions: [
-    { name: 'weather', title: 'Weather', description: 'Forecasts inline', file: 'weather.ts', author: 'qikbar', tags: ['source'], try: 'weather in tokyo' },
-    { name: 'hacker-news', title: 'Hacker News', description: 'Top stories', file: 'hacker-news.ts' },
-  ],
-}
-const maliciousIndex = {
-  version: 1,
-  extensions: [
-    { name: '../../escape', title: 'Bad', file: 'escape.ts' },
-    { name: 'evil-file', title: 'Bad', file: '../secret.ts' },
-  ],
-}
+const uuid = 'var $={id:"uuid",title:"UUID"};export{$ as default};'
+const weather = "const x = 1\nexport default {\n  id: 'weather',\n  title: 'Weather',\n}\n"
+const hash = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 8)
+const extensions = [
+  { id: 'uuid', title: 'UUID Generator', about: 'Make random UUIDs.', tags: ['Developer'], v: hash(uuid), size: 210 },
+  { id: 'weather', title: 'Weather\x1b[31m', about: 'Forecasts.', tags: ['Live'], v: 'x', size: 700, net: ['api.open-meteo.com'], try: 'weather in tokyo' },
+  { id: 'changed', title: 'Changed', about: 'Bad checksum.', tags: ['Fun'], v: '00000000' },
+  { id: 'switch', title: 'Switch', about: 'A reserved word.', tags: ['Fun'], v: hash(uuid) },
+  { id: '../../escape', title: 'Bad', about: '' },
+]
 const files: Record<string, string> = {
-  'weather.ts': "import { defineExtension } from '@qikbar/qikbar'\nexport default defineExtension({ name: 'weather', title: 'Weather' })\n",
-  'hacker-news.ts': "import { defineExtension } from '@qikbar/qikbar'\nexport default defineExtension({ name: 'hacker-news', title: 'Hacker News' })\n",
+  '/x/index.json': JSON.stringify({ v: 1, extensions }),
+  '/x/uuid.js': uuid, '/x/switch.js': uuid, '/x/changed.js': uuid,
+  '/x/src/weather.js': weather,
+  '/huge/index.json': '"' + 'x'.repeat(9 << 20) + '"',
+  '/bad/index.json': '{}',
 }
-
 let server: Server
-let registry = ''
-let cwd = ''
-
+let base = ''
 beforeAll(async () => {
   server = createServer((req, res) => {
-    const path = (req.url ?? '').replace(/^\/registry\//, '')
-    if (req.url === '/evil/index.json') return res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(maliciousIndex))
-    if (path === 'index.json') return res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(index))
-    if (files[path]) return res.writeHead(200, { 'content-type': 'text/plain' }).end(files[path])
-    res.writeHead(404).end('not found')
+    const body = files[req.url!]
+    body ? res.end(body) : res.writeHead(404).end('no')
   })
-  await new Promise<void>((r) => server.listen(0, '127.0.0.1', r))
-  const addr = server.address() as { port: number }
-  registry = `http://127.0.0.1:${addr.port}/registry`
+  await new Promise<void>(r => server.listen(0, '127.0.0.1', r))
+  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
 })
-afterAll(() => new Promise<void>((r) => server.close(() => r())))
-beforeEach(() => {
-  if (cwd) rmSync(cwd, { recursive: true, force: true })
-  cwd = mkdtempSync(join(tmpdir(), 'qikbar-cli-'))
+afterAll(() => void server.close())
+afterEach(cleanup)
+
+// The registry runs in this process, so the CLI must not block it.
+const run = (p: ReturnType<typeof project>, args: string[], registry = base + '/x') =>
+  new Promise<{ status: number | null; out: string; err: string }>(done => {
+    const child = spawn(process.execPath, [CLI, ...args], { cwd: p.dir, env: { ...process.env, NO_COLOR: '1', npm_config_user_agent: '', QIKBAR_REGISTRY: registry, PATH: `${p.bin}:${process.env.PATH}` } })
+    let out = '', err = ''
+    child.stdout.on('data', d => (out += d))
+    child.stderr.on('data', d => (err += d))
+    child.on('close', status => done({ status, out, err }))
+  })
+
+const vite = { 'package.json': deps('vite'), 'src/main.js': "import './style.css'\n" }
+
+it('lists, searches and describes extensions', async () => {
+  const p = project({})
+  const all = await run(p, ['list'])
+  expect(all.out).toMatch(/uuid +Make random UUIDs\.\n/)
+  expect(all.out).toContain('4 extensions')
+  expect(all.out).not.toContain('escape')
+  expect(JSON.parse((await run(p, ['list', 'developer', '--json'])).out).map((e: any) => e.id)).toEqual(['uuid'])
+  const { out } = await run(p, ['info', 'weather'])
+  expect(out).toContain('api.open-meteo.com')
+  expect(out).toContain('weather in tokyo')
+  expect(out).not.toContain('\x1b')
 })
 
-function run(args: string[], env: Record<string, string> = {}) {
-  return new Promise<{ code: number; stdout: string; stderr: string }>((resolve) => {
-    execFile(process.execPath, [CLI, ...args], { cwd, env: { ...process.env, QIKBAR_REGISTRY: registry, NO_COLOR: '1', ...env } }, (err, stdout, stderr) =>
-      resolve({ code: err ? ((err as any).code ?? 1) : 0, stdout, stderr }),
-    )
-  })
-}
+it('copies extensions into the project, wires them, and takes them out again', async () => {
+  const p = project(vite)
+  await run(p, ['--yes'])
+  const before = p.files()
+  const { status, out, err } = await run(p, ['add', 'uuid', 'weather', 'switch', '--yes'])
+  expect(err).toBe('')
+  expect(status).toBe(0)
+  expect(out).toMatch(/Added UUID Generator, Weather.*\. Open the bar and try "weather in tokyo"\.\n$/)
+  expect(p.read('src/extensions/uuid.js')).toBe(`// UUID Generator, from ${base}/x/uuid.js. Added by qikbar.\n/* eslint-disable */\n${uuid}\n`)
+  expect(p.read('src/extensions/weather.js')).toContain("title: 'Weather'")
+  const starter = p.read('src/qikbar.js')
+  expect(starter).toContain("import weather from './extensions/weather.js'\n")
+  expect(starter).toContain('  use: [uuid, weather, switchExtension],')
+  transformSync(starter)
+  const after = p.files()
+  expect((await run(p, ['add', 'uuid', '--yes'])).out).toContain('Nothing was changed')
+  expect(p.files()).toEqual(after)
+  await run(p, ['remove', 'weather', 'switch', '--yes'])
+  expect(p.read('src/qikbar.js')).toContain('  use: [uuid],')
+  await run(p, ['remove', 'uuid', '--yes'])
+  expect(p.files()).toEqual(before)
+  await run(p, ['add', 'uuid', 'weather', '--yes'])
+  expect(await run(p, ['remove', 'uuid', 'weather', '--yes'])).toMatchObject({ status: 0, err: '' })
+  expect(p.files()).toEqual(before)
+  await run(p, ['add', 'uuid', 'weather', '--yes'])
+  expect(await run(p, ['remove', '--yes'])).toMatchObject({ status: 0, err: '' })
+  expect(p.has('src/extensions')).toBe(false)
+  expect(p.read('src/main.js')).toBe(vite['src/main.js'])
+})
 
-describe('qikbar CLI', () => {
-  it('lists extensions', async () => {
-    const { code, stdout } = await run(['list'])
-    expect(code).toBe(0)
-    expect(stdout).toContain('2 extensions')
-    expect(stdout).toMatch(/weather\s+Forecasts inline/)
-    const json = await run(['list', '--json'])
-    expect(JSON.parse(json.stdout).map((e: any) => e.name)).toEqual(['weather', 'hacker-news'])
-  })
+it('types extensions in a TypeScript project', async () => {
+  const p = project({ 'package.json': deps(PKG), 'tsconfig.json': '{}' })
+  const { out } = await run(p, ['add', 'uuid', 'weather', '--yes', '-d', 'lib/ext'])
+  for (const id of ['uuid', 'weather']) {
+    const code = p.read(`lib/ext/${id}.ts`)
+    expect(code).toContain(`// @ts-nocheck\n`)
+    expect(code).toContain(`const extension: import('${PKG}').Extension = `)
+    expect(code).toMatch(/\nexport default extension\n$/)
+    transformSync(code, { loader: 'ts' })
+  }
+  expect(out).toContain("import uuid from './lib/ext/uuid'")
+  expect(out).toContain('qikbar({ use: [uuid, weather] })')
+})
 
-  it('adds extensions into src/qikbar/extensions and prints how to use them', async () => {
-    mkdirSync(join(cwd, 'src'))
-    writeFileSync(join(cwd, 'package.json'), JSON.stringify({ dependencies: { '@qikbar/qikbar': '^0.2.0' } }))
-    const { code, stdout } = await run(['add', 'weather', 'hacker-news'])
-    expect(code).toBe(0)
-    const file = join(cwd, 'src/qikbar/extensions/weather.ts')
-    expect(readFileSync(file, 'utf8')).toContain("defineExtension({ name: 'weather'")
-    expect(readFileSync(file, 'utf8').startsWith('// Weather — from')).toBe(true)
-    expect(existsSync(join(cwd, 'src/qikbar/extensions/hacker-news.ts'))).toBe(true)
-    expect(stdout).toContain("import weather from './src/qikbar/extensions/weather'")
-    expect(stdout).toContain("import hackerNews from './src/qikbar/extensions/hacker-news'")
-    expect(stdout).toContain('createQikbar({ extensions: [weather, hackerNews] })')
-    expect(stdout).not.toContain('npm install @qikbar/qikbar')
-  })
+it('keeps your copy unless told otherwise', async () => {
+  const p = project({ 'package.json': deps(PKG), 'x/uuid.js': '// mine\n' })
+  expect((await run(p, ['add', 'uuid', '--yes', '--dir=x'])).out).toContain('--force')
+  expect(p.read('x/uuid.js')).toBe('// mine\n')
+  await run(p, ['add', 'uuid', '--yes', '--dir=x', '-f'])
+  expect(p.read('x/uuid.js')).toContain('UUID')
+})
 
-  it('respects --dir, skips existing files and overwrites with --force', async () => {
-    await run(['add', 'weather', '--dir', 'lib/ext'])
-    const file = join(cwd, 'lib/ext/weather.ts')
-    writeFileSync(file, '// mine')
-    const skipped = await run(['add', 'weather', '-d', 'lib/ext'])
-    expect(skipped.stdout).toContain('skip')
-    expect(readFileSync(file, 'utf8')).toBe('// mine')
-    await run(['add', 'weather', '--dir=lib/ext', '--force'])
-    expect(readFileSync(file, 'utf8')).toContain('defineExtension')
-  })
+it('adds ids to the script tag', async () => {
+  const p = project({ 'index.html': '<html><head>\n</head></html>\n' })
+  await run(p, ['--yes'])
+  const before = p.files()
+  await run(p, ['add', 'uuid', 'weather', '--yes'])
+  expect(p.read('index.html')).toContain('<script src="https://qikbar.com/q.js" async data-use="uuid weather"></script><!-- added by qikbar -->')
+  expect((await run(p, ['add', 'uuid', '--yes'])).out).toContain('Already added')
+  await run(p, ['remove', 'uuid', 'weather', '--yes'])
+  expect(p.files()).toEqual(before)
+  await run(p, ['add', 'uuid', '--yes'])
+  await run(p, ['remove', '--yes'])
+  expect(p.read('index.html')).toBe('<html><head>\n</head></html>\n')
+})
 
-  it('uses extensionsDir from qikbar.json and "all"', async () => {
-    writeFileSync(join(cwd, 'qikbar.json'), JSON.stringify({ extensionsDir: 'app/cmdk' }))
-    const { code } = await run(['add', 'all'])
-    expect(code).toBe(0)
-    expect(existsSync(join(cwd, 'app/cmdk/weather.ts'))).toBe(true)
-    expect(existsSync(join(cwd, 'app/cmdk/hacker-news.ts'))).toBe(true)
-  })
+it('refuses what it should', async () => {
+  const p = project({ 'package.json': deps(PKG) })
+  const before = p.files()
+  const fails = async (args: string[], text: string, registry?: string) => {
+    const { status, err } = await run(p, [...args, '--yes'], registry)
+    expect(err).toContain(text)
+    expect(status).toBe(1)
+    expect(p.files()).toEqual(before)
+  }
+  await fails(['add', '../../escape'], 'not an extension id')
+  await fails(['add', 'uuidd'], 'Did you mean "uuid"?')
+  await fails(['add', 'zzzzzz'], 'There is no extension')
+  await fails(['add', 'changed'], 'checksum')
+  await fails(['add', 'uuid', '--dir', '../out'], 'outside this project')
+  await fails(['add'], 'Name an extension')
+  await fails(['list'], 'https', 'http://example.com/x')
+  await fails(['list'], 'https', 'file:///etc')
+  await fails(['list'], 'not a URL', 'nope')
+  await fails(['list'], 'larger than', base + '/huge')
+  await fails(['list'], 'not an extension registry', base + '/bad')
+  await fails(['list'], 'Could not reach', 'http://127.0.0.1:1')
+  expect((await run(project({}), ['add', 'uuid', '--yes'])).err).toContain('not set up here')
+})
 
-  it('suggests close names for typos and fails cleanly', async () => {
-    const { code, stderr } = await run(['add', 'wether'])
-    expect(code).toBe(1)
-    expect(stderr).toContain('Unknown extension "wether". Did you mean "weather"?')
-    expect(existsSync(join(cwd, 'qikbar'))).toBe(false)
-  })
+it('checks a setup', async () => {
+  const p = project(vite)
+  const empty = await run(p, ['doctor'])
+  expect(empty.status).toBe(1)
+  expect(empty.out).toContain('Not set up here')
+  await run(p, ['--yes'])
+  const { out } = await run(p, ['doctor'])
+  expect(out).toContain('ok  src/qikbar.js is loaded')
+  expect(out).toContain('bad Not installed. Run: npm install')
+  p.write('src/main.js', '')
+  expect((await run(p, ['doctor'])).out).toContain('Nothing loads src/qikbar.js')
+  const page = project({ 'index.html': '<html><head>\n<meta http-equiv="Content-Security-Policy" content="script-src \'self\'">\n</head></html>' })
+  await run(page, ['--yes'])
+  const csp = await run(page, ['doctor'])
+  expect(csp.out).toContain('blocks the script')
+  expect(csp.status).toBe(1)
+})
 
-  it('reminds you to install the package when it is missing', async () => {
-    writeFileSync(join(cwd, 'package.json'), JSON.stringify({ dependencies: {} }))
-    const { stdout } = await run(['add', 'weather'])
-    expect(stdout).toContain('npm install @qikbar/qikbar')
-  })
-
-  it('shows info, help and version, and reports an unreachable registry', async () => {
-    expect((await run(['info', 'weather'])).stdout).toContain('Try: “weather in tokyo”')
-    expect((await run(['--help'])).stdout).toContain('npx @qikbar/qikbar add <name...>')
-    expect((await run(['-v'])).stdout.trim()).toMatch(/^\d+\.\d+\.\d+/)
-    const down = await run(['list'], { QIKBAR_REGISTRY: 'http://127.0.0.1:1/registry' })
-    expect(down.code).toBe(1)
-    expect(down.stderr).toContain("Couldn't reach")
-  })
-
-  it('blocks path traversal and unsafe registry protocols', async () => {
-    const evilRegistry = registry.replace('/registry', '/evil')
-    const badName = await run(['add', '../../escape'], { QIKBAR_REGISTRY: evilRegistry })
-    expect(badName.code).toBe(1)
-    expect(badName.stderr).toContain('unsafe extension name')
-    expect(existsSync(join(cwd, 'escape.ts'))).toBe(false)
-
-    const badFile = await run(['add', 'evil-file'], { QIKBAR_REGISTRY: evilRegistry })
-    expect(badFile.code).toBe(1)
-    expect(badFile.stderr).toContain('unsafe extension source path')
-
-    const badProto = await run(['list'], { QIKBAR_REGISTRY: 'file:///etc/passwd' })
-    expect(badProto.code).toBe(1)
-    expect(badProto.stderr).toContain('Unsupported registry protocol')
-  })
+it('prints its version and help', async () => {
+  const p = project({})
+  expect((await run(p, ['-v'])).out).toMatch(/^\d+\.\d+\.\d+/)
+  expect((await run(p, ['--help'])).out).toContain('doctor')
 })

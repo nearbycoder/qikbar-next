@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>An ordinary page</title>
+<style>
+  :root { color-scheme: light dark }
+  body { font: 18px/1.6 Georgia, serif; max-width: 38em; margin: 3em auto; padding: 0 1em }
+  nav { display: flex; flex-wrap: wrap; gap: .3em 1.2em; border-bottom: 1px solid; padding-bottom: 1em }
+  pre { overflow: auto; padding: 1em; border: 1px solid; font-size: .8em }
+</style>
+<nav>
+  <a href="/">Qikbar</a>
+  <a href="/docs">Docs</a>
+  <a href="/extensions">Extensions</a>
+  <a href="/themes">Themes</a>
+  <a href="https://github.com/nearbycoder/qikbar-next">GitHub</a>
+</nav>
+<main>
+<h1>An ordinary page</h1>
+<p>This page has its own styles, five links and one script tag. Press <kbd>Ctrl</kbd> or <kbd>⌘</kbd> and <kbd>K</kbd>, or <button data-qikbar-open>open the bar</button>, and search the links above.</p>
+<pre tabindex="0">&lt;script src="https://qikbar.com/q.js" data-store async>&lt;/script></pre>
+<p><code>data-store</code> adds the extension store. With it, <a href="#qik+timer,uuid">a link can offer extensions to install</a>.</p>
+</main>
+<script src="/q.js" data-store async></script>
+</html>

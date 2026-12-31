@@ -1,0 +1,171 @@
+/// The files, how a request finds one, and what the answer says.
+namespace server
+
+/// One representation of a file: as it is, or compressed at build time.
+pub struct Body {
+    pub etag: str
+    /// `Content-Encoding` line, or empty.
+    pub encoding: str
+    pub bytes: Vec<u8>
+}
+
+pub struct File {
+    pub kind: str
+    pub html: bool
+    /// Other websites load this file.
+    pub shared: bool
+    pub cache: str
+    pub plain: Body
+    pub br: Option<Body>
+    pub gzip: Option<Body>
+}
+
+pub struct Site {
+    pub files: Vec<File>
+    /// From a decoded path to a file.
+    pub paths: Map<str, u64>
+    /// From an old path to where it moved.
+    pub moved: Map<str, str>
+    /// Where the interface is now, for visitors whose `q.js` is from an earlier release.
+    pub ui: str
+    pub not_found: Option<u64>
+    /// The bare domain; empty means no `www.` redirect.
+    pub host: str
+}
+
+const IMMUTABLE: str = "public, max-age=31536000, immutable"
+const DAY: str = "public, max-age=86400, stale-while-revalidate=604800"
+const MINUTES: str = "public, max-age=300, stale-while-revalidate=3600"
+/// `q.js` names a folder the next release removes, so an old copy must not live long.
+const BOOT: str = "public, max-age=300"
+/// Pages name hashed assets that the next release removes, so they are always checked.
+const CHECK: str = "no-cache"
+
+const CSP: str = "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://app.bloodhog.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: blob:; font-src 'self' data:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; frame-src 'self'; frame-ancestors 'self'; form-action 'self'; object-src 'none'; base-uri 'self'"
+const SAFETY: str = "X-Content-Type-Options: nosniff\r\nReferrer-Policy: strict-origin-when-cross-origin\r\nPermissions-Policy: camera=(), microphone=(), geolocation=()\r\n"
+
+const TYPES: [(str, str); 16] = [
+    (".html", "text/html; charset=utf-8"),
+    (".js", "text/javascript; charset=utf-8"),
+    (".css", "text/css; charset=utf-8"),
+    (".json", "application/json; charset=utf-8"),
+    (".webmanifest", "application/manifest+json"),
+    (".xml", "application/xml; charset=utf-8"),
+    (".svg", "image/svg+xml; charset=utf-8"),
+    (".md", "text/markdown; charset=utf-8"),
+    (".txt", "text/plain; charset=utf-8"),
+    (".png", "image/png"),
+    (".jpg", "image/jpeg"),
+    (".webp", "image/webp"),
+    (".ico", "image/x-icon"),
+    (".woff2", "font/woff2"),
+    (".wasm", "application/wasm"),
+    (".sh", "text/plain; charset=utf-8"),
+]
+
+pub fn type_of(path: str) -> str {
+    for i in 0..TYPES.len() {
+        let (ext, kind) = TYPES[i]
+        if path.ends_with(ext) { return kind }
+    }
+    if path == "/setup" { "text/plain; charset=utf-8" } else { "application/octet-stream" }
+}
+
+pub fn is_shared(path: str) -> bool {
+    path == "/q.js" || path == "/setup" || path.starts_with("/q/") || path.starts_with("/x/")
+}
+
+/// Whether the address changes with the content: `/assets/site.0123456789ab.css` or `/q/0123abcd/ui.js`.
+pub fn is_hashed(path: str) -> bool { path.starts_with("/assets/") || path.starts_with("/q/") }
+
+pub fn cache_of(path: str) -> str {
+    if is_hashed(path) { return IMMUTABLE }
+    if path.ends_with(".html") { return CHECK }
+    if path == "/q.js" { return BOOT }
+    if path.ends_with(".png") || path.ends_with(".ico") || path.ends_with(".svg") || path.ends_with(".woff2") { return DAY }
+    MINUTES
+}
+
+priv fn body(tag: str, suffix: str, encoding: str, move bytes: Vec<u8>) -> Body {
+    Body { etag: "\"${tag}${suffix}\"", encoding: encoding.clone(), bytes }
+}
+
+priv fn read_optional(path: str) -> Option<Vec<u8>> needs { std.sys.Fs } fails { std.sys.IoError } {
+    if std.sys.Fs.exists(path)? { .Some(std.sys.Fs.read(path)?) } else { .None }
+}
+
+/// The addresses a file answers: itself, and for a page also its clean form.
+priv fn addresses(path: str) -> Vec<str> {
+    let out = [path.clone()]
+    if path.ends_with("/index.html") {
+        let dir = path[0..(path.len() - 11)]
+        out.push(if dir.is_empty() { "/" } else { dir.clone() })
+        if !dir.is_empty() { out.push("${dir}/") }
+    } else if path.ends_with(".html") {
+        out.push(path[0..(path.len() - 5)].clone())
+    }
+    out
+}
+
+pub fn Site.add(mut s: Site, path: str, move plain: Vec<u8>, move br: Option<Vec<u8>>, move gzip: Option<Vec<u8>>) {
+    let digest = std.hash.blake3(plain)
+    let tag = std.enc.hex_str(digest[0..10])
+    let at = s.files.len()
+    s.files.push(File {
+        kind: type_of(path),
+        html: path.ends_with(".html"),
+        shared: is_shared(path),
+        cache: cache_of(path),
+        plain: body(tag, "", "", move plain),
+        br: match move br {
+            .Some(b) => .Some(body(tag, "-br", "Content-Encoding: br\r\n", move b)),
+            .None => .None,
+        },
+        gzip: match move gzip {
+            .Some(b) => .Some(body(tag, "-gz", "Content-Encoding: gzip\r\n", move b)),
+            .None => .None,
+        },
+    })
+    if path == "/404.html" { s.not_found = .Some(at) }
+    if path.starts_with("/q/") && path.ends_with("/ui.js") { s.ui = path.clone() }
+    let names = addresses(path)
+    for i in 0..names.len() { s.paths.insert(names[i].clone(), at) }
+}
+
+pub fn Site.empty() -> Site {
+    Site { files: [], paths: Map.new(), moved: Map.new(), ui: "", not_found: .None, host: "" }
+}
+
+/// Lines of `old new`.
+pub fn Site.add_moved(mut s: Site, text: str) {
+    let lines = text.lines()
+    for i in 0..lines.len() {
+        if (try lines[i].find(" ")) is .Ok(gap) {
+            s.moved.insert(lines[i][0..gap].clone(), lines[i][(gap + 1)..lines[i].len()].trim())
+        }
+    }
+}
+
+priv fn Site.walk(mut s: Site, dir: str, prefix: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    let entries = std.sys.Fs.list(dir)?
+    for i in 0..entries.len() {
+        let name = entries[i].name
+        if name.starts_with(".") || name.starts_with("_") || name.ends_with(".br") || name.ends_with(".gz") { continue }
+        let full = std.path.join(dir, name)
+        let path = "${prefix}/${name}"
+        match entries[i].kind {
+            .Dir => s.walk(full, path)?
+            .File => s.add(path, std.sys.Fs.read(full)?, read_optional("${full}.br")?, read_optional("${full}.gz")?)
+            _ => ()
+        }
+    }
+}
+
+pub fn Site.load(dir: str) -> Site needs { std.sys.Fs } fails { std.sys.IoError } {
+    let s = Site.empty()
+    s.walk(dir, "")?
+    if read_optional(std.path.join(dir, "_moved"))? is .Some(bytes) {
+        s.add_moved(std.text.from_utf8_lossy(bytes))
+    }
+    s
+}

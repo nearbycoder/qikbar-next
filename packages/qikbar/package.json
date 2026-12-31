@@ -1,135 +1,47 @@
 {
   "name": "@qikbar/qikbar",
-  "version": "0.2.2",
-  "description": "The open-source command bar for any web app. Raycast-style search, routing, actions, extensions and AI in one tiny, themeable package.",
-  "keywords": [
-    "command-bar",
-    "command-palette",
-    "cmdk",
-    "kbar",
-    "raycast",
-    "spotlight",
-    "search",
-    "ai",
-    "mcp",
-    "webmcp",
-    "react",
-    "vue",
-    "svelte",
-    "solid",
-    "web-component",
-    "vanilla"
-  ],
+  "version": "1.0.0",
+  "description": "The smallest, fastest command bar for any website. Search, commands, AI and one-click extensions.",
+  "keywords": ["command-bar", "command-palette", "cmdk", "kbar", "raycast", "spotlight", "search", "ai", "mcp", "webmcp", "web-component", "webassembly"],
   "license": "MIT",
   "author": "Qikbar contributors",
   "homepage": "https://qikbar.com",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/nearbycoder/qikbar-next.git",
-    "directory": "packages/qikbar"
-  },
+  "repository": { "type": "git", "url": "git+https://github.com/nearbycoder/qikbar-next.git", "directory": "packages/qikbar" },
   "bugs": "https://github.com/nearbycoder/qikbar-next/issues",
   "type": "module",
-  "sideEffects": [
-    "*.css",
-    "./dist/element.js"
-  ],
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
+  "sideEffects": ["./dist/element.js", "./dist/q.js"],
   "types": "./dist/index.d.ts",
-  "unpkg": "./dist/qikbar.global.js",
-  "jsdelivr": "./dist/qikbar.global.js",
-  "bin": {
-    "qikbar": "./bin/qikbar.mjs"
-  },
+  "unpkg": "./dist/q.js",
+  "jsdelivr": "./dist/q.js",
+  "bin": { "qikbar": "./bin/qikbar.mjs" },
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    },
-    "./ai": {
-      "types": "./dist/ai/index.d.ts",
-      "default": "./dist/ai.js"
-    },
-    "./react": {
-      "types": "./dist/react/index.d.ts",
-      "default": "./dist/react.js"
-    },
-    "./server": {
-      "types": "./dist/server/index.d.ts",
-      "default": "./dist/server.js"
-    },
-    "./extensions": {
-      "types": "./dist/extensions/index.d.ts",
-      "default": "./dist/extensions.js"
-    },
-    "./theme": {
-      "types": "./dist/theme.d.ts",
-      "default": "./dist/theme.js"
-    },
-    "./utils": {
-      "types": "./dist/utils.d.ts",
-      "default": "./dist/utils.js"
-    },
-    "./locales": {
-      "types": "./dist/locales/index.d.ts",
-      "default": "./dist/locales.js"
-    },
-    "./element": {
-      "types": "./dist/element/index.d.ts",
-      "default": "./dist/element.js"
-    },
-    "./vue": {
-      "types": "./dist/vue/index.d.ts",
-      "default": "./dist/vue.js"
-    },
-    "./svelte": {
-      "types": "./dist/svelte/index.d.ts",
-      "default": "./dist/svelte.js"
-    },
-    "./solid": {
-      "types": "./dist/solid/index.d.ts",
-      "default": "./dist/solid.js"
-    },
-    "./styles.css": "./dist/styles.css",
-    "./global": "./dist/qikbar.global.js",
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./ai": { "types": "./dist/ai/index.d.ts", "default": "./dist/ai.js" },
+    "./server": { "types": "./dist/server/index.d.ts", "default": "./dist/server.js" },
+    "./react": { "types": "./dist/react.d.ts", "default": "./dist/react.js" },
+    "./vue": { "types": "./dist/vue.d.ts", "default": "./dist/vue.js" },
+    "./svelte": { "types": "./dist/svelte.d.ts", "default": "./dist/svelte.js" },
+    "./solid": { "types": "./dist/solid.d.ts", "default": "./dist/solid.js" },
+    "./element": { "types": "./dist/element.d.ts", "default": "./dist/element.js" },
+    "./themes": { "types": "./dist/themes.d.ts", "default": "./dist/themes.js" },
+    "./q.js": "./dist/q.js",
+    "./x/*": "./dist/x/*",
     "./package.json": "./package.json"
   },
-  "files": [
-    "dist",
-    "bin",
-    "README.md",
-    "LICENSE"
-  ],
+  "files": ["dist", "bin", "README.md", "LICENSE"],
   "scripts": {
-    "build": "bun run build.ts && tsc -p tsconfig.build.json",
     "test": "vitest run",
-    "test:watch": "vitest",
-    "typecheck": "tsc --noEmit -p tsconfig.json",
-    "prepublishOnly": "bun run build && bun run test"
+    "typecheck": "tsc --noEmit"
   },
-  "peerDependencies": {
-    "react": ">=18",
-    "vue": ">=3.3",
-    "solid-js": ">=1.8"
-  },
-  "peerDependenciesMeta": {
-    "react": {
-      "optional": true
-    },
-    "vue": {
-      "optional": true
-    },
-    "solid-js": {
-      "optional": true
-    }
-  },
+  "peerDependencies": { "react": ">=18", "vue": ">=3.3", "solid-js": ">=1.8" },
+  "peerDependenciesMeta": { "react": { "optional": true }, "vue": { "optional": true }, "solid-js": { "optional": true } },
   "devDependencies": {
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "esbuild": "^0.28.2",
     "happy-dom": "^21.0.4",
+    "playwright-core": "^1.60.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "solid-js": "^1.9.20",
@@ -137,7 +49,5 @@
     "vitest": "^5.1.1",
     "vue": "^3.5.46"
   },
-  "publishConfig": {
-    "access": "public"
-  }
+  "publishConfig": { "access": "public" }
 }

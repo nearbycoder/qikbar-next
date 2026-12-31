@@ -1,0 +1,114 @@
+/// The theme builder.
+namespace site
+
+priv struct Knob {
+    name: str
+    label: str
+    kind: str
+    hint: str
+}
+
+/// Ink that drifts through the bar, and gathers around the pointer.
+const SHADER: str = """
+vec4 paint(vec2 p) {
+  // Slow clouds, bent by a second layer of clouds.
+  vec2 q = p * .006 + vec2(fbm(p * .004 + time * .1), time * .08);
+  float cloud = fbm(q + 1.5 * fbm(q * 1.7));
+
+  // More of it near the pointer.
+  cloud += .3 * exp(-length(p - mouse) / 90.);
+  vec3 c = mix(bg, accent, .5 * smoothstep(.45, 1., cloud));
+
+  // The selected row, with a soft wave at its lower edge.
+  float wave = 2. * sin(p.x * .03 + time * 2.);
+  if (row.w > 0.) c = mix(c, accent, cover(box(p, row + vec4(0, 0, 0, wave - 2.), 0.)));
+
+  // Nothing outside the bar.
+  return vec4(c, cover(bar(p)));
+}
+"""
+
+pub fn Site.add_themes(s: Site, mut out: web.build.Site) {
+    let page = Page {
+        path: "/themes",
+        title: "Themes",
+        description: "Make the Qikbar command bar match your site: pick a theme, change a color, copy the code.",
+        class: "themes",
+    }
+    let knobs = [
+        Knob { name: "accent", label: "Selected row", kind: "color", hint: "" },
+        Knob { name: "bg", label: "Background", kind: "color", hint: "" },
+        Knob { name: "fg", label: "Text", kind: "color", hint: "" },
+        Knob { name: "danger", label: "Danger", kind: "color", hint: "" },
+        Knob { name: "radius", label: "Corners", kind: "text", hint: "3px" },
+        Knob { name: "width", label: "Width", kind: "text", hint: "640px" },
+        Knob { name: "font", label: "Font", kind: "text", hint: "Georgia, serif" },
+    ]
+    let effects = [("", "none"), ("blood", "blood"), ("chrome", "chrome"), ("glass", "glass"), ("own", "your own")]
+    s.page(page, mut out) { v =>
+        v.div(class: "head") { v =>
+            v.h1 { v => v.text("Themes") }
+            v.p(class: "lead") { v => v.text("Start from one, change what you like, copy the result. Or let the bar take the look of your site by itself:") }
+        }
+        v.div(class: "code auto") { v =>
+            v.pre { v => v.attr("tabindex", "0"); v.code { v => v.text("<script src=\"https://qikbar.com/q.js\" data-theme=\"auto\" async></script>") } }
+            v.el("button") { v => v.attr("data-copy", ""); v.text("Copy") }
+        }
+        s.theme_buttons(mut v)
+        v.div(class: "build") { v =>
+            v.el("form", id: "knobs") { v =>
+                for i in 0..knobs.len() {
+                    let k = knobs[i]
+                    v.label { v =>
+                        v.text(k.label)
+                        v.el("input") { v =>
+                            v.attr("name", k.name)
+                            v.attr("type", k.kind)
+                            if !k.hint.is_empty() { v.attr("placeholder", k.hint) }
+                        }
+                    }
+                }
+                v.label { v =>
+                    v.text("Effect")
+                    v.el("select") { v =>
+                        v.attr("name", "shader")
+                        for i in 0..effects.len() {
+                            v.el("option") { v => v.attr("value", effects[i].0); v.text(effects[i].1) }
+                        }
+                    }
+                }
+                v.el("button") { v => v.attr("type", "reset"); v.text("Reset") }
+            }
+            v.div(id: "bar") { _ => () }
+        }
+        v.h2 { v => v.text("Write your own effect") }
+        v.p { v =>
+            v.text("Change this shader and watch the bar. It gets the bar's size, colors, selected row and the pointer. ")
+            v.link("/docs/theming#shaders") { v => v.text("What it can use") }
+        }
+        v.el("textarea", id: "shader") { v =>
+            v.attr("aria-label", "Shader")
+            v.attr("spellcheck", "false")
+            v.attr("rows", "17")
+            v.text(SHADER)
+        }
+        v.p(id: "shader-says", role: "status") { _ => () }
+        v.h2 { v => v.text("Use it") }
+        result("With the script tag:", "theme-tag", TAG, mut v)
+        result("In code:", "theme-code", "qikbar({ theme: 'crimson' })", mut v)
+        v.p { v =>
+            v.text("A theme can also have separate colors for light and dark. See ")
+            v.link("/docs/theming") { v => v.text("the docs") }
+            v.text(".")
+        }
+    }
+}
+
+/// Code the client rewrites as the theme changes.
+priv fn result(title: str, id: str, code: str, mut v: web.View<()>) {
+    v.p { v => v.text(title) }
+    v.div(class: "code") { v =>
+        v.pre { v => v.attr("tabindex", "0"); v.code(id: id) { v => v.text(code) } }
+        v.el("button") { v => v.attr("data-copy", ""); v.text("Copy") }
+    }
+}

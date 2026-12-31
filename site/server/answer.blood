@@ -1,0 +1,183 @@
+/// Writes one HTTP answer.
+namespace server
+
+priv fn field(rx: [u8], head: http.RequestHead, name: str) -> [u8] from { rx } {
+    if (try http.header_in(rx, head.headers, name)) is .Ok(at) {
+        rx[at.off.to_u64()..(at.off.to_u64() + at.len.to_u64())]
+    } else {
+        rx[0..0]
+    }
+}
+
+/// Whether an `Accept-Encoding` value allows `name`: listed, and not with `q=0`.
+pub fn accepts(value: [u8], name: str) -> bool {
+    let at: u64 = 0
+    while at < value.len() {
+        let end = std.bytes.find_byte(value, at, value.len(), ',')
+        while at < end && http.is_ows(value[at]) { at += 1 }
+        let stop = at
+        while stop < end && value[stop] != ';' && !http.is_ows(value[stop]) { stop += 1 }
+        if std.bytes.eq_ignore_ascii_case(value, at, stop, name) {
+            // Only "q=0", "q=0." and "q=0.000" say no.
+            let q = std.bytes.find_byte(value, stop, end, '=')
+            if q == end { return true }
+            for i in (q + 1)..end {
+                if value[i] >= '1' && value[i] <= '9' { return true }
+            }
+            return false
+        }
+        at = end + 1
+    }
+    false
+}
+
+/// Whether an `If-None-Match` value lists `etag`.
+pub fn matches(value: [u8], etag: str) -> bool {
+    if value.len() == 0 { return false }
+    if value.len() == 1 && value[0] == '*' { return true }
+    let tag: [u8] = etag
+    std.bytes.find(value, 0, value.len(), tag) < value.len()
+}
+
+pub fn File.pick(f: File, accept: [u8]) -> view Body from { f } {
+    if f.br is .Some(b) && accepts(accept, "br") { return b }
+    if f.gzip is .Some(b) && accepts(accept, "gzip") { return b }
+    f.plain
+}
+
+/// Everything needed to start and finish an answer.
+@derive(Copy)
+priv struct Reply {
+    date: [u8]
+    close: bool
+    minor: u8
+    head_only: bool
+    https: bool
+}
+
+priv fn begin(mut tx: std.bytes.Bytes, status: u16, r: Reply) -> http.ResponseWriter {
+    let w = http.begin_response(mut tx, status, r.date)
+    tx.push_str(SAFETY)
+    if r.https { tx.push_str("Strict-Transport-Security: max-age=31536000; includeSubDomains\r\n") }
+    if r.close { tx.push_str("Connection: close\r\n") } else if r.minor == 0 { tx.push_str("Connection: keep-alive\r\n") }
+    w
+}
+
+priv fn line(mut tx: std.bytes.Bytes, name: str, value: str) {
+    tx.push_str(name)
+    tx.push_str(value)
+    tx.push_str("\r\n")
+}
+
+priv fn send_text(mut tx: std.bytes.Bytes, status: u16, text: str, r: Reply) {
+    let w = begin(mut tx, status, r)
+    tx.push_str("Content-Type: text/plain; charset=utf-8\r\nCache-Control: no-store\r\n")
+    if status == 405 { tx.push_str("Allow: GET, HEAD\r\n") }
+    line(mut tx, "Content-Length: ", "${text.len()}")
+    http.finish_headers(mut tx, move w)
+    if !r.head_only { tx.push_str(text) }
+}
+
+priv fn send_redirect(mut tx: std.bytes.Bytes, status: u16, location: str, r: Reply) {
+    let w = begin(mut tx, status, r)
+    line(mut tx, "Location: ", location)
+    if status == 301 { tx.push_str("Cache-Control: public, max-age=3600\r\n") } else { tx.push_str("Access-Control-Allow-Origin: *\r\nCache-Control: no-store\r\n") }
+    tx.push_str("Content-Length: 0\r\n")
+    http.finish_headers(mut tx, move w)
+}
+
+priv fn send_file(mut tx: std.bytes.Bytes, f: File, status: u16, accept: [u8], if_none_match: [u8], r: Reply) {
+    let b = f.pick(accept)
+    let fresh = status == 200 && matches(if_none_match, b.etag)
+    let w = begin(mut tx, if fresh { 304 } else { status }, r)
+    if f.shared { tx.push_str("Access-Control-Allow-Origin: *\r\nCross-Origin-Resource-Policy: cross-origin\r\n") }
+    if f.br is .Some(_) || f.gzip is .Some(_) { tx.push_str("Vary: Accept-Encoding\r\n") }
+    if status == 200 {
+        line(mut tx, "ETag: ", b.etag)
+        line(mut tx, "Cache-Control: ", f.cache)
+    } else {
+        line(mut tx, "Cache-Control: ", CHECK)
+    }
+    if f.html {
+        line(mut tx, "Content-Security-Policy: ", CSP)
+        tx.push_str("X-Frame-Options: SAMEORIGIN\r\nCross-Origin-Opener-Policy: same-origin\r\n")
+    }
+    if fresh {
+        http.finish_headers(mut tx, move w)
+        return
+    }
+    line(mut tx, "Content-Type: ", f.kind)
+    tx.push_str(b.encoding)
+    tx.push_str("Content-Length: ")
+    tx.push_u64(b.bytes.len())
+    tx.push_str("\r\n")
+    http.finish_headers(mut tx, move w)
+    if !r.head_only { tx.push_bytes(b.bytes) }
+}
+
+/// Whether the visitor came over HTTPS, as the proxy says. The first value is the visitor's own hop.
+priv fn is_https(rx: [u8], head: http.RequestHead) -> bool {
+    let proto = field(rx, head, "X-Forwarded-Proto")
+    let end = std.bytes.find_byte(proto, 0, proto.len(), ',')
+    std.bytes.eq_ignore_ascii_case(proto, 0, end, "https")
+}
+
+/// The path and query of a request, also when its target is a whole address.
+priv fn path_and_query(rx: [u8], head: http.RequestHead) -> str {
+    let target = http.target(rx, head)
+    "${std.text.from_utf8_lossy(http.path_bytes(rx, head))}${target[head.path_len.to_u64()..target.len()]}"
+}
+
+/// Whether a request for `host` should go to `https://<bare>` instead.
+pub fn is_www(host: [u8], bare: str) -> bool {
+    let n = bare.len()
+    let colon = std.bytes.find_byte(host, 0, host.len(), ':')
+    n > 0 && colon == n + 4
+        && std.bytes.eq_ignore_ascii_case(host, 0, 4, "www.")
+        && std.bytes.eq_ignore_ascii_case(host, 4, colon, bare)
+}
+
+/// Whether an earlier release loaded its interface from here. Its other chunks only work with that
+/// interface, so they are gone, but `q.js` gets along with any.
+priv fn Site.is_old_ui(s: Site, path: [u8]) -> bool {
+    !s.ui.is_empty() && std.bytes.starts_with(path, b"/q/") && std.bytes.ends_with(path, b"/ui.js")
+}
+
+pub fn Site.answer(s: Site, req: http.WireRequest, rx: [u8], date: [u8], close: bool, mut tx: std.bytes.Bytes) {
+    let head = req.head
+    let r = Reply { date, close, minor: head.minor, head_only: head.method is .Head, https: is_https(rx, head) }
+    let raw = http.path_bytes(rx, head)
+    if raw == b"/healthz" { return send_text(mut tx, 200, "ok", r) }
+    if is_www(field(rx, head, "Host"), s.host) {
+        return send_redirect(mut tx, 301, "https://${s.host}${path_and_query(rx, head)}", r)
+    }
+    // A plain path needs no copy; most requests have one.
+    let decoded: Vec<u8> = []
+    let escaped = std.bytes.find_byte(raw, 0, raw.len(), '%') < raw.len()
+    if escaped {
+        decoded = std.enc.percent_decode_bytes(raw) catch { _ => return send_text(mut tx, 400, "Bad request\n", r) }
+    }
+    let path: [u8] = if escaped { decoded } else { raw }
+    let accept = field(rx, head, "Accept-Encoding")
+    if s.paths.lookup_bytes(path) is .Some(i) {
+        return send_file(mut tx, s.files[i], 200, accept, field(rx, head, "If-None-Match"), r)
+    }
+    let bare: [u8] = if std.bytes.ends_with(path, b"/") { path[0..(path.len() - 1)] } else { path }
+    if s.moved.lookup_bytes(bare) is .Some(to) { return send_redirect(mut tx, 301, to, r) }
+    if s.is_old_ui(path) { return send_redirect(mut tx, 307, s.ui, r) }
+    if s.not_found is .Some(i) { return send_file(mut tx, s.files[i], 404, accept, b"", r) }
+    send_text(mut tx, 404, "Not found\n", r)
+}
+
+impl http.Handler for Site {
+    /// Refuses anything but GET and HEAD before its body is read.
+    fn check_head(mut h: Self, head: http.RequestHead, rx: [u8], date: [u8], mut tx: std.bytes.Bytes) -> bool {
+        if head.method is .Get || head.method is .Head { return true }
+        send_text(mut tx, 405, "Method not allowed\n", Reply { date, close: true, minor: head.minor, head_only: false, https: is_https(rx, head) })
+        false
+    }
+
+    fn handle(mut h: Self, req: http.WireRequest, rx: [u8], date: [u8], close: bool, mut tx: std.bytes.Bytes) {
+        h.answer(req, rx, date, close, mut tx)
+    }
+}

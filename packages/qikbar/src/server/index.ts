@@ -1,288 +1,258 @@
 /**
- * Server-side AI handler. Keeps your API key on the server and streams
- * normalized events to the `proxy()` provider in the browser.
- *
- * Works anywhere with Web `Request`/`Response`: Next.js route handlers,
- * Remix/React Router, SvelteKit, Astro, Hono, Bun, Deno, Cloudflare Workers.
- * Use `toNodeHandler()` for Express or `node:http`.
+ * The server side of `ai: '/api/qikbar'`: keeps your key on the server and streams answers to the bar.
+ * `handler()` takes a web `Request` and returns a `Response`, so it works in Next, Hono, Astro, SvelteKit,
+ * Bun, Deno and Workers. Wrap it with `toNode()` for Express and `node:http`.
  */
 
-import type { AIEvent, AIMessage, AIProvider, AIToolDefinition } from '../core/types.js'
+import type { AIProvider, AIRequest, Awaitable } from '../types.js'
 
-export { anthropic, gemini, ollama, openai, openaiCompatible } from '../ai/providers.js'
-export { geminiEmbeddings, ollamaEmbeddings, openaiEmbeddings } from '../ai/embeddings.js'
+export { claude } from '../ai/claude.js'
+export { openai } from '../ai/openai.js'
+export { gemini } from '../ai/gemini.js'
+export { openaiEmbeddings, geminiEmbeddings } from '../ai/embed.js'
 
 export interface HandlerOptions {
-  provider: AIProvider
-  /** Server-side system prompt, prepended to the client's. */
+  /** Answers chat requests. */
+  provider?: AIProvider
+  /** Answers `proxyEmbeddings()` requests. */
+  embed?: (texts: string[], signal: AbortSignal) => Promise<number[][]>
+  /** Your instructions, placed before the bar's. */
   system?: string
-  /** Accept the system prompt sent by the bar (page title, command list…). Default true. */
-  allowClientSystem?: boolean
-  /** Accept tool definitions from the bar. Default true. */
-  allowTools?: boolean
-  /** Return false (or a Response) to reject a request — check sessions, rate limits, etc. */
-  authorize?: (request: Request) => boolean | Response | Promise<boolean | Response>
-  /** Max messages per request. Default 50. */
-  maxMessages?: number
-  /** Max total characters per request. Default 200 000. */
-  maxChars?: number
-  /** Cap on output tokens. */
-  maxTokens?: number
-  /** Extra response headers (e.g. CORS). */
+  /**
+   * Who may spend your credit: check the session and return true, false for 401, or your own response.
+   * Without it the route is closed. `() => true` opens it to everyone, so set `limit` too.
+   * To read the body, use `request.clone()`.
+   */
+  authorize: (request: Request) => Awaitable<boolean | Response>
+  /** Return false to answer 429. Count requests per user or address here. */
+  limit?: (request: Request) => Awaitable<boolean>
+  /** Other sites that may call this, such as `https://app.example.com`. The site it runs on always may. */
+  origins?: string[]
+  limits?: {
+    /** Request size. Default 500,000 bytes. */
+    bytes?: number
+    /** Messages in a chat. Default 100. */
+    messages?: number
+    /** Longest answer, in tokens. Default 16,000. */
+    tokens?: number
+    /** Texts per embedding request. Default 256. */
+    texts?: number
+  }
+  /** Set to false to ignore the instructions or tools that the page sends. */
+  accept?: { system?: boolean; tools?: boolean }
   headers?: Record<string, string>
+  /** What went wrong upstream. Visitors only see "The AI request failed." Default: `console.error`. */
+  onError?: (error: unknown) => void
 }
 
-interface Body {
-  messages?: AIMessage[]
-  system?: string
-  tools?: AIToolDefinition[]
-  maxTokens?: number
-}
-
-const json = (status: number, error: string, headers: Record<string, string> = {}) =>
-  new Response(JSON.stringify({ error }), {
-    status,
-    headers: { 'content-type': 'application/json', 'x-content-type-options': 'nosniff', ...headers },
-  })
-
-async function readJsonBody(request: Request, maxBytes: number): Promise<{ ok: true; data: unknown } | { ok: false; status: number; error: string }> {
-  const cl = Number(request.headers.get('content-length'))
-  if (Number.isFinite(cl) && cl > maxBytes) return { ok: false, status: 413, error: 'Request too large' }
-  let text: string
-  try {
-    if (!request.body) {
-      text = await request.text()
-      if (text.length > maxBytes) return { ok: false, status: 413, error: 'Request too large' }
-    } else {
-      const reader = request.body.getReader()
-      const decoder = new TextDecoder()
-      let total = 0
-      text = ''
-      try {
-        for (;;) {
-          const { value, done } = await reader.read()
-          if (done) break
-          total += value.byteLength
-          if (total > maxBytes) {
-            await reader.cancel().catch(() => {})
-            return { ok: false, status: 413, error: 'Request too large' }
-          }
-          text += decoder.decode(value, { stream: true })
-        }
-        text += decoder.decode()
-      } finally {
-        reader.releaseLock()
-      }
-    }
-  } catch {
-    return { ok: false, status: 400, error: 'Invalid request body' }
-  }
-  try {
-    return { ok: true, data: JSON.parse(text) }
-  } catch {
-    return { ok: false, status: 400, error: 'Invalid JSON' }
-  }
-}
-
-/** Create a `(request: Request) => Promise<Response>` handler. */
-export function createHandler(options: HandlerOptions) {
-  const maxMessages = options.maxMessages ?? 50
-  const maxChars = options.maxChars ?? 200_000
-  const maxBodyBytes = maxChars * 4 + 4096
-  return async function handler(request: Request): Promise<Response> {
-    const headers = options.headers ?? {}
-    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers })
-    if (request.method !== 'POST') return json(405, 'Method not allowed', headers)
-    if (options.authorize) {
-      const ok = await options.authorize(request)
-      if (ok instanceof Response) return ok
-      if (!ok) return json(401, 'Unauthorized', headers)
-    }
-    const parsed = await readJsonBody(request, maxBodyBytes)
-    if (!parsed.ok) return json(parsed.status, parsed.error, headers)
-    const raw = parsed.data
-    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return json(400, 'Invalid JSON object', headers)
-    const body = raw as Body
-    const messages = Array.isArray(body.messages) ? body.messages : []
-    if (!messages.length) return json(400, 'No messages', headers)
-    if (messages.length > maxMessages) return json(413, 'Too many messages', headers)
-    if (JSON.stringify(body).length > maxChars) return json(413, 'Request too large', headers)
-    for (const m of messages) {
-      if (!m || typeof m !== 'object' || !['user', 'assistant', 'tool'].includes(m.role) || typeof m.content !== 'string') {
-        return json(400, 'Invalid message', headers)
-      }
-    }
-    if (body.system !== undefined && typeof body.system !== 'string') return json(400, 'Invalid system prompt', headers)
-    if (body.tools !== undefined) {
-      if (!Array.isArray(body.tools) || body.tools.some((t) => !t || typeof t !== 'object' || typeof t.name !== 'string' || typeof t.description !== 'string')) {
-        return json(400, 'Invalid tools', headers)
-      }
-    }
-    let requestedMaxTokens: number | undefined
-    if (body.maxTokens !== undefined) {
-      if (typeof body.maxTokens !== 'number' || !Number.isFinite(body.maxTokens) || body.maxTokens <= 0) {
-        return json(400, 'Invalid maxTokens', headers)
-      }
-      requestedMaxTokens = Math.floor(body.maxTokens)
-    }
-    const system = [options.system, options.allowClientSystem === false ? undefined : body.system].filter(Boolean).join('\n\n') || undefined
-    const tools = options.allowTools === false ? undefined : body.tools?.slice(0, 64)
-    const maxTokens = Math.min(requestedMaxTokens ?? options.maxTokens ?? 16000, options.maxTokens ?? Number.POSITIVE_INFINITY)
-
-    const encoder = new TextEncoder()
-    const streamController = new AbortController()
-    const onReqAbort = () => streamController.abort()
-    request.signal?.addEventListener('abort', onReqAbort, { once: true })
-    const stream = new ReadableStream<Uint8Array>({
-      async start(controller) {
-        const send = (event: AIEvent) => {
-          if (!streamController.signal.aborted) controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`))
-        }
-        try {
-          for await (const event of options.provider.stream({ messages, system, tools, maxTokens, signal: streamController.signal })) send(event)
-        } catch (err) {
-          if (!streamController.signal.aborted) send({ type: 'error', error: err instanceof Error ? err.message : 'AI request failed' })
-        } finally {
-          request.signal?.removeEventListener('abort', onReqAbort)
-          if (!streamController.signal.aborted) controller.close()
-        }
-      },
-      cancel() {
-        streamController.abort()
-      },
-    })
-    return new Response(stream, {
-      headers: {
-        'content-type': 'application/x-ndjson; charset=utf-8',
-        'cache-control': 'no-store',
-        'x-accel-buffering': 'no',
-        'x-content-type-options': 'nosniff',
-        ...headers,
-      },
-    })
-  }
-}
-
-export interface EmbeddingsHandlerOptions {
-  /** Turn texts into vectors, e.g. `openaiEmbeddings({ apiKey: process.env.OPENAI_API_KEY })`. */
-  embed: (texts: string[], options: { signal: AbortSignal }) => Promise<number[][]>
-  /** Return false (or a Response) to reject a request. */
-  authorize?: (request: Request) => boolean | Response | Promise<boolean | Response>
-  /** Max texts per request. Default 256. */
-  maxTexts?: number
-  /** Max total characters per request. Default 100 000. */
-  maxChars?: number
-  headers?: Record<string, string>
-}
+const FAILED = 'The AI request failed.'
+const CLOSED = 'This AI route is closed because handler() has no `authorize`. Pass a function that checks the session and returns true, or `authorize: () => true` to open it to everyone.'
 
 /**
- * A `(request) => Response` endpoint for `proxyEmbeddings()`, so semantic search
- * works without exposing an API key. Accepts `{ texts: string[] }`, returns `{ embeddings }`.
+ * Requests being answered. Node links a request's signal weakly: without a reference the request is
+ * garbage-collected, a disconnect goes unnoticed and the provider keeps generating.
  */
-export function createEmbeddingsHandler(options: EmbeddingsHandlerOptions) {
-  const maxTexts = options.maxTexts ?? 256
-  const maxChars = options.maxChars ?? 100_000
-  const maxBodyBytes = maxChars * 4 + 4096
-  return async function handler(request: Request): Promise<Response> {
-    const headers = options.headers ?? {}
+const running = new Set<Request>()
+
+const isText = (v: unknown): v is string => typeof v === 'string'
+
+/** The body as text, or undefined when it is larger than allowed. */
+async function read(request: Request, max: number) {
+  if (Number(request.headers.get('content-length')) > max) return
+  const reader = request.body?.getReader()
+  const decoder = new TextDecoder()
+  let text = ''
+  for (let size = 0; reader;) {
+    const { value, done } = await reader.read()
+    if (done) break
+    size += value.byteLength
+    if (size > max) {
+      reader.cancel().catch(() => {})
+      return
+    }
+    text += decoder.decode(value, { stream: true })
+  }
+  return text + decoder.decode()
+}
+
+/** Why a chat request is malformed, or undefined. */
+function problem({ messages, system, tools, maxTokens }: any) {
+  if (!Array.isArray(messages) || !messages.length || messages.some((m) =>
+    !m || !['user', 'assistant', 'tool'].includes(m.role) || !isText(m.content) || !(m.calls === undefined || Array.isArray(m.calls)))) return 'Invalid messages'
+  if (system !== undefined && !isText(system)) return 'Invalid system prompt'
+  if (tools !== undefined && !(Array.isArray(tools) && tools.length <= 128 && tools.every((t) => t && isText(t.name) && isText(t.about)))) return 'Invalid tools'
+  if (maxTokens !== undefined && !(maxTokens >= 1)) return 'Invalid maxTokens'
+}
+
+export function handler(o: HandlerOptions): (request: Request) => Promise<Response> {
+  const { bytes = 5e5, messages: maxMessages = 100, tokens = 16000, texts: maxTexts = 256 } = o.limits ?? {}
+  let told = false
+  const fail = o.onError ?? ((err) => console.error('[qikbar]', err))
+
+  return async (request) => {
+    const headers = new Headers({ 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', vary: 'origin' })
+    const reply = (status: number, body: object) => {
+      headers.set('content-type', 'application/json')
+      return new Response(JSON.stringify(body), { status, headers })
+    }
+    const no = (status: number, error: string) => reply(status, { error })
+
+    // Browsers send Origin with every POST, so other sites can't spend your credit through a visitor.
+    const origin = request.headers.get('origin')
+    if (origin) {
+      const listed = o.origins?.includes(origin)
+      const hosts = [new URL(request.url).host, request.headers.get('host'), request.headers.get('x-forwarded-host')]
+      if (!listed && !hosts.includes(origin.replace(/^https?:\/\//, ''))) return no(403, 'Origin not allowed')
+      if (listed) {
+        headers.set('access-control-allow-origin', origin)
+        headers.set('access-control-allow-headers', 'content-type, authorization')
+      }
+    }
+    for (const name in o.headers) headers.set(name, o.headers[name]!)
+
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers })
-    if (request.method !== 'POST') return json(405, 'Method not allowed', headers)
-    if (options.authorize) {
-      const ok = await options.authorize(request)
-      if (ok instanceof Response) return ok
-      if (!ok) return json(401, 'Unauthorized', headers)
+    if (request.method !== 'POST') return no(405, 'Method not allowed')
+    if (!o.authorize && !told) {
+      told = true
+      fail(new Error(CLOSED))
     }
-    const parsed = await readJsonBody(request, maxBodyBytes)
-    if (!parsed.ok) return json(parsed.status, parsed.error, headers)
-    const raw = parsed.data
-    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return json(400, 'Expected { texts: string[] }', headers)
-    const texts = (raw as { texts?: unknown }).texts
-    if (!Array.isArray(texts) || !texts.length || texts.some((t) => typeof t !== 'string')) return json(400, 'Expected { texts: string[] }', headers)
-    if (texts.length > maxTexts) return json(413, 'Too many texts', headers)
-    if ((texts as string[]).reduce((n, t) => n + t.length, 0) > maxChars) return json(413, 'Request too large', headers)
+    const ok = await o.authorize?.(request)
+    if (ok instanceof Response) return ok
+    if (!ok) return no(401, 'You don’t have access to AI answers.')
+    if (o.limit && !(await o.limit(request))) return no(429, 'Too many questions. Try again later.')
+
+    let body: any
     try {
-      const embeddings = await options.embed(texts as string[], { signal: request.signal ?? new AbortController().signal })
-      return new Response(JSON.stringify({ embeddings }), {
-        headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...headers },
-      })
-    } catch (err) {
-      return json(502, err instanceof Error ? err.message : 'Embedding failed', headers)
+      const text = await read(request, bytes)
+      if (text === undefined) return no(413, 'This chat is too long. Start a new one.')
+      body = JSON.parse(text)
+    } catch {}
+    if (!body || typeof body !== 'object') return no(400, 'Invalid JSON')
+
+    const stop = new AbortController()
+    const end = () => { running.delete(request) }
+    const quit = () => {
+      end()
+      stop.abort()
     }
+
+    const follow = () => {
+      running.add(request)
+      if (request.signal.aborted) quit()
+      else request.signal.addEventListener('abort', quit, { once: true })
+    }
+
+    if (o.embed && body.texts !== undefined) {
+      if (!Array.isArray(body.texts) || !body.texts.length || !body.texts.every(isText)) return no(400, 'Invalid texts')
+      if (body.texts.length > maxTexts) return no(413, 'Too many texts')
+      follow()
+      try {
+        return reply(200, { embeddings: await o.embed(body.texts, stop.signal) })
+      } catch (err) {
+        if (!stop.signal.aborted) fail(err)
+        return no(502, FAILED)
+      } finally {
+        end()
+      }
+    }
+    if (!o.provider) return no(404, 'Not found')
+
+    const wrong = problem(body)
+    if (wrong) return no(400, wrong)
+    if (body.messages.length > maxMessages) return no(413, 'This chat is too long. Start a new one.')
+    follow()
+    const events = o.provider.stream({
+      messages: body.messages,
+      system: [o.system, o.accept?.system !== false && body.system].filter(Boolean).join('\n\n') || undefined,
+      tools: o.accept?.tools === false ? undefined : (body.tools as AIRequest['tools']),
+      maxTokens: Math.min(Math.floor(body.maxTokens ?? tokens), tokens),
+      signal: stop.signal,
+    })[Symbol.asyncIterator]()
+
+    const encoder = new TextEncoder()
+    headers.set('content-type', 'application/x-ndjson; charset=utf-8')
+    headers.set('x-accel-buffering', 'no')
+    return new Response(new ReadableStream({
+      async pull(controller) {
+        const send = (event: object) => controller.enqueue(encoder.encode(JSON.stringify(event) + '\n'))
+        try {
+          const { value, done } = await events.next()
+          if (!done) return send(value)
+          end()
+          controller.close()
+        } catch (err) {
+          if (!stop.signal.aborted) {
+            fail(err)
+            send({ type: 'error', error: FAILED })
+          }
+          end()
+          controller.close()
+        }
+      },
+      cancel: quit,
+    }), { headers })
   }
 }
 
-/** The subset of Node's IncomingMessage used here (kept structural so consumers don't need @types/node). */
-interface NodeReq extends AsyncIterable<Uint8Array | string> {
+interface NodeRequest extends AsyncIterable<any> {
   method?: string
   url?: string
   headers: Record<string, string | string[] | undefined>
+  /** Set when a body parser such as `express.json()` ran first. */
   body?: unknown
 }
 
-/** The subset of Node's ServerResponse used here. */
-interface NodeRes {
+interface NodeResponse {
   on(event: 'close', listener: () => void): unknown
-  writeHead(status: number, headers: Record<string, string>): unknown
-  write(chunk: Uint8Array | string): unknown
-  end(chunk?: Uint8Array | string): unknown
+  once(event: 'drain', listener: () => void): unknown
+  writeHead(status: number, headers: Record<string, string> | string[]): unknown
+  write(chunk: Uint8Array): boolean
+  end(): unknown
 }
 
-const DEFAULT_MAX_NODE_BODY = 2 * 1024 * 1024
-
-/** Adapt a Web handler to Node's `(req, res)` signature (Express, Fastify raw, node:http). */
-export function toNodeHandler(handler: (request: Request) => Promise<Response>, options: { maxBodyBytes?: number } = {}) {
-  const maxBodyBytes = options.maxBodyBytes ?? DEFAULT_MAX_NODE_BODY
-  return async (req: NodeReq, res: NodeRes) => {
-    const controller = new AbortController()
-    res.on('close', () => controller.abort())
-    let body: string | undefined
-    if (req.body !== undefined) {
-      body = typeof req.body === 'string' ? req.body : JSON.stringify(req.body)
-      if (body.length > maxBodyBytes) {
-        res.writeHead(413, { 'content-type': 'application/json', 'x-content-type-options': 'nosniff' })
-        return res.end(JSON.stringify({ error: 'Request too large' }))
-      }
-    } else if (req.method !== 'GET' && req.method !== 'HEAD') {
-      const decoder = new TextDecoder()
-      let total = 0
-      let text = ''
-      for await (const chunk of req) {
-        total += typeof chunk === 'string' ? chunk.length : chunk.byteLength
-        if (total > maxBodyBytes) {
-          res.writeHead(413, { 'content-type': 'application/json', 'x-content-type-options': 'nosniff' })
-          return res.end(JSON.stringify({ error: 'Request too large' }))
-        }
-        text += typeof chunk === 'string' ? chunk : decoder.decode(chunk, { stream: true })
-      }
-      body = text + decoder.decode()
-    }
-    const rawHost = Array.isArray(req.headers.host) ? req.headers.host[0] : req.headers.host
-    const safeHost = rawHost && /^[a-z0-9._-]+(?::\d{1,5})?$/i.test(rawHost) ? rawHost : 'localhost'
-    const reqPath = req.url?.startsWith('/') ? req.url : '/'
-    const response = await handler(
-      new Request(`http://${safeHost}${reqPath}`, {
-        method: req.method,
-        headers: Object.entries(req.headers).flatMap(([k, v]) => (v == null ? [] : Array.isArray(v) ? v.map((x) => [k, x] as [string, string]) : [[k, v] as [string, string]])),
-        body: req.method === 'GET' || req.method === 'HEAD' ? undefined : body,
-        signal: controller.signal,
-      }),
-    )
-    res.writeHead(response.status, Object.fromEntries(response.headers))
-    if (!response.body) return res.end()
-    const reader = response.body.getReader()
-    try {
-      for (;;) {
-        if (controller.signal.aborted) {
-          await reader.cancel().catch(() => {})
-          break
-        }
-        const { value, done } = await reader.read()
-        if (done) break
-        res.write(value)
-      }
-    } finally {
-      reader.releaseLock()
-      res.end()
-    }
+/** `app.post('/api/qikbar', toNode(handler({ provider, authorize })))` */
+export const toNode = (handle: (request: Request) => Promise<Response>) => async (req: NodeRequest, res: NodeResponse) => {
+  const gone = new AbortController()
+  let reader: ReadableStreamDefaultReader<Uint8Array> | undefined
+  res.on('close', () => {
+    gone.abort()
+    reader?.cancel().catch(() => {})
+  })
+  const headers = new Headers()
+  for (const name in req.headers) if (name[0] !== ':') headers.set(name, String(req.headers[name]))
+  const parsed = req.body !== undefined
+  // The body was parsed and is written again, so its length changes.
+  if (parsed) headers.delete('content-length')
+  // Nothing catches what is thrown here, and Node would exit: one malformed request must not end the server.
+  let request: Request
+  try {
+    request = new Request(new URL(req.url?.replace(/^\/+/, '/') ?? '/', `http://${headers.get('host') || 'localhost'}`), {
+      method: req.method,
+      headers,
+      signal: gone.signal,
+      body: /^(GET|HEAD)$/.test(req.method ?? 'GET') ? undefined : parsed ? (isText(req.body) ? req.body : JSON.stringify(req.body)) : (ReadableStream as any).from(req),
+      duplex: 'half',
+    } as RequestInit)
+  } catch {
+    res.writeHead(400, {})
+    return void res.end()
   }
+  let begun = false
+  try {
+    const response = await handle(request)
+    // Pairs, because there can be several cookies.
+    res.writeHead(response.status, [...response.headers].flat())
+    begun = true
+    reader = response.body?.getReader()
+    for (; reader;) {
+      const { value, done } = await reader.read()
+      if (done || gone.signal.aborted) break
+      if (!res.write(value)) await new Promise<void>((resolve) => { res.once('drain', resolve); res.on('close', resolve) })
+    }
+  } catch (err) {
+    console.error('[qikbar]', err)
+    if (!begun) res.writeHead(500, {})
+  }
+  if (gone.signal.aborted) reader?.cancel().catch(() => {})
+  else res.end()
 }

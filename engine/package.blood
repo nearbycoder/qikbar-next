@@ -1,0 +1,9 @@
+/// Search and ranking for Qikbar, as WebAssembly without imports.
+Package {
+    name: "qik.engine"
+    src: "."
+    entry: "qik.engine.main"
+    caps: []
+    test_caps: []
+    ffi: Ffi { symbols: ["search"] }
+}

@@ -1,0 +1,82 @@
+/// Code as HTML. Three tones are enough: keywords, text in quotes and comments.
+namespace site
+
+pub fn escape(text: str) -> str {
+    let out = ""
+    let from: u64 = 0
+    for i in 0..text.len() {
+        let entity = match text.byte(i) {
+            '&' => "&amp;"
+            '<' => "&lt;"
+            '>' => "&gt;"
+            '"' => "&quot;"
+            _ => ""
+        }
+        if !entity.is_empty() {
+            out.push(text[from..i])
+            out.push(entity)
+            from = i + 1
+        }
+    }
+    out.push(text[from..text.len()])
+    out
+}
+
+priv fn unescape(html: str) -> str {
+    html.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&#39;", "'").replace("&amp;", "&")
+}
+
+/// Highlights `code`. HTML, Vue and Svelte are close enough to JSX for the lexer.
+pub fn highlight(code: str, lang: str) -> str {
+    let markup = lang == "html" || lang == "vue" || lang == "svelte"
+    let lexer = syntax.start(if markup { "tsx" } else { lang })
+    let out = ""
+    let spans: Vec<syntax.Span> = []
+    let lines = code.split("\n")
+    for i in 0..lines.len() {
+        if i > 0 { out.push("\n") }
+        spans.clear()
+        syntax.lex_line(mut lexer, lines[i], mut spans)
+        for j in 0..spans.len() {
+            let text = escape(lines[i][spans[j].start..spans[j].end])
+            let tag = match spans[j].tone {
+                .Keyword => "b"
+                .StringLit => "q"
+                .Comment => "i"
+                _ => ""
+            }
+            if tag.is_empty() { out.push(text) } else { out.push("<${tag}>${text}</${tag}>") }
+        }
+    }
+    out
+}
+
+/// A block of code with a copy button.
+pub fn code_block(code: str, lang: str) -> str {
+    "<div class=\"code\"><pre tabindex=\"0\"><code>${highlight(code.trim(), lang)}</code></pre><button data-copy>Copy</button></div>"
+}
+
+const OPEN: str = "<pre><code"
+const CLOSE: str = "</code></pre>"
+
+/// Highlights the code blocks in HTML made from Markdown, and lets wide tables scroll.
+pub fn finish_html(html: str) -> str {
+    let out = ""
+    let at: u64 = 0
+    loop {
+        let start = html.find_from(OPEN, at) ?? html.len()
+        out.push(html[at..start])
+        if start == html.len() { break }
+        let open_end = (html.find_from(">", start + OPEN.len()) ?? html.len()) + 1
+        let end = html.find_from(CLOSE, open_end) ?? html.len()
+        let attrs = html[start..open_end]
+        let lang = if (try attrs.find("language-")) is .Ok(p) {
+            let from = p + 9
+            attrs[from..(attrs.find_from("\"", from) ?? attrs.len())].clone()
+        } else { "" }
+        let code = unescape(html[open_end..end].clone())
+        out.push(code_block(code, lang))
+        at = end + CLOSE.len()
+    }
+    out.replace("<table>", "<div class=\"scroll\" tabindex=\"0\"><table>").replace("</table>", "</table></div>")
+}

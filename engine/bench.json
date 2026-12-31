@@ -1,0 +1,304 @@
+{
+  "machine": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+  "runtime": "Node v26.11.1",
+  "limit": 50,
+  "startup": 26.4,
+  "sizes": [
+    {
+      "items": 100,
+      "query": {
+        "old": 0.00608,
+        "new": 0.00442,
+        "fallback": 0.0169
+      },
+      "load": {
+        "old": 0.0458,
+        "new": 0.0947
+      },
+      "queries": [
+        {
+          "query": "s",
+          "old": 0.0121,
+          "new": 0.0111,
+          "fallback": 0.0255
+        },
+        {
+          "query": "se",
+          "old": 0.0178,
+          "new": 0.0163,
+          "fallback": 0.0475
+        },
+        {
+          "query": "set",
+          "old": 0.0161,
+          "new": 0.015,
+          "fallback": 0.0445
+        },
+        {
+          "query": "settings",
+          "old": 0.0016,
+          "new": 0.00045,
+          "fallback": 0.0105
+        },
+        {
+          "query": "deploy",
+          "old": 0.00184,
+          "new": 0.0005,
+          "fallback": 0.00892
+        },
+        {
+          "query": "inv exp",
+          "old": 0.00174,
+          "new": 0.00099,
+          "fallback": 0.00863
+        },
+        {
+          "query": "crpr",
+          "old": 0.00608,
+          "new": 0.00692,
+          "fallback": 0.0169
+        },
+        {
+          "query": "rename theme",
+          "old": 0.004,
+          "new": 0.00436,
+          "fallback": 0.0147
+        },
+        {
+          "query": "account 12",
+          "old": 0.0279,
+          "new": 0.00442,
+          "fallback": 0.0288
+        },
+        {
+          "query": "zzz",
+          "old": 0.00164,
+          "new": 0.00043,
+          "fallback": 0.00723
+        }
+      ]
+    },
+    {
+      "items": 1000,
+      "query": {
+        "old": 0.0826,
+        "new": 0.0455,
+        "fallback": 0.178
+      },
+      "load": {
+        "old": 0.64,
+        "new": 0.637
+      },
+      "queries": [
+        {
+          "query": "s",
+          "old": 0.0826,
+          "new": 0.0455,
+          "fallback": 0.19
+        },
+        {
+          "query": "se",
+          "old": 0.166,
+          "new": 0.0758,
+          "fallback": 0.328
+        },
+        {
+          "query": "set",
+          "old": 0.167,
+          "new": 0.0899,
+          "fallback": 0.319
+        },
+        {
+          "query": "settings",
+          "old": 0.0167,
+          "new": 0.00215,
+          "fallback": 0.112
+        },
+        {
+          "query": "deploy",
+          "old": 0.0163,
+          "new": 0.00171,
+          "fallback": 0.0765
+        },
+        {
+          "query": "inv exp",
+          "old": 0.0164,
+          "new": 0.00498,
+          "fallback": 0.0863
+        },
+        {
+          "query": "crpr",
+          "old": 0.0862,
+          "new": 0.0852,
+          "fallback": 0.178
+        },
+        {
+          "query": "rename theme",
+          "old": 0.0467,
+          "new": 0.0436,
+          "fallback": 0.155
+        },
+        {
+          "query": "account 12",
+          "old": 0.302,
+          "new": 0.0583,
+          "fallback": 0.314
+        },
+        {
+          "query": "zzz",
+          "old": 0.0163,
+          "new": 0.00168,
+          "fallback": 0.0767
+        }
+      ]
+    },
+    {
+      "items": 10000,
+      "query": {
+        "old": 0.876,
+        "new": 0.503,
+        "fallback": 1.43
+      },
+      "load": {
+        "old": 6.06,
+        "new": 5.83
+      },
+      "queries": [
+        {
+          "query": "s",
+          "old": 1.14,
+          "new": 0.503,
+          "fallback": 2.44
+        },
+        {
+          "query": "se",
+          "old": 2.08,
+          "new": 0.776,
+          "fallback": 3.76
+        },
+        {
+          "query": "set",
+          "old": 2.01,
+          "new": 0.941,
+          "fallback": 3.37
+        },
+        {
+          "query": "settings",
+          "old": 0.226,
+          "new": 0.0237,
+          "fallback": 1.16
+        },
+        {
+          "query": "deploy",
+          "old": 0.19,
+          "new": 0.0116,
+          "fallback": 0.695
+        },
+        {
+          "query": "inv exp",
+          "old": 0.196,
+          "new": 0.0583,
+          "fallback": 0.807
+        },
+        {
+          "query": "crpr",
+          "old": 0.876,
+          "new": 0.854,
+          "fallback": 1.36
+        },
+        {
+          "query": "rename theme",
+          "old": 0.579,
+          "new": 0.485,
+          "fallback": 1.43
+        },
+        {
+          "query": "account 12",
+          "old": 3.05,
+          "new": 0.772,
+          "fallback": 3.09
+        },
+        {
+          "query": "zzz",
+          "old": 0.203,
+          "new": 0.0126,
+          "fallback": 0.743
+        }
+      ]
+    },
+    {
+      "items": 100000,
+      "query": {
+        "old": 24.2,
+        "new": 6.68,
+        "fallback": 33
+      },
+      "load": {
+        "old": 62.1,
+        "new": 59.8
+      },
+      "queries": [
+        {
+          "query": "s",
+          "old": 25.4,
+          "new": 4.66,
+          "fallback": 52.6
+        },
+        {
+          "query": "se",
+          "old": 35.7,
+          "new": 7.53,
+          "fallback": 72.6
+        },
+        {
+          "query": "set",
+          "old": 38.7,
+          "new": 11.3,
+          "fallback": 77.8
+        },
+        {
+          "query": "settings",
+          "old": 13.9,
+          "new": 0.41,
+          "fallback": 27.3
+        },
+        {
+          "query": "deploy",
+          "old": 12.9,
+          "new": 0.137,
+          "fallback": 20.5
+        },
+        {
+          "query": "inv exp",
+          "old": 13.8,
+          "new": 1.99,
+          "fallback": 24
+        },
+        {
+          "query": "crpr",
+          "old": 24.2,
+          "new": 9.33,
+          "fallback": 33
+        },
+        {
+          "query": "rename theme",
+          "old": 19.8,
+          "new": 6.68,
+          "fallback": 31.1
+        },
+        {
+          "query": "account 12",
+          "old": 47.8,
+          "new": 10.3,
+          "fallback": 56.3
+        },
+        {
+          "query": "zzz",
+          "old": 14.9,
+          "new": 0.162,
+          "fallback": 25.3
+        }
+      ]
+    }
+  ]
+}

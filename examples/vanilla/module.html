@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Qikbar as a module</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <nav aria-label="Examples">
+        <a href="index.html">Script tag example</a>
+      </nav>
+      <button data-qikbar-open>Search <kbd>⌘K</kbd></button>
+    </header>
+    <main>
+      <h1>Your own commands</h1>
+      <p>Press <kbd>⌘K</kbd> or <kbd>Ctrl K</kbd>. “Look up a word” asks a server as you type, and “Leave a note” opens a form.</p>
+      <ul id="notes"></ul>
+    </main>
+    <script type="module">
+      // With a bundler or an import map: '@qikbar/qikbar'
+      import { qikbar } from '../../packages/qikbar/dist/index.js'
+
+      qikbar({
+        index: true,
+        launcher: 'touch',
+        items: [
+          { title: 'Toggle dark mode', icon: 'moon', run: () => void document.documentElement.classList.toggle('dark') },
+          { title: 'Copy link to this page', icon: 'link', run: () => ({ copy: location.href }) },
+          {
+            title: 'Leave a note',
+            icon: 'edit',
+            run: () => ({
+              title: 'Leave a note',
+              form: [{ name: 'text', label: 'Note', type: 'textarea' }],
+              button: 'Add',
+              submit({ text }) {
+                const row = document.createElement('li')
+                row.textContent = text
+                notes.append(row)
+                return { toast: 'Added' }
+              },
+            }),
+          },
+          {
+            title: 'Look up a word',
+            icon: 'book',
+            run: () => ({
+              title: 'Dictionary',
+              placeholder: 'Type a word',
+              async list(word, { signal }) {
+                if (!word) return []
+                const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`, { signal })
+                if (!res.ok) return []
+                const [entry] = await res.json()
+                return entry.meanings.map(({ partOfSpeech, definitions }) => ({
+                  title: definitions[0].definition,
+                  hint: partOfSpeech,
+                  run: () => ({ copy: definitions[0].definition }),
+                }))
+              },
+            }),
+          },
+        ],
+      })
+    </script>
+  </body>
+</html>

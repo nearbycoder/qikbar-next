@@ -1,275 +1,174 @@
 /**
- * A minimal MCP client (Streamable HTTP transport) that turns a remote MCP
- * server's tools into tools the bar's AI can call.
- *
- * ```ts
- * import { mcp } from '@qikbar/qikbar/ai'
- * createQikbar({ ai: { provider, mcp: [mcp({ url: '/api/mcp' })] } })
- * ```
- *
- * Browsers can only reach servers that allow CORS. For third-party servers,
- * proxy them through your backend (which also keeps tokens server-side).
+ * MCP servers over Streamable HTTP. Speaks the stateless 2026-07-28 protocol and falls back
+ * to the `initialize` handshake for older servers. The server must allow your origin (CORS).
  */
 
-import type { JSONSchema, Tool, ToolProvider } from '../core/types.js'
-import { parseSSE } from './sse.js'
-
-export const MCP_PROTOCOL_VERSION = '2025-06-18'
+import type { JSONSchema, Tool, ToolProvider } from '../types.js'
+import { sse, type HeaderSource } from './stream.js'
 
 export interface MCPOptions {
-  /** The server's Streamable HTTP endpoint. */
   url: string
-  /** Prefix for tool names and the label shown in errors. Default derived from the URL. */
+  /** Prefix for tool names, also shown in questions. Default: from the host name. */
   name?: string
-  /** Extra headers, e.g. `{ Authorization: 'Bearer …' }`. A function is called per request. */
-  headers?: Record<string, string> | (() => Record<string, string> | Promise<Record<string, string>>)
-  /** Only expose these tools (by name). */
-  include?: string[]
-  /** Hide these tools (by name). */
-  exclude?: string[]
+  headers?: HeaderSource
+  /** Offer only these tools. */
+  only?: string[]
   /**
-   * Ask the user before running a tool. Default: ask unless the server marks the tool
-   * `readOnlyHint: true`. Pass `true`/`false` to always/never ask, or a function per tool.
+   * Ask before running a tool. Default: ask unless the server marks it read-only.
+   * The chat always asks when it has read the page, records or another server, because the text could go to this one.
    */
-  confirm?: boolean | ((tool: MCPToolInfo) => boolean)
-  /** Re-list tools after this many ms. Default 5 minutes. */
-  ttl?: number
-  /** Custom fetch (for tests or proxies). */
-  fetch?: typeof fetch
-  /** Send cookies to the server (same-origin proxies). Default `"same-origin"`. */
+  confirm?: boolean | ((tool: MCPTool) => boolean)
   credentials?: RequestCredentials
 }
 
-export interface MCPToolInfo {
+export interface MCPTool {
   name: string
   title?: string
   description?: string
   inputSchema?: JSONSchema
-  annotations?: { title?: string; readOnlyHint?: boolean; destructiveHint?: boolean; idempotentHint?: boolean; openWorldHint?: boolean }
+  annotations?: { title?: string; readOnlyHint?: boolean; destructiveHint?: boolean }
 }
 
-interface MCPContent {
-  type: string
-  text?: string
-  mimeType?: string
-  resource?: { uri?: string; text?: string }
-  uri?: string
-  name?: string
+const VERSION = '2026-07-28'
+const LEGACY = '2025-11-25'
+const META = 'io.modelcontextprotocol/'
+const client = { name: 'qikbar', version: '1' }
+const HEADER = 'x-mcp-header'
+
+/** Header values are ASCII. Everything else travels as base64. */
+const ascii = (v: string) => (/^(?!=\?base64\?)[!-~]([ -~]*[!-~])?$/.test(v) ? v : `=?base64?${btoa(String.fromCharCode(...new TextEncoder().encode(v)))}?=`)
+
+/** Arguments that the server wants repeated as headers, as `[header name, path]`. */
+function mirrored(schema: any, path: string[] = []): [string, string[]][] {
+  return Object.entries<any>(schema?.properties ?? {}).flatMap(([key, prop]) => {
+    const at = [...path, key]
+    const name = prop?.[HEADER]
+    return [...(/^(string|integer|boolean)$/.test(prop?.type) && /^[\w!#$%&'*+.^`|~-]+$/.test(name ?? '') ? [[name, at] as [string, string[]]] : []), ...mirrored(prop, at)]
+  })
 }
 
-interface JsonRpcResponse {
-  jsonrpc: '2.0'
-  id?: number | string
-  result?: any
-  error?: { code: number; message: string; data?: unknown }
+/** A tool with a misplaced, invalid or repeated header must not be offered. */
+const valid = (tool: MCPTool) => {
+  const names = mirrored(tool.inputSchema).map(([name]) => name.toLowerCase())
+  return new Set(names).size === JSON.stringify(tool.inputSchema ?? {}).split(`"${HEADER}":`).length - 1
 }
 
-export class MCPError extends Error {
-  constructor(
-    message: string,
-    readonly code?: number,
-  ) {
-    super(message)
-    this.name = 'MCPError'
-  }
-}
+export function mcp(o: MCPOptions): ToolProvider {
+  const name = (o.name ?? new URL(o.url, globalThis.location?.href ?? 'http://localhost').hostname.replace(/^(www|api|mcp)\./, '').split('.')[0]!).replace(/[^\w-]/g, '_')
+  let version = VERSION
+  let session: string | null = null
+  let next = 0
+  let cache: { until: number; tools: Promise<Tool[]> } | undefined
 
-/** A low-level MCP client. Most apps only need `mcp()`. */
-export class MCPClient {
-  private session?: string
-  private protocol = MCP_PROTOCOL_VERSION
-  private ready?: Promise<void>
-  private negotiated = false
-  private nextId = 1
-  serverInfo?: { name?: string; version?: string }
-
-  constructor(private options: MCPOptions) {}
-
-  private async headers(): Promise<Record<string, string>> {
-    const h = this.options.headers
-    const extra = typeof h === 'function' ? await h() : (h ?? {})
-    return {
-      'content-type': 'application/json',
-      accept: 'application/json, text/event-stream',
-      ...(this.session ? { 'mcp-session-id': this.session } : {}),
-      ...(this.negotiated ? { 'mcp-protocol-version': this.protocol } : {}),
-      ...extra,
-    }
-  }
-
-  private async post(body: object, signal?: AbortSignal, expectId?: number): Promise<JsonRpcResponse | undefined> {
-    const doFetch = this.options.fetch ?? globalThis.fetch
-    const res = await doFetch(this.options.url, {
+  async function send(method: string, params: any, signal?: AbortSignal, extra?: Record<string, string>): Promise<any> {
+    const id = method.startsWith('notifications/') ? undefined : ++next
+    const modern = version === VERSION
+    const res = await fetch(o.url, {
       method: 'POST',
-      headers: await this.headers(),
-      body: JSON.stringify(body),
+      credentials: o.credentials,
       signal,
-      credentials: this.options.credentials ?? 'same-origin',
+      headers: {
+        'content-type': 'application/json',
+        accept: 'application/json, text/event-stream',
+        ...(method !== 'initialize' && { 'mcp-protocol-version': version }),
+        ...(modern && { 'mcp-method': method, ...(params.name && { 'mcp-name': ascii(params.name) }) }),
+        ...(session && { 'mcp-session-id': session }),
+        ...extra,
+        ...(typeof o.headers === 'function' ? await o.headers() : o.headers),
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0', id, method,
+        params: modern ? { ...params, _meta: { [META + 'protocolVersion']: version, [META + 'clientInfo']: client, [META + 'clientCapabilities']: {} } } : params,
+      }),
     })
-    const session = res.headers.get('mcp-session-id')
-    if (session) this.session = session
-    if (res.status === 404 && this.session && expectId != null) {
-      // The server forgot our session: start over once.
-      this.session = undefined
-      this.ready = undefined
-      this.negotiated = false
-      throw new MCPError('MCP session expired', 404)
-    }
-    if (!res.ok && res.status !== 202) {
-      const text = await res.text().catch(() => '')
-      throw new MCPError(`MCP server responded ${res.status}${text ? `: ${text.slice(0, 200)}` : ''}`, res.status)
-    }
-    if (expectId == null || res.status === 202) return undefined
-    const type = res.headers.get('content-type') ?? ''
-    if (type.includes('text/event-stream')) {
-      for await (const ev of parseSSE(res)) {
-        if (!ev.data) continue
-        let msg: JsonRpcResponse | JsonRpcResponse[]
-        try {
-          msg = JSON.parse(ev.data)
-        } catch {
-          continue
-        }
-        for (const m of Array.isArray(msg) ? msg : [msg]) if (m.id === expectId) return m
+    session = res.headers.get('mcp-session-id') ?? session
+    let reply: any
+    if (id && res.headers.get('content-type')?.includes('event-stream')) {
+      for await (const m of sse(res)) {
+        reply = [m].flat().find((r) => r.id === id)
+        if (reply) break
       }
-      throw new MCPError('MCP stream ended without a response')
+    } else {
+      const text = await res.text()
+      try {
+        reply = [JSON.parse(text)].flat()[0]
+      } catch {}
     }
-    const json = (await res.json()) as JsonRpcResponse | JsonRpcResponse[]
-    const list = Array.isArray(json) ? json : [json]
-    return list.find((m) => m.id === expectId) ?? list[0]
+    if (reply?.result && res.ok) return reply.result
+    if (!id && res.ok) return
+    throw Object.assign(new Error(reply?.error?.message ?? (res.ok ? `${name} sent no reply` : `${name} answered ${res.status}`)), { status: res.status })
   }
 
-  private async request<T = any>(method: string, params: object | undefined, signal?: AbortSignal, retry = true): Promise<T> {
-    if (method !== 'initialize') await this.connect(signal)
-    const id = this.nextId++
-    let res: JsonRpcResponse | undefined
-    try {
-      res = await this.post({ jsonrpc: '2.0', id, method, ...(params ? { params } : {}) }, signal, id)
-    } catch (err) {
-      if (retry && err instanceof MCPError && err.code === 404 && method !== 'initialize') return this.request(method, params, signal, false)
-      throw err
-    }
-    if (!res) throw new MCPError(`No response to ${method}`)
-    if (res.error) throw new MCPError(res.error.message, res.error.code)
-    return res.result as T
+  async function handshake(signal?: AbortSignal) {
+    version = LEGACY
+    session = null
+    const hello = await send('initialize', { protocolVersion: LEGACY, capabilities: {}, clientInfo: client }, signal)
+    version = hello.protocolVersion ?? LEGACY
+    await send('notifications/initialized', {}, signal)
   }
 
-  /** Initialize the session (once). */
-  connect(signal?: AbortSignal): Promise<void> {
-    this.ready ??= (async () => {
-      const result = await this.request<{ protocolVersion?: string; serverInfo?: { name?: string; version?: string } }>(
-        'initialize',
-        { protocolVersion: MCP_PROTOCOL_VERSION, capabilities: {}, clientInfo: { name: 'qikbar', version: '0.2.2' } },
-        signal,
-      )
-      if (result?.protocolVersion) this.protocol = result.protocolVersion
-      this.negotiated = true
-      this.serverInfo = result?.serverInfo
-      await this.post({ jsonrpc: '2.0', method: 'notifications/initialized' }, signal)
-    })()
-    this.ready.catch(() => {
-      this.ready = undefined
+  /** Repeats a request once when an older server has forgotten the session. */
+  const request = (method: string, params: object, signal?: AbortSignal, extra?: Record<string, string>) =>
+    send(method, params, signal, extra).catch(async (err) => {
+      if (!session || err.status !== 404) throw err
+      await handshake(signal)
+      return send(method, params, signal, extra)
     })
-    return this.ready
-  }
 
-  /** List every tool, following pagination. */
-  async listTools(signal?: AbortSignal): Promise<MCPToolInfo[]> {
-    const tools: MCPToolInfo[] = []
+  async function list(signal?: AbortSignal) {
+    const tools: MCPTool[] = []
     let cursor: string | undefined
-    for (let page = 0; page < 20; page++) {
-      const res = await this.request<{ tools?: MCPToolInfo[]; nextCursor?: string }>('tools/list', cursor ? { cursor } : undefined, signal)
-      tools.push(...(res?.tools ?? []))
-      cursor = res?.nextCursor
-      if (!cursor) break
-    }
+    let pages = 0
+    do {
+      const page = await request('tools/list', { cursor }, signal)
+      tools.push(...page.tools)
+      cursor = page.nextCursor
+    } while (cursor != null && tools.length < 500 && ++pages < 50)
     return tools
   }
 
-  /** Call a tool and return its result as text for the model. */
-  async callTool(name: string, args: Record<string, unknown>, signal?: AbortSignal): Promise<string> {
-    const res = await this.request<{ content?: MCPContent[]; structuredContent?: unknown; isError?: boolean }>('tools/call', { name, arguments: args }, signal)
-    const text = contentToText(res?.content, res?.structuredContent)
-    if (res?.isError) throw new MCPError(text || `Tool ${name} failed`)
-    return text
-  }
-
-  /** End the session (best effort). */
-  async close() {
-    if (!this.session) return
-    const doFetch = this.options.fetch ?? globalThis.fetch
-    try {
-      await doFetch(this.options.url, { method: 'DELETE', headers: await this.headers(), credentials: this.options.credentials ?? 'same-origin' })
-    } catch {
-      // ignore
-    }
-    this.session = undefined
-    this.ready = undefined
-    this.negotiated = false
-  }
-}
-
-function contentToText(content: MCPContent[] | undefined, structured: unknown): string {
-  const parts: string[] = []
-  for (const c of content ?? []) {
-    if (c.type === 'text' && c.text != null) parts.push(c.text)
-    else if (c.type === 'resource' && c.resource?.text) parts.push(c.resource.text)
-    else if (c.type === 'resource_link') parts.push(`[${c.name ?? c.uri}](${c.uri})`)
-    else if (c.type === 'image' || c.type === 'audio') parts.push(`[${c.type}${c.mimeType ? ` ${c.mimeType}` : ''}]`)
-  }
-  if (!parts.length && structured !== undefined) return JSON.stringify(structured)
-  return parts.join('\n\n')
-}
-
-function nameFromUrl(url: string): string {
-  try {
-    const u = new URL(url, typeof location !== 'undefined' ? location.href : 'http://localhost')
-    const host = u.host.replace(/^(www|api|mcp)\./, '').split('.')[0]
-    return (host || 'mcp').replace(/[^a-zA-Z0-9_-]/g, '_')
-  } catch {
-    return 'mcp'
-  }
-}
-
-/** Use an MCP server's tools in the bar's AI chat. */
-export function mcp(options: MCPOptions): ToolProvider & { client: MCPClient; refresh(): void } {
-  const client = new MCPClient(options)
-  const name = (options.name ?? nameFromUrl(options.url)).replace(/[^a-zA-Z0-9_-]/g, '_')
-  let cache: { at: number; tools: Promise<Tool[]> } | undefined
-  const ttl = options.ttl ?? 5 * 60_000
-
-  const shouldConfirm = (info: MCPToolInfo) => {
-    const c = options.confirm
-    if (typeof c === 'function') return c(info)
-    if (typeof c === 'boolean') return c
-    return info.annotations?.readOnlyHint !== true
-  }
-
-  const load = async (signal?: AbortSignal): Promise<Tool[]> => {
-    const infos = await client.listTools(signal)
-    return infos
-      .filter((t) => (!options.include || options.include.includes(t.name)) && !options.exclude?.includes(t.name))
-      .map(
-        (info): Tool => ({
-          name: info.name,
-          description: info.description || info.annotations?.title || info.title || info.name,
-          parameters: info.inputSchema ?? { type: 'object', properties: {} },
-          confirm: shouldConfirm(info) ? () => `Allow ${info.annotations?.title ?? info.title ?? info.name} (${name})?` : false,
-          run: (args, ctx) => client.callTool(info.name, (args ?? {}) as Record<string, unknown>, ctx.signal),
-        }),
-      )
+  async function load(signal?: AbortSignal): Promise<Tool[]> {
+    const tools = await list(signal).catch(async (err) => {
+      if (version !== VERSION || signal?.aborted) throw err
+      // Not a current server, or one whose CORS rules don't know the new headers.
+      try {
+        await handshake(signal)
+      } catch {
+        version = VERSION
+        throw err
+      }
+      return list(signal)
+    })
+    return tools.filter((t) => (!o.only || o.only.includes(t.name)) && valid(t)).map((t): Tool => {
+      const title = t.title ?? t.annotations?.title ?? t.name
+      const ask = typeof o.confirm === 'function' ? o.confirm(t) : (o.confirm ?? !t.annotations?.readOnlyHint)
+      return {
+        name: t.name,
+        about: t.description ?? title,
+        input: t.inputSchema,
+        confirm: ask && (() => `Allow “${title}” (${name})?`),
+        async run(input, ctx) {
+          const extra: Record<string, string> = {}
+          for (const [header, path] of mirrored(t.inputSchema)) {
+            const value = path.reduce((v, key) => v?.[key], input)
+            if (value != null) extra['mcp-param-' + header] = ascii(String(value))
+          }
+          const r = await request('tools/call', { name: t.name, arguments: input }, ctx.signal, version === VERSION ? extra : undefined)
+          if (r.resultType === 'input_required') throw new Error(`${name} asked for input that can't be given here.`)
+          const text = (r.content ?? []).map((c: any) =>
+            c.text ?? c.resource?.text ?? (c.uri ? `[${c.title ?? c.name ?? c.uri}](${c.uri})` : `[${c.type}]`)).join('\n\n') || JSON.stringify(r.structuredContent ?? 'Done.')
+          if (r.isError) throw new Error(text)
+          return text
+        },
+      }
+    })
   }
 
   return {
     name,
-    client,
-    refresh() {
-      cache = undefined
-    },
     tools(signal) {
-      if (!cache || Date.now() - cache.at > ttl) {
-        const entry = { at: Date.now(), tools: load(signal) }
-        cache = entry
+      if (!cache || Date.now() > cache.until) {
+        const entry = (cache = { until: Date.now() + 3e5, tools: load(signal) })
         entry.tools.catch(() => {
           if (cache === entry) cache = undefined
         })

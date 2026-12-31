@@ -5,27 +5,68 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
+env:
+  BLOOD_VERSION: 0.0.28
+  # Named by version: Clang 23.1.0 to 23.1.6 compile some loops wrong.
+  BLOOD_CC: clang-18
+
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: actions/cache@v4
+        with:
+          path: ~/.blood
+          key: blood-${{ env.BLOOD_VERSION }}-${{ hashFiles('package.lock') }}
+      - name: Install Blood
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends clang-18 lld-18
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+          test -x ~/.blood/toolchains/v$BLOOD_VERSION/blood && exit 0
+          curl -fsSLo blood.sh https://raw.githubusercontent.com/anomalyco/blood/9f25bea4ead14271aa2040bd16e662c4a9ab6970/tools/install/install.sh
+          echo "aa370ee4ec5204e7c76273840e27af55ca55a72f8171f29de323aae0ad6a2a6e  blood.sh" | sha256sum --check
+          sh blood.sh --version $BLOOD_VERSION
       - run: bun install --frozen-lockfile
-      - name: Typecheck library
-        run: bun run --filter @qikbar/qikbar typecheck
-      - name: Test library
-        run: bun run --filter @qikbar/qikbar test
-      - name: Build library
-        run: bun run --filter @qikbar/qikbar build
-      - name: Check website
-        run: cd apps/web && bunx astro check
-      - name: Build website
-        run: bun run --filter @qikbar/web build
-      - name: Build React example
-        run: bun run --filter @qikbar/example-react build
-      - name: Typecheck video
-        run: bun run --filter @qikbar/video typecheck
+      # Named one by one: without names, Blood skips `site/server`, which is inside another package.
+      - run: blood check engine site site/server
+      - run: blood test engine && blood test site && blood test server
+      - run: bun run typecheck
+      - run: bun engine/build.ts --check
+      - run: bun run build:ext
+      - run: bun run build:lib
+      - run: bun run --filter @qikbar/qikbar test
+      - run: bun run test:ext
+      - run: bun run build:site
+      - name: Attack the web server
+        run: |
+          PORT=4000 target/site/server site/dist &
+          sleep 1
+          ulimit -n 20000
+          bun site/server/loadtest.ts 4000 $!
+      - name: Test the engine as this compiler builds it
+        # Another compiler emits other bytes for the same source. The committed engine has passed the
+        # tests above; now the one built here has to.
+        run: bun run build:engine && bun run --filter @qikbar/qikbar test
+
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t qikbar .
+      - run: |
+          docker run -d --name site --read-only --cap-drop ALL -p 3000:3000 qikbar
+          for _ in $(seq 20); do curl -fs localhost:3000/healthz && break || sleep .5; done
+          curl -fsS localhost:3000/ | grep -q '<h1>'
+          docker stop site && test "$(docker inspect -f '{{.State.ExitCode}}' site)" = 0

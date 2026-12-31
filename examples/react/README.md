@@ -1,12 +1,8 @@
-# React example
-
-A Vite + React app using `@qikbar/qikbar/react`.
+# Qikbar with React
 
 ```bash
-# from the repo root
-bun install
-bun run build:lib
+bun install && bun run build:lib   # once, in the root of the repository
 cd examples/react && bun run dev
 ```
 
-It shows `<Qikbar>` with routes, commands and extensions, client-side navigation through state, `useCommands` for page-specific commands, and `<QikbarTrigger>`.
+`src/main.tsx` shows the `<Qikbar>` component, client-side navigation, a shortcut, a command that asks for a value, and `useItems` for commands that belong to one page.

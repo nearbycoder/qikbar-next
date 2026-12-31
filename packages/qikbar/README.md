@@ -1,121 +1,40 @@
-<p>
-  <img src="https://raw.githubusercontent.com/nearbycoder/qikbar-next/main/assets/logo-wordmark-light.png" width="240" alt="Qikbar">
-</p>
+# Qikbar
 
-# qikbar
+Cmd+K for any website: a small, fast command bar with search, commands, extensions and AI.
 
-**The open-source command bar for any web app.** Raycast-style search, routing, actions, extensions and AI in one tiny, themeable package with zero dependencies.
-
-📖 **Docs:** [qikbar.com/docs](https://qikbar.com/docs) · 🤖 **For AI agents:** [qikbar.com/llms-full.txt](https://qikbar.com/llms-full.txt)
-
-```bash
-npm install @qikbar/qikbar
+```sh
+npx @qikbar/qikbar
 ```
 
-## Vanilla
+This finds your framework, installs the package and shows you what it changed. Or do it by hand:
 
 ```ts
-import { createQikbar, form } from '@qikbar/qikbar'
-import { calculator, themeSwitcher } from '@qikbar/qikbar/extensions'
+import { qikbar } from '@qikbar/qikbar'
 
-const bar = createQikbar({
-  navigate: (href) => router.push(href),
-  routes: [
-    { path: '/', title: 'Dashboard', icon: 'home' },
-    { path: '/settings', title: 'Settings', icon: 'settings' },
-  ],
-  commands: [
-    { title: 'Toggle sidebar', icon: 'layout-dashboard', shortcut: 'mod+b', run: () => toggleSidebar() },
+qikbar({
+  items: [
+    { title: 'Billing', href: '/settings/billing', icon: 'card' },
     {
-      title: 'Invite teammate',
-      icon: 'users',
-      view: form({
-        title: 'Invite teammate',
-        fields: [{ name: 'email', label: 'Email', type: 'email', required: true }],
-        onSubmit: async (values, ctx) => {
-          await api.invite(values.email)
-          ctx.toast({ title: 'Invite sent', style: 'success' })
-        },
-      }),
+      title: 'New project',
+      icon: 'plus',
+      shortcut: 'c p',
+      run: () => ({ title: 'New project', form: [{ name: 'name' }], submit: ({ name }) => ({ toast: `Created ${name}` }) }),
     },
   ],
-  sources: [
-    {
-      id: 'projects',
-      title: 'Projects',
-      search: async ({ query, signal }) =>
-        (await fetch(`/api/projects?q=${query}`, { signal }).then((r) => r.json())).map((p) => ({
-          title: p.name,
-          icon: 'folder',
-          href: `/projects/${p.id}`,
-        })),
-    },
-  ],
-  extensions: [calculator(), themeSwitcher()],
-  theme: 'linear',
 })
 ```
 
-## React
+| Import | |
+| --- | --- |
+| `@qikbar/qikbar` | `qikbar()` and the types |
+| `@qikbar/qikbar/react`, `/vue`, `/svelte`, `/solid` | Components and hooks |
+| `@qikbar/qikbar/element` | The `<qik-bar>` element |
+| `@qikbar/qikbar/ai` | Model providers, MCP and embeddings |
+| `@qikbar/qikbar/server` | The AI endpoint for your server |
+| `@qikbar/qikbar/themes` | The built-in themes as objects |
 
-```tsx
-import { Qikbar, useCommands } from '@qikbar/qikbar/react'
+Without a build step: `<script src="https://qikbar.com/q.js" async></script>`
 
-<Qikbar routes={routes} commands={commands} navigate={(href) => router.push(href)} />
+[Docs](https://qikbar.com/docs) · [Extensions](https://qikbar.com/extensions) · [GitHub](https://github.com/nearbycoder/qikbar-next) · MIT
 
-// Page-specific commands, anywhere in the tree
-useCommands([{ title: 'Archive project', icon: 'trash', run: archive }], [archive])
-```
-
-## Vue, Svelte, Solid and web components
-
-```ts
-import { Qikbar, useCommands } from '@qikbar/qikbar/vue' // <Qikbar :config="…" />
-import { qikbarStore } from '@qikbar/qikbar/svelte' // $bar is the state
-import { QikbarProvider, useCommands } from '@qikbar/qikbar/solid'
-import '@qikbar/qikbar/element' // <qik-bar><qik-command href="/settings">Settings</qik-command></qik-bar>
-```
-
-## Mobile, personalization and more
-
-```ts
-createQikbar({
-  launcher: 'touch', // a floating search button on phones
-  labels: de, // from '@qikbar/qikbar/locales'
-  semantic: { embed: proxyEmbeddings({ url: '/api/embed' }) }, // search by meaning
-  webmcp: true, // let browser AI agents use your commands
-  onEvent: (e) => posthog.capture(`command_bar_${e.type}`, e), // analytics
-})
-```
-
-Users can pin commands (⌘⇧P) and give them aliases, lists can be `multiSelect` with bulk `runMany` actions, and `ctx.toast({ title, undo })` adds Undo with ⌘Z.
-
-## Extensions from the registry
-
-```bash
-npx @qikbar/qikbar add weather currency
-```
-
-## AI
-
-```ts
-import { createQikbar, proxy } from '@qikbar/qikbar'
-createQikbar({ routes, commands, ai: proxy('/api/qikbar') })
-
-// app/api/qikbar/route.ts
-import { createHandler, anthropic } from '@qikbar/qikbar/server'
-export const POST = createHandler({ provider: anthropic({ apiKey: process.env.ANTHROPIC_API_KEY }) })
-```
-
-Press <kbd>Tab</kbd> in the bar to ask AI. The model can search and run your commands. Providers: `anthropic`, `openai`, `gemini`, `openaiCompatible`, `ollama`, `browserAI`, `proxy`, `byok`. Add MCP servers' tools with `ai: { provider, mcp: [mcp({ url: '/api/mcp' })] }`.
-
-## Script tag
-
-```html
-<script src="https://unpkg.com/@qikbar/qikbar/dist/qikbar.global.js"></script>
-<script>Qikbar.createQikbar({ autoIndex: true })</script>
-```
-
-## License
-
-MIT
+Version 1.0 is a rewrite and is not compatible with 0.x.
