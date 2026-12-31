@@ -103,7 +103,7 @@ priv fn Site.tags(s: Site, p: Page) -> Vec<web.Head.Tag> {
         script(THEME),
         web.Head.Tag.attr(script(VISITS), "referrerpolicy", "no-referrer"),
         web.Head.Tag.attr(web.Head.Tag.script("/q.js", false), "async", ""),
-        web.Head.Tag.script(s.assets.js, true),
+        web.Head.Tag.attr(web.Head.Tag.script(s.assets.js, true), "data-more", s.assets.more),
         web.Head.Tag.attr(web.Head.Tag.meta("theme-color", "#F2F1EF"), "media", "(prefers-color-scheme: light)"),
         web.Head.Tag.attr(web.Head.Tag.meta("theme-color", "#0A0A0A"), "media", "(prefers-color-scheme: dark)"),
     ]

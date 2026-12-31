@@ -58,10 +58,28 @@ const mock = {
   [FEED + 'births/03/09']: { births: [{ text: 'Somebody', year: -12, pages: [page] }] },
   [FEED + 'holidays/01/15']: { holidays: [{ text: 'Arbor Day (Egypt)', pages: [page] }] },
 }
+const wiki = (year, text, title, extract) => ({ year, text, pages: [{ ...page, titles: { normalized: title }, extract, thumbnail: undefined }] })
 export const tests = [
   { mock, item: 0, rows: 2, shows: ['Highlights, January 15', '2009', '## [Flight 1549](https://en.wikipedia.org/wiki/Flight_1549)\n\n![](https://upload.wikimedia.org/p.jpg)'], then: [{ type: '2009', rows: 1 }, { pick: 0, opens: page.content_urls.desktop.page }] },
   { mock, item: 0, pick: 'Otho', copies: 'Otho seizes power.' },
   { mock, item: 0, args: { kind: 'Births', date: '1999-03-09' }, shows: ['Births, March 9', '12 BC'], then: { action: 'Copy Text', copies: /Somebody/ } },
   { mock, item: 0, args: { kind: 'Holidays' }, action: 'Copy Text', copies: 'Arbor Day (Egypt)' },
   { mock: { 'https:': 500 }, item: 0, fails: 'Wikipedia is not answering' },
+  {
+    mock: {
+      [FEED + 'selected/01/15']: {
+        selected: [
+          wiki(2009, 'US Airways Flight 1549 lands safely on the Hudson River after losing both engines.', 'US Airways Flight 1549', 'A flight from New York that struck a flock of birds soon after takeoff. All 155 people on board survived.'),
+          wiki(2001, 'Wikipedia, a free encyclopedia that anyone can edit, goes online.', 'Wikipedia', 'A free online encyclopedia.'),
+          wiki(1967, 'The first Super Bowl is played in Los Angeles.', 'Super Bowl I', 'The Green Bay Packers beat the Kansas City Chiefs.'),
+          wiki(1759, 'The British Museum in London opens to the public.', 'British Museum', 'A museum of human history, art and culture.'),
+          wiki(1559, 'Elizabeth I is crowned Queen of England.', 'Elizabeth I', 'Queen of England and Ireland until 1603.'),
+        ],
+      },
+    },
+    item: 0,
+    rows: 5,
+    shows: 'All 155 people on board survived',
+    preview: true,
+  },
 ]

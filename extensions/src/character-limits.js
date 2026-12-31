@@ -100,4 +100,5 @@ export const tests = /* @__PURE__ */ (() => [
   { name: 'euro sign takes two', item: 0, type: '5 €', shows: '4 / 160' },
   { name: 'special characters', item: 0, type: 'п'.repeat(71), shows: ['2 messages, shorter because', '71 / 134'] },
   { selection: 'two\n lines', item: 0, shows: '9 / 280' },
+  { item: 0, type: 'Dark mode is here. Turn it on in Settings and tell us what you think.', rows: 14, first: 'X post', shows: '69 / 280', preview: true },
 ])()

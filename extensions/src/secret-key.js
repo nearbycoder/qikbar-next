@@ -50,7 +50,7 @@ export default {
 
 export const demo = 'secret key'
 export const tests = [
-  { item: 0, rows: 5, first: /^[\da-f]{64}$/, then: { pick: 1, copies: (k) => atob(k).length === 32 } },
+  { item: 0, rows: 5, first: /^[\da-f]{64}$/, preview: true, then: { pick: 1, copies: (k) => atob(k).length === 32 } },
   { item: 0, pick: 2, copies: /^[\w-]{43}$/ },
   // 256 bits / log2(62) = 42.99
   { item: 0, pick: 'sk_', copies: /^sk_[A-Za-z\d]{43}$/ },

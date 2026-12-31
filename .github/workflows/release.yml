@@ -1,0 +1,88 @@
+# Publishes the package to npm when a version tag is pushed. CONTRIBUTING.md says how to make one.
+#
+# There is no npm token: npm trusts this file in this repository (npmjs.com, the package's settings, "Trusted publisher").
+# Renaming it breaks that. Only the second job may publish, and it runs nothing but npm: no code from here or from a dependency.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    # With `pipefail`.
+    shell: bash
+
+jobs:
+  pack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - name: The tag is the version, and is on main
+        run: |
+          test "$GITHUB_REF_NAME" = "v$(node -p 'require("./packages/qikbar/package.json").version')"
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - run: bun install --frozen-lockfile
+      - run: bun run build:ext && bun run build:lib
+      - run: bun run --filter @qikbar/qikbar test
+      - run: bun run test:ext
+      - name: The package installs, and its command runs
+        run: |
+          npm install --global npm@12.2.1
+          cd packages/qikbar
+          npm publish --dry-run 2>&1 | tee "$RUNNER_TEMP/dry.log"
+          # npm warns when it has to correct something in package.json.
+          if grep -q 'npm warn publish' "$RUNNER_TEMP/dry.log"; then exit 1; fi
+          mkdir "$RUNNER_TEMP/package"
+          npm pack --silent --pack-destination "$RUNNER_TEMP/package"
+          cd "$(mktemp -d)"
+          echo '<!doctype html><html><head><title>T</title></head><body></body></html>' > index.html
+          npx --yes --package="$(ls "$RUNNER_TEMP"/package/*.tgz)" qikbar --yes < /dev/null
+          grep -q 'qikbar.com/q.js' index.html
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: package
+          path: ${{ runner.temp }}/package/*.tgz
+          if-no-files-found: error
+
+  publish:
+    needs: pack
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      # Without registry-url: it would set a token, and npm would use that instead.
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: package
+      - name: Publish
+        # A version such as 1.1.0-beta.1 is not what people get by default.
+        run: |
+          npm install --global npm@12.2.1
+          case "$GITHUB_REF_NAME" in *-*) tag=next ;; *) tag=latest ;; esac
+          npm publish --ignore-scripts --access public --tag "$tag" ./*.tgz
+      - name: Write the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          case "$GITHUB_REF_NAME" in *-*) pre=--prerelease ;; *) pre= ;; esac
+          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes $pre

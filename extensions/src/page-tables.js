@@ -68,6 +68,10 @@ export const demo = 'copy page tables'
 const html = `<table><caption>Bees</caption><tr><th>Kind</th><th>Size, mm</th></tr><tr><td>Honey "bee"</td><td>12</td></tr><tr><td>Mason|bee</td><td>9</td></tr></table>
 <table><tr><td rowspan="2">A</td><td colspan="2">B</td></tr><tr><td>C</td><td> D
  d</td></tr></table><table></table>`
+const tableOf = (name, rows) => `<table><caption>${name}</caption>${rows.map((r) => `<tr><td>${r.split('|').join('</td><td>')}</td></tr>`).join('')}</table>`
+const lakes = /* @__PURE__ */ (() =>
+  tableOf('Largest lakes', ['Lake|Where|Area, km²', 'Caspian Sea|Asia, Europe|371,000', 'Superior|North America|82,100', 'Victoria|Africa|68,800', 'Huron|North America|59,600']) +
+  tableOf('Deepest lakes', ['Lake|Where|Depth, m', 'Baikal|Russia|1,642', 'Tanganyika|Africa|1,470', 'Crater Lake|Oregon|594']))()
 export const tests = [
   { html, item: 0, rows: 2, first: 'Bees', shows: ['3 × 2', '2 × 3', '| Kind | Size, mm |'], then: { pick: 0, copies: 'Kind,"Size, mm"\n"Honey ""bee""",12\nMason|bee,9' } },
   { html, item: 0, pick: 1, copies: 'A,B,\n,C,D d' },
@@ -76,4 +80,5 @@ export const tests = [
   { html, item: 0, action: 'spreadsheets', copies: /^Kind\tSize, mm\n/ },
   { name: 'equal names and line breaks', html: '<table><tr><th>A</th><th>A</th><th></th></tr><tr><td>1<br>2</td><td><p>x</p><p>y</p></td><td>3</td></tr></table>', item: 0, action: 'JSON', copies: (text) => JSON.stringify(JSON.parse(text)) === '[{"A":"1 2","A 2":"x y","column3":"3"}]' },
   { item: 0, rows: 0, shows: 'no tables' },
+  { html: lakes, item: 0, rows: 2, first: 'Largest lakes', shows: ['5 × 3', '| Superior | North America | 82,100 |'], preview: true },
 ]

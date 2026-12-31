@@ -102,6 +102,7 @@ export const tests = [
   // A (dot, dash) and T (dash): 100, 220, then 3 units later 580.
   { before: audio, item: 0, type: 'at', action: 'Play Sound', closed: false, check: ({ window }) => JSON.stringify(window.played) === '[[0.3,100],[0,160],[0.3,220],[0,400],[0.3,580],[0,760],820]' },
   { query: '... --- ...', rows: 1, first: 'SOS' },
+  { item: 0, type: 'Meet me at noon', preview: true, rows: 1, first: '-- . . - / -- . / .- - / -. --- --- -.' },
   { query: '-', rows: 0 },
   { query: '...', rows: 0 },
 ]

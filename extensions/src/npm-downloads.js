@@ -51,8 +51,14 @@ const downloads = Array.from({ length: 60 }, (_, i) => {
   const day = new Date(Date.UTC(2025, 10, 17 + i)).toISOString().slice(0, 10)
   return { day, downloads: day < '2026' ? 100 : 200 }
 })
+// A year that grows, with quiet weekends.
+const year = Array.from({ length: 365 }, (_, i) => {
+  const at = new Date(Date.UTC(2025, 0, 15 + i))
+  return { day: at.toISOString().slice(0, 10), downloads: Math.round((8e5 + i * 1700) * (at.getUTCDay() % 6 ? 1.1 : 0.6)) }
+})
 const mock = {
   'https://api.npmjs.org/downloads/range/last-year/@scope/kit': { downloads },
+  'https://api.npmjs.org/downloads/range/last-year/preact': { downloads: year },
   'https://api.npmjs.org/downloads/range/last-year/new': { downloads: downloads.map((d) => ({ ...d, downloads: 0 })) },
   'https://api.npmjs.org/downloads/range/last-year/OldName': { downloads },
   'https://api.npmjs.org/downloads/range/last-year/New': 404,
@@ -60,6 +66,7 @@ const mock = {
   'https://api.npmjs.org/downloads/range/last-year/nope': 404,
 }
 export const tests = [
+  { mock, item: 0, args: { name: 'preact' }, shows: ['# 9.5M a week', '% on the week before'], then: { enter: true, preview: true, copies: /^preact: 9,\d{3},\d{3} downloads a week$/ } },
   {
     // January 9 to 15 is 7 × 200; January 2 to 8 is the same.
     mock, item: 0, args: { name: '@scope/kit' }, shows: ['# 1.4K a week', '0% on the week before. 7.5K in the last year', '| 2026-01 | 3K | 200 | ████████████████ |\n| 2025-12 | 3.1K | 100 | ████████ |\n| 2025-11 | 1.4K | 100 | ████████ |'],

@@ -37,6 +37,7 @@ export const tests = [
   {
     item: 0,
     rows: 10,
+    preview: true,
     then: {
       pick: 'Light, white',
       copies: 'background: rgb(255 255 255 / 0.2);\n-webkit-backdrop-filter: blur(8px) saturate(160%);\nbackdrop-filter: blur(8px) saturate(160%);\nborder: 1px solid rgb(255 255 255 / 0.3);\nborder-radius: 16px;',

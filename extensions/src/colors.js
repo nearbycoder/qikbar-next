@@ -87,7 +87,7 @@ export default {
 
 export const demo = '#22d3ee'
 export const tests = [
-  { query: '#22d3ee', rows: 4, shows: ['rgb(34 211 238)', 'hsl(188 86% 53%)', 'oklch(79.7% 0.134 211.5)'], then: { pick: 'hsl', copies: 'hsl(188 86% 53%)' } },
+  { query: '#22d3ee', preview: true, rows: 4, shows: ['rgb(34 211 238)', 'hsl(188 86% 53%)', 'oklch(79.7% 0.134 211.5)'], then: { pick: 'hsl', copies: 'hsl(188 86% 53%)' } },
   { query: '#FFF', shows: ['#ffffff', 'hsl(0 0% 100%)', 'oklch(100.0% 0.000 0)'] },
   { query: 'hsl(188deg, 86%, 53%)', first: /^#2\dd\d/ },
   { query: 'rgb(34 211 238 / 50%)', first: '#22d3ee' },

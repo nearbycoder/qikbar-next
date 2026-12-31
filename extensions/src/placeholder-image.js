@@ -55,4 +55,5 @@ export const tests = [
   { item: 0, type: '1200*630', rows: 4 },
   { item: 0, type: '600px x 400px Hero', pick: 'SVG Code', copies: /width="600" height="400".*>Hero</ },
   { item: 0, type: '0x50', rows: 0 },
+  { item: 0, type: '1200x630 Summer Sale #1d4ed8 #ffffff', preview: true, rows: 4, shows: 'width="1200" height="630"' },
 ]

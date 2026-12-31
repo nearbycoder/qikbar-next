@@ -153,9 +153,10 @@ export default {
 
 export const demo = 'toml to json'
 
-const toml = (toml, value) => ({ item: 0, then: [{ submit: { toml } }, { enter: true, copies: JSON.stringify(value, null, 2) }] })
+const toml = (toml, value, preview) => ({ item: 0, then: [{ submit: { toml } }, { enter: true, copies: JSON.stringify(value, null, 2), preview }] })
 const fails = (toml, message) => ({ item: 0, submit: { toml }, fails: message })
 export const tests = [
+  toml('title = "Weather app"\n\n[server]\nport = 8080\nhosts = ["alpha", "beta"]\n\n[cache]\nenabled = true\nminutes = 15', { title: 'Weather app', server: { port: 8080, hosts: ['alpha', 'beta'] }, cache: { enabled: true, minutes: 15 } }, true),
   toml('# app\ntitle = "TOML \\u00e9\\U0001F600"\n[owner]\nborn = 1979-05-27T07:32:00Z\nok = true # yes\n[a."b.c".d]\nn = 1_000\nx = 0xff\nf = -1.5e3', { title: 'TOML é😀', owner: { born: '1979-05-27T07:32:00Z', ok: true }, a: { 'b.c': { d: { n: 1000, x: 255, f: -1500 } } } }),
   toml('[[p]]\nname = \'a\\b\'\n[p.x]\ny = 1\n[[p]]\ntags = [ "x", # one\n  "y", ]\npt = { x = 1, "y z" = [[1], []], k.l = 2 }', { p: [{ name: 'a\\b', x: { y: 1 } }, { tags: ['x', 'y'], pt: { x: 1, 'y z': [[1], []], k: { l: 2 } } }] }),
   toml('s = """\nRoses \\\n   are "red"\n"""\nl = \'\'\'C:\\x\'\'\'\nbig = 9223372036854775807\ni = inf\nt = 07:32:00', { s: 'Roses are "red"\n', l: 'C:\\x', big: '9223372036854775807', i: 'inf', t: '07:32:00' }),

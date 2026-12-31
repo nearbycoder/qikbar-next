@@ -47,4 +47,9 @@ export const tests = [
   // Not only the first part.
   { item: 0, submit: { env: 'P="/bin":$PATH' }, then: { enter: true, copies: JSON.stringify({ P: '"/bin":$PATH' }, null, 2) } },
   { item: 0, submit: { env: '# nothing' }, fails: 'Paste lines such as' },
+  {
+    item: 0,
+    submit: { env: 'NODE_ENV=production\nPORT=3000 # behind the proxy\nAPI_URL="https://api.shop.example"\nCACHE_TTL=600\nLOG_LEVEL=info' },
+    then: { enter: true, copies: JSON.stringify({ NODE_ENV: 'production', PORT: '3000', API_URL: 'https://api.shop.example', CACHE_TTL: '600', LOG_LEVEL: 'info' }, null, 2), preview: true },
+  },
 ]

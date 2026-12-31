@@ -72,7 +72,14 @@ const mock = {
   [D + '8.8.8.8.in-addr.arpa&type=PTR']: { Status: 0, Answer: [{ name: '8.8.8.8.in-addr.arpa.', type: 12, TTL: 9, data: 'dns.google.' }] },
   [D + 'nope.example']: { Status: 3 },
 }
+const bakery = Object.fromEntries(
+  Object.entries({ AAAA: [28, '2001:db8::2c'], A: [1, '192.0.2.44'], MX: [15, '10 mx1.mail.example.'], NS: [2, 'ns1.dns.example.', 'ns2.dns.example.'], TXT: [16, 'v=spf1 include:mail.example -all'], CNAME: [5], CAA: [257] }).map(([name, [type, ...all]]) => [
+    `${D}bakery.example&type=${name}`,
+    { Status: 0, Answer: all.map((data) => ({ name: 'bakery.example.', type, TTL: 3600, data })) },
+  ]),
+)
 export const tests = [
+  { mock: bakery, item: 0, args: { domain: 'bakery.example' }, preview: true, rows: 6, first: '192.0.2.44', shows: ['2001:db8::2c', '10 mx1.mail.example.', 'v=spf1'] },
   { mock, item: 0, args: { domain: 'https://shop.example/cart?x=1' }, rows: 2, shows: ['DNS of shop.example', 'MX', '300 s'], then: [{ type: 'spf', rows: 1 }, { pick: 0, copies: 'v=spf1 ~all' }] },
   { mock, item: 0, args: { domain: 'www.shop.example' }, rows: 2, shows: ['CNAME', 'cdn.example.', '192.0.2.7'] },
   { mock, item: 0, args: { domain: 'shop.example', type: 'SOA' }, rows: 0, shows: 'No records of this type' },

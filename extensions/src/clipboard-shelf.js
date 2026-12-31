@@ -66,4 +66,8 @@ export const tests = [
   { store, item: 'Clipboard Shelf', rows: 2, first: 'first line second', then: { enter: true, copies: 'first line\nsecond' } },
   { store, item: 'Clipboard Shelf', mark: [0, 1], action: 'Copy Together', copies: 'first line\nsecond\nhttps://example.com' },
   { store, item: 'Clipboard Shelf', action: 'Remove', rows: 1, then: { undo: true, rows: 2 } },
+  {
+    store: { all: ['npm create vite@latest my-app\ncd my-app\nnpm install\nnpm run dev', 'https://developer.mozilla.org/en-US/docs/Web/CSS', 'Thanks for the quick reply. Tuesday at 10 works for me.', '#22d3ee'] },
+    item: 'Clipboard Shelf', rows: 4, first: 'npm create vite@latest my-app cd my-app npm install npm run dev', preview: true,
+  },
 ]

@@ -101,4 +101,9 @@ export const tests = /* @__PURE__ */ (() => [
   makes('backticks in code', '<pre>```\na\n```</pre>', '````\n```\na\n```\n````'),
   { item: 0, submit: { html: '<br><script>x</script>' }, fails: 'nothing to show' },
   { selection: '<b>a</b>', item: 0, submit: {}, shows: '**a**' },
+  {
+    item: 0,
+    submit: { html: '<h1>Banana bread</h1><p>Ready in <strong>one hour</strong>, from <a href="https://example.com/recipes">our recipes</a>.</p><h2>Ingredients</h2><ul><li>3 ripe bananas</li><li>250 g flour</li><li>100 g butter</li></ul><table><tr><th>Step</th><th>Time</th></tr><tr><td>Mix</td><td>10 min</td></tr><tr><td>Bake</td><td>50 min</td></tr></table>' },
+    then: { enter: true, preview: true, copies: '# Banana bread\n\nReady in **one hour**, from [our recipes](https://example.com/recipes).\n\n## Ingredients\n\n- 3 ripe bananas\n- 250 g flour\n- 100 g butter\n\n| Step | Time |\n| --- | --- |\n| Mix | 10 min |\n| Bake | 50 min |' },
+  },
 ])()

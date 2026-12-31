@@ -55,6 +55,7 @@ export default {
 export const demo = 'duplicate lines'
 const text = 'b@x.com\na\n\nB@x.com \nb@x.com\r\nc'
 export const tests = /* @__PURE__ */ (() => [
+  { item: 0, submit: { text: 'Milk\nEggs\nBread\nEggs\nCoffee\nMilk\nApples' }, preview: true, rows: 5, shows: ['7 lines', 'Milk\nEggs\nBread\nCoffee\nApples'] },
   { item: 0, submit: { text }, rows: 5, shows: ['5 lines', 'b@x.com\na\nB@x.com \nc'], then: { pick: 'Each line once', copies: 'b@x.com\na\nB@x.com \nc' } },
   { item: 0, submit: { text }, then: { pick: 'ignoring case', copies: 'b@x.com\na\nc' } },
   { item: 0, submit: { text }, then: { pick: 'that repeat', copies: 'b@x.com' } },

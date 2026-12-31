@@ -80,4 +80,5 @@ export const tests = [
   { item: 0, args: { secret: 'otpauth://totp/x?secret=GEZDGNBV&digits=20' }, fails: 'not in use' },
   { item: 0, args: { secret: 'otpauth://totp/x?secret=GEZDGNBV&algorithm=MD5' }, fails: 'not in use' },
   { item: 0, args: { secret: 'otpauth://hotp/x?secret=GEZDGNBV' }, fails: 'Only time-based' },
+  { now: '2026-01-15T12:00:12Z', item: 0, args: { secret: 'JBSW Y3DP EHPK 3PXP' }, rows: 2, shows: '18 s left', then: { pick: 0, copies: /^\d{6}$/, preview: true } },
 ]

@@ -88,7 +88,7 @@ export const tests = [
     then: { select: 'Cyber Monday', action: 'YYYY', copies: '2026-11-30' },
   },
   { item: 0, type: '2027', shows: ['Sunday, July 4, 2027, observed Monday, July 5, 2027', 'Saturday, December 25, 2027, observed Friday, December 24, 2027', 'Monday, May 31, 2027', 'Sunday, March 14, 2027', 'Sunday, November 7, 2027'] },
-  { item: 0, rows: 25, first: 'Martin Luther King Jr. Day', shows: ['in 4 days', 'Friday, January 1, 2027'], then: [{ type: "mother's", rows: 1, shows: 'Sunday, May 10, 2026' }, { enter: true, copies: 'Sunday, May 10, 2026' }] },
+  { item: 0, rows: 25, first: 'Martin Luther King Jr. Day', shows: ['in 4 days', 'Friday, January 1, 2027'], preview: true, then: [{ type: "mother's", rows: 1, shows: 'Sunday, May 10, 2026' }, { enter: true, copies: 'Sunday, May 10, 2026' }] },
   { item: 0, type: 'thanksgiving 2030', rows: 1, shows: 'Thursday, November 28, 2030' },
   { item: 0, type: '2019', rows: 24, hides: 'Juneteenth' },
   { item: 0, type: '2006', rows: 22, hides: 'Daylight', shows: 'Thursday, November 23, 2006' },

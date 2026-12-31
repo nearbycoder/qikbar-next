@@ -80,7 +80,7 @@ export const tests = [
   { query: 'float64', shows: '±1.7977 × 10^308' },
   { query: 'int33', rows: 0 },
   { query: 'interest', rows: 0 },
-  { item: 0, rows: 12, shows: '-128 to 127' },
+  { item: 0, rows: 12, shows: '-128 to 127', preview: true },
   { item: 0, type: '40000', rows: 5, first: 'uint16', shows: 'It fits in' },
   { item: 0, type: '-129', rows: 3 },
   { item: 0, type: 'bigint', rows: 1, then: { action: 'Smallest', copies: '-9223372036854775808' } },

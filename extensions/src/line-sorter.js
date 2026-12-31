@@ -68,4 +68,5 @@ export const tests = /* @__PURE__ */ (() => [
   sorts('Random', (t) => t.split('\n').sort().join() === text.split('\n').filter(Boolean).sort().join()),
   { selection: 'b\na', item: 0, submit: {}, shows: 'a\nb' },
   { item: 0, submit: {}, shows: 'Required' },
+  { item: 0, submit: { text: 'Tomatoes\nBread\nOlive oil\nEggs\nCoffee\nApples' }, preview: true, shows: 'Apples\nBread\nCoffee\nEggs\nOlive oil\nTomatoes' },
 ])()

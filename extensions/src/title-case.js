@@ -61,6 +61,7 @@ export const tests = /* @__PURE__ */ (() => [
   {
     item: 0,
     type: ' a walk through the woods with my iPhone: the end of it ',
+    preview: true,
     check: titles(
       'A Walk Through the Woods With My iPhone: The End of It',
       'A Walk Through the Woods With My iPhone: The End of It',

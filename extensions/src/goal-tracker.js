@@ -89,4 +89,13 @@ export const tests = [
   { store, item: 'Goals', then: { pick: 'Read', args: { value: 'some' }, fails: 'Enter +1 to add' } },
   { store: { all: [{ name: 'Run', target: 10, unit: 'km', now: 4, by: '2026-01-15' }, { name: 'Late', target: 10, unit: 'km', now: 4, by: '2026-01-14' }] }, item: 'Goals', shows: ['6 km a day for 1 day', '6 km short'] },
   { store, item: 'Goals', action: 'Delete', rows: 1, then: { undo: true, rows: 2 } },
+  {
+    store: { all: [
+      { name: 'Read more', target: 24, unit: 'books', now: 9, by: '2026-12-31' },
+      { name: 'Run', target: 500, unit: 'km', now: 210, by: '2026-06-30' },
+      { name: 'Save for Japan', target: 3000, unit: '€', now: 2450, by: '2026-04-01' },
+      { name: 'Learn Spanish', target: 60, unit: 'lessons', now: 60, by: '' },
+    ] },
+    item: 'Goals', rows: 4, shows: ['▰▰▰▱▱▱▱▱▱▱  0.3 books a week', '2,450 of 3,000 €', 'Reached'], preview: true,
+  },
 ]

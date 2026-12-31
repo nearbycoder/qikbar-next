@@ -89,4 +89,5 @@ export const tests = [
   { store, item: 'To-Do List', type: 'plant', rows: 2, then: { pick: 'Add', rows: 4, stores: { all: [{}, {}, {}, { text: 'plant' }] } } },
   { store, item: 'To-Do List', select: 'Call', action: 'Delete', rows: 2, shows: 'To-do deleted', then: { undo: true, rows: 3 } },
   { store, item: 'To-Do List', action: 'Delete Finished', rows: 2, hides: 'Pay rent' },
+  { store: { all: ['Buy milk', 'Call the dentist', 'Book train tickets', 'Water the plants', 'Pay rent'].map((text, i) => ({ id: i + 1, text, done: i > 3 })) }, item: 'To-Do List', rows: 5, first: 'Buy milk', shows: 'Done', preview: true },
 ]

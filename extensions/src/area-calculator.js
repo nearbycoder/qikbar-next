@@ -52,7 +52,7 @@ export default {
 export const demo = 'area circle 5'
 export const tests = [
   { query: 'area circle 5', rows: 2, first: '78.53981634', shows: ['31.41592654', 'Perimeter'], then: { pick: 0, copies: '78.53981634' } },
-  { query: 'area of a rectangle 3 x 4', first: '12', shows: '14' },
+  { query: 'area of a rectangle 3 x 4', first: '12', shows: '14', preview: true },
   { query: 'circumference of a circle 5', first: '31.41592654', shows: '78.53981634' },
   { item: 0, type: 'polygon 2 5', rows: 0 },
   { item: 0, type: 'sector 5 400', rows: 0 },

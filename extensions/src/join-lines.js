@@ -62,4 +62,5 @@ export const tests = /* @__PURE__ */ (() => [
   joins('JSON', '["red","O’Neil","it\'s \\"x\\""]'),
   { selection: 'a\nb', item: 0, submit: { by: ' ->\\n' }, rows: 10, then: { pick: 0, copies: 'a ->\nb' } },
   { item: 0, submit: {}, shows: 'Required' },
+  { item: 0, submit: { text: 'apples\nbananas\ncherries\noranges' }, rows: 9, shows: 'apples, bananas, cherries, and oranges', then: { pick: 'Commas', copies: 'apples, bananas, cherries, oranges', preview: true } },
 ])()

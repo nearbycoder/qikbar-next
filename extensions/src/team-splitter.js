@@ -69,4 +69,5 @@ export const tests = [
   { item: 0, submit: { names: 'Ann' }, fails: 'at least two people' },
   { item: 0, submit: { names: 'a,b,c', number: 4 }, fails: 'does not split 3 people' },
   { item: 0, submit: { names: 'a,b,c', number: 0, means: 'Teams of this size' }, fails: 'does not split' },
+  { item: 0, submit: { names: 'Maya, Leo, Nina, Omar, Priya, Tom, Zoe, Finn, Ada, Hugo, Iris', number: 3 }, rows: 3, shows: '11 People, 3 Teams', preview: true },
 ]

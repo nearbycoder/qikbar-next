@@ -112,6 +112,6 @@ export const tests = [
   { item: 0, min: 65, first: 'display: flex;' },
   { item: 0, type: 'round corners', rows: 1, then: { pick: 0, copies: 'border-radius: 8px;' } },
   { item: 0, type: 'frosted', then: { action: 'Read More', opens: 'https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/backdrop-filter' } },
-  { item: 0, type: 'center', min: 4 },
+  { item: 0, type: 'center', preview: true, min: 4 },
   { item: 0, type: 'javascript', rows: 0, shows: 'Nothing for that' },
 ]

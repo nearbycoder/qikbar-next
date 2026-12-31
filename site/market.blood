@@ -161,6 +161,12 @@ priv fn Site.index(s: Site, mut out: web.build.Site) {
                 no_matches(mut v)
                 v.ul(class: "list", id: "found", hidden: true) { _ => () }
             }
+            if n > 0 {
+                let (name, _) = cats[0]
+                let first: u64 = 0
+                for j in 0..n { if s.extensions[n - 1 - j].category == name { first = n - 1 - j } }
+                s.pane(s.extensions[first], mut v)
+            }
         }
         tray(mut v)
     }
@@ -170,6 +176,25 @@ priv fn fact(name: str, value: str, mut v: web.View<()>) {
     v.div { v =>
         v.dt { v => v.text(name) }
         v.dd { v => v.text(value) }
+    }
+}
+
+/// What adding it costs a visitor, and whom it talks to.
+priv fn facts(e: Extension, mut v: web.View<()>) {
+    v.dl(class: "facts") { v =>
+        if e.size > 0 { fact("Download", kb(e.size.to_f64()), mut v) }
+        fact("Contacts", if e.net.is_empty() { "No other site" } else { std.text.join(e.net, ", ") }, mut v)
+        if !e.by.is_empty() { fact("By", e.by, mut v) }
+    }
+}
+
+/// Beside a list: what the row that is pointed at does. It starts with `e`; the client takes the others from their pages.
+pub fn Site.pane(s: Site, e: Extension, mut v: web.View<()>) {
+    v.el("aside", id: "look", label: "Preview") { v =>
+        v.h2 { v => v.text(e.title) }
+        v.p { v => v.text(e.about) }
+        s.look(e, mut v)
+        facts(e, mut v)
     }
 }
 
@@ -199,32 +224,31 @@ priv fn Site.extension_page(s: Site, i: u64, mut out: web.build.Site) {
         crumbs: [("Extensions", "/extensions"), (e.title.clone(), "/extensions/${e.id}")],
     }
     s.page(page, mut out) { v =>
-        v.div(class: "head") { v =>
-            v.p { v =>
-                v.link("/extensions") { v => v.text("Extensions") }
-                v.text(" / ")
-                v.link("/extensions#${anchor(e.category)}") { v => v.text(e.category) }
-            }
-            v.h1 { v => v.text(e.title) }
-            v.p(class: "lead") { v => v.text(e.about) }
-            v.div(class: "acts") { v =>
-                v.el("button", class: "main") { v =>
-                    v.attr("data-try", e.id)
-                    v.attr("data-query", e.demo)
-                    v.text("Try it")
+        v.div(class: "show") { v =>
+            v.div(class: "head") { v =>
+                v.p { v =>
+                    v.link("/extensions") { v => v.text("Extensions") }
+                    v.text(" / ")
+                    v.link("/extensions#${anchor(e.category)}") { v => v.text(e.category) }
                 }
-                add_button(e, mut v)
+                v.h1 { v => v.text(e.title) }
+                v.p(class: "lead") { v => v.text(e.about) }
+                v.div(class: "acts") { v =>
+                    v.el("button", class: "main") { v =>
+                        v.attr("data-try", e.id)
+                        v.attr("data-query", e.demo)
+                        v.text("Try it")
+                    }
+                    add_button(e, mut v)
+                }
             }
-        }
-        v.dl(class: "facts") { v =>
-            if e.size > 0 { fact("Download", kb(e.size.to_f64()), mut v) }
-            fact("Contacts", if e.net.is_empty() { "No other site" } else { std.text.join(e.net, ", ") }, mut v)
-            if !e.by.is_empty() { fact("By", e.by, mut v) }
-        }
-        for j in 0..e.terms.len() {
-            v.p(class: "terms") { v =>
-                v.text("${e.terms[j].note} ")
-                v.link(e.terms[j].url) { v => v.text("Read its terms") }
+            s.look(e, mut v)
+            facts(e, mut v)
+            for j in 0..e.terms.len() {
+                v.p(class: "terms") { v =>
+                    v.text("${e.terms[j].note} ")
+                    v.link(e.terms[j].url) { v => v.text("Read its terms") }
+                }
             }
         }
         if e.items.len() > 0 {

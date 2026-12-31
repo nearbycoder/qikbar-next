@@ -47,7 +47,7 @@ export default {
 
 export const demo = 'volume calculator'
 export const tests = [
-  { item: 0, rows: 8, then: { pick: 'Box', args: { 0: 30, 1: 20, 2: 40 }, rows: 4, first: '24,000 cm³', shows: ['24 liters', '6.34013 US gallons', '5,200 cm²'] } },
+  { item: 0, rows: 8, then: { pick: 'Box', args: { 0: 30, 1: 20, 2: 40 }, rows: 4, first: '24,000 cm³', shows: ['24 liters', '6.34013 US gallons', '5,200 cm²'], preview: true } },
   { item: 0, then: [{ pick: 'Box', args: { 0: 30, 1: 20, 2: 40 } }, { pick: 0, copies: '24000' }] },
   { item: 0, then: { pick: 'Cylinder', args: { 0: 0.5, 1: 2, unit: 'm' }, first: '1.5708 m³', shows: ['1,570.8 liters', '7.85398 m²'] } },
   { item: 0, then: { pick: 'Sphere', args: { 0: 1 }, first: '4.18879 cm³', shows: '12.5664 cm²' } },

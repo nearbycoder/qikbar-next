@@ -75,6 +75,15 @@ const mock = {
   [N + '2026/DE']: [day('2026-01-01', 'New Year’s Day', { localName: 'Neujahr' }), day('2026-01-15', 'Today'), day('2026-06-04', 'Corpus Christi', { counties: ['DE-BW', 'DE-BY'], types: ['Bank'] })],
   [N + '2027/DE']: [day('2027-01-01', 'New Year’s Day', { localName: 'Neujahr' })],
   [N + '2027/GB']: [day('2027-12-25', 'Christmas Day')],
+  [N + '2026/FR']: [
+    day('2026-04-06', 'Easter Monday', { localName: 'Lundi de Pâques' }),
+    day('2026-05-01', 'Labour Day', { localName: 'Fête du Travail' }),
+    day('2026-05-08', 'Victory in Europe Day', { localName: 'Victoire 1945' }),
+    day('2026-05-14', 'Ascension Day', { localName: 'Ascension' }),
+    day('2026-05-25', 'Whit Monday', { localName: 'Lundi de Pentecôte' }),
+    day('2026-07-14', 'Bastille Day', { localName: 'Fête nationale' }),
+  ],
+  [N + '2027/FR']: [],
   '/\\/IN$/': () => new Response(null, { status: 204 }),
   [N]: 500,
 }
@@ -89,4 +98,5 @@ export const tests = [
   { item: 0, args: { country: 'Narnia' }, fails: 'No country called “Narnia”' },
   { item: 0, args: { country: 'US', year: '12' }, fails: 'Enter a year' },
   { mock, item: 0, args: { country: 'US' }, fails: 'Nager.Date is not answering' },
+  { mock, item: 0, args: { country: 'France' }, rows: 6, first: 'Easter Monday', shows: ['Fête nationale', 'Tue, Jul 14'], preview: true },
 ]

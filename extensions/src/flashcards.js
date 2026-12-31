@@ -122,4 +122,9 @@ export const tests = [
   { store, item: 'Study', action: 'Study All', shows: '3 left' },
   { store, item: 'Study', action: 'Delete', shows: 'progress will be gone', check: ({ store }) => !store.decks.Spanish },
   { store, confirm: false, item: 'Study', action: 'Delete', stores: { decks: { Spanish: [{}, {}, {}] } } },
+  {
+    store: { decks: { Spanish: ['la biblioteca = the library', 'el desayuno = breakfast', 'la lluvia = the rain'].map((c) => ({ front: c.split(' = ')[0], back: c.split(' = ')[1], known: 0, due: 0 })) } },
+    item: 'Study',
+    then: [{ enter: true, shows: '3 left' }, { enter: true, rows: 2, shows: ['## la biblioteca', '## the library'], preview: true }],
+  },
 ]

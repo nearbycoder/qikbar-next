@@ -60,9 +60,16 @@ const release = {
 }
 const mock = {
   'https://api.github.com/repos/a/b/releases?per_page=30': [release, { ...release, id: 2, tag_name: 'v2.0.0', name: '', prerelease: true, body: null, assets: [] }],
+  'https://api.github.com/repos/lantern-docs/lantern/': [
+    ['v3.2.0', '2026-01-13', 'Lantern 3.2', '## New\n\n- Dark mode follows the system\n- `lantern build` is twice as fast\n\n## Fixed\n\n- Links with spaces open again'],
+    ['v3.2.0-beta.1', '2025-12-18', 'Lantern 3.2 Beta', 'Try dark mode early.'],
+    ['v3.1.4', '2025-11-27', 'Lantern 3.1.4', 'Fixes a crash on start.'],
+    ['v3.1.3', '2025-11-06', 'Lantern 3.1.3', 'Smaller downloads.'],
+  ].map(([tag, day, name, body], id) => ({ ...release, id, tag_name: tag, name, body, prerelease: tag.includes('beta'), published_at: day + 'T10:00:00Z', html_url: 'https://github.com/lantern-docs/lantern/releases/tag/' + tag })),
   'https://api.github.com/repos/no/repo/': 404,
 }
 export const tests = [
+  { mock, item: 0, args: { repo: 'lantern-docs/lantern' }, preview: true, rows: 4, first: 'Lantern 3.2', shows: ['Jan 13, 2026', 'Pre-release', 'Dark mode follows the system'] },
   { mock, item: 0, args: { repo: 'a/b' }, rows: 2, first: 'Two point one', shows: ['Dec 5, 2026', '## Fixes\n\nFaster `Map<K, V>`'], hides: ['hidden', 'shot.png', 'center'], then: { pick: 0, opens: release.html_url } },
   { mock, item: 0, args: { repo: 'github.com/a/b/issues' }, select: 'v2.0.0', shows: ['Pre-release', 'No release notes.'], then: { action: 'Copy Tag', copies: 'v2.0.0' } },
   { mock, item: 0, args: { repo: 'a/b' }, action: 'Download app.zip (2.5 MB)', opens: /app\.zip$/ },

@@ -46,8 +46,14 @@ export const demo = 'exchange rate history'
 export const live = 'https://api.frankfurter.dev/v1/2026-12-01..2026-12-04?base=USD&symbols=EUR'
 
 const F = 'https://api.frankfurter.dev/v1/'
+const month = /* @__PURE__ */ (() => {
+  const rates = [1.1752, 1.1741, 1.1718, 1.1709, 1.1734, 1.1768, 1.1787, 1.1772, 1.1756, 1.1747, 1.1721, 1.1698, 1.1683, 1.1671, 1.1654, 1.1668, 1.1692, 1.1701, 1.1694, 1.1715]
+  const days = '12-16 12-17 12-18 12-19 12-22 12-23 12-24 12-29 12-30 12-31 01-02 01-05 01-06 01-07 01-08 01-09 01-12 01-13 01-14 01-15'.split(' ')
+  return Object.fromEntries(days.map((day, i) => [`${day < '02' ? 2026 : 2025}-${day}`, { USD: rates[i] }]))
+})()
 const mock = {
   [F + '2025-12-16..?base=USD&symbols=EUR']: { rates: { '2026-01-12': { EUR: 0.9 }, '2026-01-13': { EUR: 0.95 }, '2026-01-14': { EUR: 0.8 }, '2026-01-15': { EUR: 0.918 } } },
+  [F + '2025-12-16..?base=EUR&symbols=USD']: { rates: month },
   [F + '2025-10-16..?base=EUR&symbols=JPY']: { rates: { '2026-01-15': { JPY: 184.5678 } } },
   [F + '2025-10-16..?base=EUR&symbols=XYZ']: 404,
   [F]: 500,
@@ -63,4 +69,5 @@ export const tests = [
   { mock, item: 0, args: { pair: 'eur/xyz' }, fails: 'No rates for EUR and XYZ' },
   { item: 0, args: { pair: 'euro' }, fails: 'such as EUR USD' },
   { mock, item: 0, args: { pair: 'GBP USD' }, fails: 'Frankfurter is not answering' },
+  { mock, item: 0, args: { pair: 'EUR USD', period: 'Last 30 days' }, shows: '# 1 EUR = 1.1715 USD', then: { enter: true, copies: /^1 EUR = 1.1715 USD on Jan 15, 2026/, preview: true } },
 ]

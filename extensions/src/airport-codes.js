@@ -47,4 +47,5 @@ export const tests = [
   { item: 0, type: 'YUL', first: 'Montreal' },
   { item: 0, type: 'sao paulo', rows: 1, first: 'São Paulo Guarulhos', then: { action: 'Maps', opens: 'https://www.google.com/maps/search/?api=1&query=S%C3%A3o%20Paulo%20Guarulhos%20airport%20GRU' } },
   { item: 0, type: 'atlantis', rows: 0, shows: 'Not among the 197' },
+  { item: 0, type: 'london', min: 3, shows: ['LHR', 'LGW'], preview: true },
 ]

@@ -95,4 +95,6 @@ export const tests = [
   { html, before, item: 0, args: { text: 'wasp' }, fails: '“wasp” is not on this page' },
   { html, before, item: 0, fails: 'Type the text' },
   { html, before: ({ window }) => void Object.defineProperty(window, 'CSS', { value: {} }), item: 0, args: { text: 'bee' }, fails: 'can’t highlight' },
+  // The same word as in the picture for the website.
+  { html: '<h1>Morning at the harbor</h1><p>The first boats leave the harbor at five.</p><p>Walk to the end of the harbor wall.</p>', before, item: 0, args: { text: 'harbor' }, preview: true, shows: 'highlighted: 3' },
 ]

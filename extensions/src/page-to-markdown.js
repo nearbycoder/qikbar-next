@@ -139,4 +139,8 @@ export const tests = [
   { html, item: 0, action: 'Download File', downloads: { name: 'My-page-2.md', text: (t) => t === markdown + '\n' } },
   { html: '<html><head><title>Note</title></head><body><p>Hi</p></body></html>', item: 0, shows: '# Note\n\nHi' },
   { html: '<main> </main>', item: 0, fails: 'no text to convert' },
+  {
+    html: '<html><head><title>Cold brew coffee</title></head><body><nav>Home</nav><main><h1>Cold brew coffee</h1><p>Smooth, sweet and <strong>ready in the morning</strong>. All it needs is time.</p><h2>What you need</h2><ul><li>100 g coarse coffee</li><li>1 liter of cold water</li></ul><h2>How to make it</h2><ol><li>Stir coffee and water in a jar.</li><li>Leave it in the fridge for 12 to 16 hours.</li><li>Pour it through a filter.</li></ol><blockquote>It keeps for a week.</blockquote></main></body></html>',
+    item: 0, then: { enter: true, preview: true, copies: /^# Cold brew coffee\n\nSmooth.+\n2\. Leave it in the fridge/s },
+  },
 ]

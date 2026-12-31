@@ -66,7 +66,7 @@ export default {
 
 export const demo = '1920x1080'
 export const tests = [
-  { query: '1920x1080', rows: 5, first: '16:9', shows: ['960 × 540', '3840 × 2160', 'aspect-ratio: 16 / 9;', '1.778'], then: { pick: 'aspect', copies: 'aspect-ratio: 16 / 9;' } },
+  { query: '1920x1080', preview: true, rows: 5, first: '16:9', shows: ['960 × 540', '3840 × 2160', 'aspect-ratio: 16 / 9;', '1.778'], then: { pick: 'aspect', copies: 'aspect-ratio: 16 / 9;' } },
   { query: '16:9 1280', shows: ['1280 × 720', '2275.56 × 1280'], then: { pick: '1280 × 720', copies: '1280 × 720' } },
   { query: '1366x768', first: '683:384', shows: 'Close to 16:9' },
   { query: '3440x1440', first: '43:18', shows: 'Close to 2.39:1, cinema, most ultrawide' },

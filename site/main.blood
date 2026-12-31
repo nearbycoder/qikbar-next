@@ -21,6 +21,7 @@ priv fn run() needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } fails { std.sys.I
             css: out.add_asset("site.css", "${made}/site.css")?,
             js: out.add_asset("site.js", "${made}/site.js")?,
             engine: out.add_asset("engine.js", "${made}/engine.js")?,
+            more: out.add_asset("more.js", "${made}/more.js")?,
             icons: out.add_asset("icons.svg", "${made}/icons.svg")?,
             font: "/fonts/mono.woff2",
         },

@@ -44,3 +44,16 @@ bun extensions/browser.ts weather         # an extension with live data
 ## Pull requests
 
 Add or change a test, update the docs when behavior changes, and keep each request to one thing.
+
+## Releases
+
+The website deploys itself from `main`. The npm package is published when a version tag is pushed:
+
+1. Change `version` in `packages/qikbar/package.json`, in a pull request.
+2. After the merge, tag it:
+
+```sh
+git fetch origin && git tag v1.1.0 origin/main && git push origin v1.1.0
+```
+
+[A workflow](.github/workflows/release.yml) builds and tests the package, publishes it with a statement of where it was built, and writes the release on GitHub. A version with a dash, such as `1.1.0-beta.1`, is published as `next`.

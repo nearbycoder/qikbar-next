@@ -81,4 +81,5 @@ export const tests = [
     ],
   },
   { store: { watch: { start: start - 3725400, total: 0, laps: [] } }, item: 0, first: '1:02:05.4', then: { action: 'Copy', copies: '1:02:05.4' } },
+  { store: { watch: { start: start - 754300, total: 0, laps: [181200, 369500, 551900] } }, item: 0, rows: 4, first: '12:34.3', shows: ['Lap 3', '03:02.4'], preview: true },
 ]

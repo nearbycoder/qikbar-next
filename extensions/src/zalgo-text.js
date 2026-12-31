@@ -43,4 +43,5 @@ export const tests = /* @__PURE__ */ (() => [
   { name: 'cleans up', item: 0, type: 'c\u0334\u0301\u0316a\u0316\u0334f', rows: 4, then: { pick: 'caf', copies: 'caf' } },
   { name: 'keeps accents', item: 0, type: 'Việt', rows: 3, check: ({ rows }) => rows[0].copy.normalize('NFC').includes('ệ') || rows[0].copy.includes('ệ') },
   { item: 0, type: '!?', first: '!?' },
+  { item: 0, type: 'Happy Halloween', rows: 3, preview: true },
 ])()

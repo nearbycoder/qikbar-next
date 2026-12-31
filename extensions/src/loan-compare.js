@@ -64,7 +64,7 @@ export const tests = [
   {
     item: 0,
     then: [
-      { submit: offers, rows: 3, first: 'Loan B costs 791.24 less', shows: ['payment is 73.93 a month higher', 'Loan A: 386.66 a month', 'Costs 3,199.36', 'Loan B: 460.59 a month', '48 payments and 300.00 in fees', 'Costs 2,408.12'] },
+      { submit: offers, preview: true, rows: 3, first: 'Loan B costs 791.24 less', shows: ['payment is 73.93 a month higher', 'Loan A: 386.66 a month', 'Costs 3,199.36', 'Loan B: 460.59 a month', '48 payments and 300.00 in fees', 'Costs 2,408.12'] },
       { pick: 1, copies: 'Loan A: 386.66 a month for 60 months, 3,199.36 in interest and fees' },
     ],
   },

@@ -64,7 +64,7 @@ export default {
 
 export const demo = '1h 30m'
 export const tests = [
-  { query: '1h 30m', rows: 7, first: '1 hour 30 minutes', shows: ['1:30:00', '5,400', '90', '1.5', '0.0625', 'PT1H30M'], then: [{ pick: 6, copies: 'PT1H30M' }] },
+  { query: '1h 30m', rows: 7, first: '1 hour 30 minutes', shows: ['1:30:00', '5,400', '90', '1.5', '0.0625', 'PT1H30M'], preview: true, then: [{ pick: 6, copies: 'PT1H30M' }] },
   { query: '1h 30m', pick: 2, copies: '5400' },
   { query: 'P1DT12H', first: '1 day 12 hours', shows: ['36:00:00', '129,600'] },
   { query: '2 days, 45 sec', shows: ['48:00:45', 'P2DT45S'] },

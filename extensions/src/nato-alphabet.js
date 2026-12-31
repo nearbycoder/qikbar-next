@@ -34,4 +34,5 @@ export const tests = [
   { item: 0, type: 'Zoë 9', rows: 5, first: 'Zulu Oscar Echo, Nine', then: { enter: true, copies: 'Zulu Oscar Echo, Nine' } },
   { item: 0, type: 'a.b@c', first: 'Alfa Dot Bravo At Charlie' },
   { item: 0, type: 'x-7j', first: 'X-ray Dash Seven Juliett', then: { pick: 'Juliett', copies: 'Juliett' } },
+  { item: 0, type: 'QR7K2X', rows: 7, first: 'Quebec Romeo Seven Kilo Two X-ray', preview: true },
 ]

@@ -63,12 +63,12 @@ export const demo = 'pick at random'
 export const tests = [
   {
     item: 0,
-    submit: { entries: 'Ann, Bo,  Cy ,' },
-    rows: 3,
-    shows: ['Picked', 'Left over', 'Ann', 'Bo', 'Cy'],
+    submit: { entries: 'Pizza, Sushi,  Tacos , Ramen,' },
+    rows: 4,
+    shows: ['Picked', 'Left over', 'Pizza', 'Sushi', 'Tacos', 'Ramen'],
     check: ({ rows }) => rows.filter((r) => r.section === 'Picked').length === 1,
-    stores: { entries: 'Ann, Bo,  Cy ,' },
-    then: [{ action: 'Pick Again', rows: 3 }, { action: 'Copy the Picks', copies: /^(Ann|Bo|Cy)$/ }],
+    stores: { entries: 'Pizza, Sushi,  Tacos , Ramen,' },
+    then: [{ action: 'Pick Again', rows: 4 }, { action: 'Copy the Picks', copies: /^(Pizza|Sushi|Tacos|Ramen)$/ }],
   },
   { item: 0, submit: { entries: 'Doe, Jane\nRoe, Rick\nPoe, Ed', count: 2 }, rows: 3, then: { action: 'Copy the Picks', copies: /^\w+, \w+\n\w+, \w+$/ } },
   { store: { entries: 'x\ny' }, item: 0, submit: {}, rows: 2 },

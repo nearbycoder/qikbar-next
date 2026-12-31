@@ -35,7 +35,7 @@ export default {
 export const demo = 'golden ratio'
 export const tests = [
   { item: 0, rows: 3, first: '1.6180339887' },
-  { item: 0, type: '1000', rows: 5, shows: ['1618.03', '618.03', '618.03 + 381.97', '2618.03'], then: { pick: 1, copies: '618.03' } },
+  { item: 0, type: '1000', preview: true, rows: 5, shows: ['1618.03', '618.03', '618.03 + 381.97', '2618.03'], then: { pick: 1, copies: '618.03' } },
   { item: 0, type: '16 px', first: '25.89px', shows: '9.89px + 6.11px' },
   { item: 0, type: '0', fails: 'above zero' },
   { item: 0, type: 'wide', fails: 'Enter a length' },

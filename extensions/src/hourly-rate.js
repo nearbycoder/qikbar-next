@@ -40,7 +40,7 @@ export default {
 
 export const demo = 'freelance rate'
 export const tests = [
-  { item: 0, then: [{ submit: { income: 60000, costs: 7500 }, rows: 4, first: '60.00', shows: ['1125 billable hours', '480.00', '5,625.00', '72.00'] }, { pick: 1, copies: '480.00' }] },
+  { item: 0, then: [{ submit: { income: 60000, costs: 7500 }, rows: 4, first: '60.00', shows: ['1125 billable hours', '480.00', '5,625.00', '72.00'], preview: true }, { pick: 1, copies: '480.00' }] },
   { item: 0, then: { submit: { income: 52000, off: 0, hours: 40 }, first: '25.00' } },
   { item: 0, then: { submit: { income: 52000, off: 52 }, shows: 'from 0 to 51' } },
 ]

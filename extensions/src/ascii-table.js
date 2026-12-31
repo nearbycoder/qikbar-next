@@ -58,4 +58,5 @@ export const tests = [
   { item: 0, type: '01000001', rows: 1, first: 'A' },
   { item: 0, type: 'line feed', rows: 1, shows: '\\n' },
   { item: 0, type: '200', rows: 0, shows: 'Codes go from 0 to 127' },
+  { item: 0, select: 'A', shows: '65 · 0x41 · 0o101 · 01000001', preview: true },
 ]

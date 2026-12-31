@@ -28,4 +28,9 @@ export const tests = [
   { html: '<nav>Menu</nav><article></article>', before: /* @__PURE__ */ says('article', 'Story'), item: 0, copies: 'Story' },
   { html: '<article>1</article><article>2</article>', before: /* @__PURE__ */ says('body', 'Both'), item: 0, copies: 'Both' },
   { item: 0, fails: 'no text to copy' },
+  {
+    html: '<main></main>', item: 0, preview: true,
+    before: /* @__PURE__ */ says('main', 'Tomato soup\n\nServes four, ready in 30 minutes.\n\nFry an onion in butter until soft.\nAdd a kilo of tomatoes and a liter of stock.\nSimmer for 20 minutes, then blend.'),
+    copies: /^Tomato soup\n\nServes four/,
+  },
 ]

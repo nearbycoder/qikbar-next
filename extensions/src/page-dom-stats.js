@@ -57,4 +57,10 @@ export const tests = [
   { html: '<p class="md:flex"><i></i><i></i><i></i><i></i><i></i></p>', item: 0, select: 'p.md:flex', action: 'Copy Selector', copies: 'p.md\\:flex' },
   { html: '<form id="f"><input name="id"><input><input><input><input></form>', item: 0, shows: 'Most children, in form#f' },
   { html, item: 0, pick: 'Elements', copies: 'Elements: 13' },
+  {
+    html: `<header id="top"><nav>${'<a href="/">Shop</a> '.repeat(6)}</nav></header><main><section id="products" class="grid">${'<article><img><h3>Oak table</h3> <p>In stock</p> <b>€249</b> <button>Add to cart</button></article> '.repeat(24)}</section><ul class="reviews">${'<li><b>5 stars</b> Easy to assemble</li> '.repeat(18)}</ul></main><footer>${'<a href="/">Help</a> '.repeat(9)}</footer>`,
+    item: 0,
+    shows: ['section#products.grid', '145 elements', 'ul.reviews'],
+    preview: true,
+  },
 ]

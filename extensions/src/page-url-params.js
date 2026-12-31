@@ -42,4 +42,5 @@ export const tests = [
   // A parameter that never had a value stays.
   { url: 'https://site.example/?debug&a=1', item: 0, submit: { 1: '2' }, opens: 'https://site.example/?debug=&a=2' },
   { item: 0, submit: { more: 'page' }, shows: 'Type a name and a value' },
+  { url: 'https://shop.example/shoes?color=blue&size=42&sort=price&page=3', item: 0, submit: { 3: '4' }, opens: 'https://shop.example/shoes?color=blue&size=42&sort=price&page=4', preview: true },
 ]

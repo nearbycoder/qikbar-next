@@ -12,7 +12,7 @@ const { Window } = createRequire(new URL('../packages/qikbar/package.json', impo
 
 const STEP = [
   'before', 'item', 'args', 'query', 'emit', 'type', 'select', 'mark', 'pick', 'enter', 'action', 'submit', 'tool', 'input', 'back', 'undo', 'wait',
-  'copies', 'shows', 'hides', 'rows', 'min', 'first', 'returns', 'opens', 'stores', 'downloads', 'fails', 'closed', 'check',
+  'copies', 'shows', 'hides', 'rows', 'min', 'first', 'returns', 'opens', 'stores', 'downloads', 'fails', 'closed', 'check', 'preview',
 ]
 const TEST = [...STEP, 'name', 'then', 'prefs', 'store', 'mock', 'now', 'tz', 'seed', 'html', 'url', 'clipboard', 'selection', 'confirm', 'ask', 'site', 'raw']
 const NOW = '2026-01-15T12:00:00Z'
@@ -807,6 +807,7 @@ async function step(s, bar, w, errors) {
     bar.top.sel = find(bar.rows(), which, 'row')
     await bar.refresh()
   }
+  bar.looked = screen(bar)
   if (s.mark) {
     if (!bar.top.view?.multi) fail('mark needs a list with multi: true')
     bar.top.marked = s.mark.map((m) => bar.rows()[find(bar.rows(), m, 'row')])
@@ -846,6 +847,7 @@ async function step(s, bar, w, errors) {
       if (problem) bar.invalid.push(`${x.label ?? x.name}: ${problem}`)
     }
     f.values = values
+    bar.looked = screen(bar)
     if (!bar.invalid.length) await bar.settle(() => f.view.submit(values, bar.context(f)))
   }
   if (s.undo) {
@@ -904,6 +906,76 @@ async function step(s, bar, w, errors) {
 }
 
 const realFetch = fetch
+
+// ─── What is on screen, for previews ────────────────────────────────────────
+
+/** The open list, detail view or form as data, or nothing while only the command itself is there. */
+function screen(bar) {
+  const f = bar.top
+  const { view } = f
+  if (f.failed || (!view && !f.rows?.length)) return
+  const out = { typed: f.query }
+  if (view) Object.assign(out, { title: view.title, placeholder: view.placeholder })
+  if (view?.form) {
+    const shown = (x) => x.type === 'password' ? '••••••••' : x.type === 'checkbox' ? (f.values?.[x.name] ? '✓' : '–') : (x.options?.find((o) => o.value === f.values?.[x.name])?.title ?? String(f.values?.[x.name] ?? ''))
+    return { ...out, button: view.button, fields: view.form.map((x) => ({ label: x.label ?? x.name, value: shown(x), hint: x.placeholder, long: x.type === 'textarea' })) }
+  }
+  if (view?.detail !== undefined) return { ...out, detail: f.text, copies: view.copy ?? f.text, meta: view.meta?.map((m) => ({ label: m.label, value: m.value })) }
+  if (view?.chat !== undefined) return
+  const rows = bar.rows()
+  if (!rows.length) return
+  return { ...out, grid: !!view?.grid, side: f.side, selected: f.sel, rows: rows.map((r) => ({
+    icon: r.icon ?? bar.ext.icon, image: r.image, title: r.title, subtitle: r.subtitle, hint: r.hint ?? r.shortcut, section: r.section,
+    copies: r.run ? undefined : r.href ? undefined : r.copy, opens: r.run ? undefined : r.href,
+  })) }
+}
+
+/**
+ * What each test shows, for `preview.ts`: a list of `{ screen?, command?, args?, copies?, opens?, toast?, downloads?, chosen, test, step }`.
+ * `demo` is tried too, with the answers of the tests. Tests that fail are left out: `runExtension` reports them.
+ */
+export async function record(url, options) {
+  const mod = await import(`${url}?${++serial}`)
+  const tests = mod.tests ?? []
+  const mock = Object.assign({}, ...tests.map((t) => t.mock).filter(Boolean).reverse())
+  const seen = []
+  for (const [test, t] of [...tests, { query: mod.demo, mock }].entries()) {
+    const steps = [t, ...(t.then ? list(t.then) : [])]
+    const found = []
+    try {
+      await session(url, t, options, async (bar, w, errors) => {
+        // What opened the screen, and what was filled in for it, still holds in the steps after it.
+        let item, args, given
+        for (const [n, s] of steps.entries()) {
+          const from = { copied: bar.copied.length, opened: w.opened.length, toasts: bar.toasts.length, downloads: w.downloads.length }
+          bar.looked = undefined
+          if (s.query !== undefined) item = args = given = undefined
+          if (s.item !== undefined) {
+            item = bar.ext.items[find(bar.ext.items, s.item, 'item')]
+            // A secret is typed as dots.
+            args = Object.fromEntries((item.args ?? []).flatMap((a) => (s.args?.[a.name] ?? '') === '' ? [] : [[a.placeholder && !/[(…]/.test(a.placeholder) ? a.placeholder : a.name, a.type === 'password' ? '••••••••' : a.options?.find((o) => o.value === s.args[a.name])?.title ?? s.args[a.name]]]))
+            given = undefined
+          }
+          await step(s, bar, w, errors)
+          if (s.submit) given = Object.values(s.submit).filter((v) => typeof v === 'string').sort((a, b) => b.length - a.length)[0]
+          if (s.fails !== undefined || s.tool !== undefined || bar.invalid.length) continue
+          const did = {
+            copies: bar.copied[from.copied], opens: w.opened[from.opened], downloads: w.downloads[from.downloads]?.name,
+            toast: bar.toasts.slice(from.toasts).findLast((x) => !x.hidden && x.kind !== 'error')?.title,
+          }
+          const acted = Object.values(did).some((x) => x !== undefined)
+          const at = { test: test === tests.length ? -1 : test, step: n, chosen: s.preview === true, typed: s.type ?? s.query }
+          const now = bar.closed ? undefined : screen(bar)
+          if (now) found.push({ ...at, screen: now, ...(acted && did), command: item?.title, args, given })
+          else if (bar.looked && acted) found.push({ ...at, screen: bar.looked, ...did, command: item?.title, args })
+          else if (item) found.push({ ...at, command: item.title, icon: item.icon, args, ...did })
+        }
+      })
+      seen.push(...found)
+    } catch {}
+  }
+  return { ext: { title: mod.default.title, icon: mod.default.icon }, demo: mod.demo, seen }
+}
 
 // ─── Running ────────────────────────────────────────────────────────────────
 

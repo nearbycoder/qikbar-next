@@ -45,6 +45,7 @@ export default {
 export const demo = 'sort json keys'
 const text = '{"b":[3,1,{"z":1,"y":[]}],"B":{},"a10":null,"a2":"x","10":true,"9":12345678901234567890}'
 export const tests = /* @__PURE__ */ (() => [
+  { item: 0, submit: { text: '{"version":"2.1.0","name":"tea-shop","license":"MIT"}' }, copies: '{\n  "license": "MIT",\n  "name": "tea-shop",\n  "version": "2.1.0"\n}', preview: true },
   { item: 0, submit: { text }, copies: '{\n  "10": true,\n  "9": 12345678901234567890,\n  "B": {},\n  "a10": null,\n  "a2": "x",\n  "b": [\n    3,\n    1,\n    {\n      "y": [],\n      "z": 1\n    }\n  ]\n}', shows: 'Sorted JSON copied' },
   { item: 0, submit: { text, natural: true }, copies: (t) => t.match(/^ {2}"\w+/gm).join() === '  "9,  "10,  "a2,  "a10,  "b,  "B' || t.match(/^ {2}"\w+/gm).join() },
   { item: 0, submit: { text: '{a:1}' }, fails: 'This is not valid JSON' },

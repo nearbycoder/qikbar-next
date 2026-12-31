@@ -51,6 +51,24 @@ const repo = {
   html_url: 'https://github.com/preactjs/preact', clone_url: 'https://github.com/preactjs/preact.git', owner: { avatar_url: 'https://avatars.githubusercontent.com/u/1' },
 }
 export const tests = [
+  {
+    mock: {
+      'https://api.github.com/': {
+        items: [
+          repo,
+          { ...repo, full_name: 'preactjs/wmr', description: 'The tiny all-in-one development tool for modern web apps', language: 'JavaScript', stargazers_count: 4900 },
+          { ...repo, full_name: 'preactjs/preact-cli', description: 'Your next Preact PWA starts in 30 seconds', language: 'JavaScript', stargazers_count: 4700 },
+          { ...repo, full_name: 'preactjs/signals', description: 'Manage state with style in every framework', language: 'TypeScript', stargazers_count: 4300 },
+          { ...repo, full_name: 'preactjs/preact-router', description: 'URL router for Preact', language: 'JavaScript', stargazers_count: 1000 },
+        ],
+      },
+    },
+    item: 0,
+    type: 'preact',
+    rows: 5,
+    shows: 'TypeScript, Manage state',
+    preview: true,
+  },
   { item: 0, rows: 0, shows: 'language:zig' },
   {
     mock: { 'https://api.github.com/search/repositories?per_page=20&q=preact': (url, init) => (init.headers.authorization ? 400 : { items: [repo, { ...repo, full_name: 'a/b', description: null, language: null }] }) },

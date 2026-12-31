@@ -47,6 +47,7 @@ export default {
 
 export const demo = 'svg to data uri'
 export const tests = [
+  { item: 0, submit: { svg: '<svg viewBox="0 0 24 24"><path fill="#e11d48" d="M12 21S3 15 3 9a4.5 4.5 0 0 1 9-2 4.5 4.5 0 0 1 9 2c0 6-9 12-9 12z"/></svg>' }, rows: 5, first: 'CSS background', preview: true },
   {
     item: 0,
     submit: { svg: '<?xml version="1.0"?>\n<svg viewBox="0 0 9 9">\n  <path fill="#f00" d="M0 0h9"/>\n</svg>' },

@@ -65,7 +65,21 @@ const mock = {
     },
   },
 }
+const lighthouse = {
+  'https://en.wikipedia.org/w/api.php': {
+    query: {
+      pages: [
+        ['Lighthouse', 'Structure designed to emit light to aid navigation', 'A lighthouse is a tower that sends out light from lamps and lenses to guide ships at night and to warn ships of dangerous coasts, reefs and rocks.\n\nOnce widely used, lighthouses have become fewer, because electronic navigation costs less to run.'],
+        ['Lighthouse of Alexandria', 'Ancient lighthouse in Egypt'],
+        ['The Lighthouse (2019 film)', 'Film by Robert Eggers'],
+        ['To the Lighthouse', '1927 novel by Virginia Woolf'],
+        ['Bell Rock Lighthouse', 'Lighthouse off the coast of Angus, Scotland'],
+      ].map(([title, description, extract], index) => ({ pageid: index + 1, title, index, description, extract })),
+    },
+  },
+}
 export const tests = [
+  { mock: lighthouse, item: 0, type: 'lighthouse', preview: true, rows: 5, first: 'Lighthouse', shows: ['Ancient lighthouse in Egypt', 'to warn ships of dangerous coasts'] },
   { item: 0, rows: 0, shows: 'Type a topic' },
   { mock, item: 0, type: 'ada', rows: 2, first: 'Ada Lovelace', shows: ['Augusta Ada King', 'ada.png)'], then: { enter: true, opens: 'https://en.wikipedia.org/wiki/Ada_Lovelace' } },
   { mock, item: 0, type: 'ada', action: 'Copy Summary', copies: 'Augusta Ada King was a mathematician.' },

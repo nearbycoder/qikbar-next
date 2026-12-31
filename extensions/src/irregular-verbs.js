@@ -45,7 +45,7 @@ export const tests = [
   { item: 0, type: 'saw', shows: ['see, saw, seen', 'saw, sawed, sawed or sawn'] },
   { item: 0, type: 'to be', first: 'be, was or were, been' },
   { item: 0, type: 'dreamt', first: 'dream, dreamed or dreamt, dreamed or dreamt' },
-  { item: 0, min: 150, check: ({ rows }) => new Set(rows.map((r) => r.title.split(',')[0])).size === rows.length },
+  { item: 0, min: 150, preview: true, check: ({ rows }) => new Set(rows.map((r) => r.title.split(',')[0])).size === rows.length },
   { item: 0, type: 'overtook', rows: 1, first: 'overtake, overtook, overtaken' },
   { item: 0, type: 'withstand', first: 'withstand, withstood, withstood' },
   { item: 0, type: 'mislaid', first: 'mislay, mislaid, mislaid' },

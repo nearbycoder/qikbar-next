@@ -90,6 +90,7 @@ export default {
 
 export const demo = 'http 404'
 export const tests = [
+  { item: 0, type: 'client error', preview: true, min: 6, first: '400 Bad Request', shows: '404 Not Found' },
   { query: 'http 404', rows: 1, first: '404 Not Found', then: { pick: 0, copies: '404 Not Found' } },
   { query: 'http 499', rows: 0 },
   { query: '404', rows: 0 },

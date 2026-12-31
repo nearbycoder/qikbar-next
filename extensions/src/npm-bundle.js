@@ -71,6 +71,12 @@ const mock = {
   [R + '@a/kit/1.0.0']: { version: '1.0.0', module: 'x.mjs', types: 'x.d.ts', dist: {} },
   [R + 'down/latest']: 503,
 }
+const axios = {
+  [R + 'axios/latest']: { version: '1.23.0', license: 'MIT', type: 'module', types: 'index.d.ts', dist: { unpackedSize: 2509028, fileCount: 94 }, dependencies: { 'form-data': '^4.0.6', 'follow-redirects': '^1.16.2', 'https-proxy-agent': '^5.0.1' } },
+  [R + 'form-data/latest']: { dist: { unpackedSize: 90998 } },
+  [R + 'follow-redirects/latest']: { dist: { unpackedSize: 32110 } },
+  [R + 'https-proxy-agent/latest']: { dist: { unpackedSize: 43734 } },
+}
 export const tests = [
   {
     mock, item: 0, args: { name: 'web' },
@@ -82,4 +88,5 @@ export const tests = [
   { mock, item: 0, args: { name: 'gone' }, fails: 'npm has no gone@latest' },
   { mock, item: 0, args: { name: 'down' }, fails: 'npm is not answering' },
   { item: 0, args: { name: 'two words' }, fails: 'Enter a package name' },
+  { mock: axios, item: 0, args: { name: 'axios' }, shows: ['# 2.51 MB unpacked', '3 direct dependencies', '| form-data | ^4.0.6 | 91.0 kB |', 'Included'], then: { enter: true, copies: 'axios@1.23.0: 2.51 MB unpacked, 3 dependencies', preview: true } },
 ]

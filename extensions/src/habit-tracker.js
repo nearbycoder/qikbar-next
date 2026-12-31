@@ -75,6 +75,13 @@ export const demo = 'habit tracker'
 
 const store = { all: [{ name: 'Read', days: ['2026-01-10', '2026-01-12', '2026-01-13', '2026-01-14'] }, { name: 'Run', days: ['2026-01-13'] }] }
 export const tests = [
+  {
+    store: { all: [['Read 20 minutes', 9, 10, 11, 12, 13, 14, 15], ['Walk outside', 10, 12, 13, 14, 15], ['Practice Spanish', 9, 10, 12, 13, 14], ['Water the plants', 11, 14]].map(([name, ...days]) => ({ name, days: days.map((d) => '2026-01-' + String(d).padStart(2, '0')) })) },
+    item: 0,
+    rows: 4,
+    shows: ['7 days in a row', '○●○●●●●'],
+    preview: true,
+  },
   { item: 0, rows: 0, shows: 'No habits yet', then: { type: 'Stretch', pick: 'Add', rows: 1, stores: { all: [{ name: 'Stretch', days: [] }] } } },
   { store, item: 0, rows: 2, shows: ['3 days in a row', '○●○●●●○'], then: [{ pick: 'Read', shows: '4 days in a row', stores: { all: [{ days: ['2026-01-10', '2026-01-12', '2026-01-13', '2026-01-14', '2026-01-15'] }, {}] } }, { pick: 'Read', shows: '3 days in a row' }] },
   { store, item: 0, select: 'Run', hides: '1 day in a row', action: 'Mark Yesterday', shows: '2 days in a row' },

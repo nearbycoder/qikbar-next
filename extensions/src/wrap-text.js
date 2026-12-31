@@ -60,7 +60,7 @@ export default {
 }
 
 export const demo = 'wrap text'
-const wraps = (name, text, width, copies, join = true) => ({ name, item: 0, submit: { text, width, join }, then: { enter: true, copies } })
+const wraps = (name, text, width, copies, join = true, preview) => ({ name, item: 0, submit: { text, width, join }, then: { enter: true, copies, preview } })
 export const tests = /* @__PURE__ */ (() => [
   wraps('fills lines', 'one two\nthree four five\n\nsix', 13, 'one two three\nfour five\n\nsix'),
   wraps('exact width', 'aaaa bbbbb cc', 10, 'aaaa bbbbb\ncc'),
@@ -70,4 +70,8 @@ export const tests = /* @__PURE__ */ (() => [
   wraps('long word', 'a https://site.example/long b', 10, 'a\nhttps://site.example/long\nb'),
   { item: 0, submit: { text: 'a', width: 5 }, shows: 'from 10 to 1000' },
   { selection: 'picked text', item: 0, submit: {}, shows: ['Wrapped at 80', 'picked text'] },
+  wraps(
+    'a commit message', 'Load the images of a page only when they come near the screen. The first page is ready twice as fast on a slow phone.\n\n- Pictures at the top still load at once, so nothing jumps\n- Printing loads all of them first', 50,
+    'Load the images of a page only when they come near\nthe screen. The first page is ready twice as fast\non a slow phone.\n\n- Pictures at the top still load at once, so\n  nothing jumps\n- Printing loads all of them first', true, true,
+  ),
 ])()

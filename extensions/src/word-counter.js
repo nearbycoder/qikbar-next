@@ -54,4 +54,5 @@ export const tests = /* @__PURE__ */ (() => [
   { name: 'Japanese and emoji', item: 0, type: '日本語 👨‍👩‍👧', check: values(3, 5, 4, 1, '1 s', '1 s') },
   { selection: 'word\n'.repeat(1190), item: 0, first: '1,190', shows: ['5 min 0 s', '7 min 56 s'], then: { pick: 0, copies: '1190' } },
   { item: 0, type: '?!', first: '0', shows: '0 s' },
+  { item: 0, type: 'Four score and seven years ago our fathers brought forth on this continent, a new nation, conceived in Liberty, and dedicated to the proposition that all men are created equal.', preview: true, rows: 6, first: '30' },
 ])()

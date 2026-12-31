@@ -49,7 +49,15 @@ const mock = {
   [FEED + '4.5_day']: { features: [quake('a', 0.5), quake('b', 3, { mag: 7, tsunami: 1, felt: 40, place: 'Chile' }), quake('c', 72, { mag: null, place: null })] },
   [FEED + 'all_hour']: { features: [] },
 }
+const day = [
+  quake('d1', 0.4, { mag: 4.8, place: '62 km SSW of Kokopo, Papua New Guinea' }, [152.05, -4.85, 54]),
+  quake('d2', 2, { mag: 6.2, felt: 312, place: '41 km WNW of Coquimbo, Chile' }, [-71.75, -29.8, 31]),
+  quake('d3', 5, { place: 'south of the Fiji Islands' }, [-178.2, -24.1, 540]),
+  quake('d4', 9, { mag: 4.6, felt: 18, place: '27 km E of Hualien City, Taiwan' }, [121.87, 23.98, 16]),
+  quake('d5', 14, { mag: 5.4, place: 'northern Mid-Atlantic Ridge' }, [-33.8, 35.3, 10]),
+]
 export const tests = [
+  { mock: { [FEED + '4.5_day']: { features: day } }, item: 0, preview: true, rows: 5, shows: ['M 6.2', '312 felt it', '5 hr. ago'] },
   { mock, item: 0, rows: 3, shows: ['30 min. ago, 10 km deep', 'M 5.1', '3 hr. ago, 10 km deep, check for a tsunami warning, 40 felt it', 'M 7.0', '3 days ago'], then: [{ type: 'chile', rows: 1 }, { pick: 0, opens: /eventpage\/b$/ }] },
   { mock, item: 0, action: 'Map', opens: 'https://www.openstreetmap.org/?mlat=-2.17&mlon=138.08#map=6/-2.17/138.08' },
   { mock, item: 0, args: { which: 'All, last hour' }, rows: 0, shows: 'No earthquakes' },

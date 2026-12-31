@@ -49,7 +49,7 @@ export default {
 
 export const demo = 'depreciation'
 export const tests = [
-  { item: 0, then: [{ submit: { cost: 10000, rest: 1000 }, rows: 5, first: 'Year 1: 1,800.00', shows: ['8,200.00 left', '1,000.00 left'] }, { pick: 4, copies: '1800.00' }] },
+  { item: 0, then: [{ submit: { cost: 10000, rest: 1000 }, rows: 5, first: 'Year 1: 1,800.00', shows: ['8,200.00 left', '1,000.00 left'], preview: true }, { pick: 4, copies: '1800.00' }] },
   { item: 0, then: [{ submit: { cost: 10000, rest: 1000, method: 'Double declining balance' }, first: 'Year 1: 4,000.00', shows: ['Year 2: 2,400.00', 'Year 3: 1,440.00', 'Year 4: 864.00', 'Year 5: 296.00', '1,000.00 left'] }, { action: 'Table', copies: /^Year\tDepreciation\tValue\n1\t4000\.00\t6000\.00\n/ }] },
   { item: 0, then: { submit: { cost: 10000, rest: 1000, method: 'Sum of the years’ digits' }, first: 'Year 1: 3,000.00', shows: ['Year 2: 2,400.00', 'Year 5: 600.00'] } },
   { item: 0, then: { submit: { cost: 100, rest: 100 }, shows: 'below the cost' } },

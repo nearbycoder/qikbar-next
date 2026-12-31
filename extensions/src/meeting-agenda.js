@@ -69,4 +69,9 @@ export const tests = [
   },
   { item: 0, then: { submit: { title: 'Late', date: '2026-02-03', start: '23:50', topics: 'Wrap up 20' }, shows: '11:50 PM to 12:10 AM' } },
   { item: 0, then: { submit: { title: 'x', date: '2026-02-03', start: 'ten', topics: ' ' }, shows: ['Enter a time such as 14:30', 'at least one topic'] } },
+  {
+    item: 0,
+    submit: { title: 'Weekly planning', date: '2026-01-19', start: '10:00', topics: 'Last week in numbers 10\nNew website 20\nHiring 15\nOpen questions', people: 'Design, Sales, Support' },
+    then: { enter: true, preview: true, copies: /\| 10:10 AM \| New website \| 20 min \|/ },
+  },
 ]

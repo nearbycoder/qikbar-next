@@ -49,7 +49,7 @@ export default {
 }
 
 export const demo = 'json to zod'
-const makes = (json, want) => ({ name: JSON.stringify(json).slice(0, 30), item: 0, submit: { text: JSON.stringify(json) }, then: { enter: true, copies: `import { z } from 'zod'\n\nexport const schema = ${want}\n\nexport type Data = z.infer<typeof schema>\n` } })
+const makes = (json, want, preview) => ({ name: JSON.stringify(json).slice(0, 30), item: 0, submit: { text: JSON.stringify(json) }, then: { enter: true, copies: `import { z } from 'zod'\n\nexport const schema = ${want}\n\nexport type Data = z.infer<typeof schema>\n`, preview } })
 export const tests = /* @__PURE__ */ (() => [
   makes({ id: 1, 'a-b': 1.5, ok: true, none: null, tags: [], o: {} }, 'z.object({\n  id: z.number().int(),\n  "a-b": z.number(),\n  ok: z.boolean(),\n  none: z.null(),\n  tags: z.array(z.unknown()),\n  o: z.object({}),\n})'),
   makes([{ a: 'x', b: { c: 1 } }, { a: null }, { a: 2.5 }], 'z.array(z.object({\n  a: z.union([z.string(), z.number()]).nullable(),\n  b: z.object({\n    c: z.number().int(),\n  }).optional(),\n}))'),
@@ -58,4 +58,9 @@ export const tests = /* @__PURE__ */ (() => [
   makes(1e20, 'z.number()'),
   { item: 0, submit: { text: 'x' }, fails: 'not valid JSON' },
   { selection: '[1]', item: 0, submit: {}, shows: 'z.array(z.number().int())' },
+  makes(
+    { id: 42, name: 'Maya', email: 'maya@site.example', admin: false, tags: ['design', 'web'], address: { city: 'Lisbon', zip: '1100-148' }, orders: [{ total: 19.5, paid: true }, { total: 8 }] },
+    'z.object({\n  id: z.number().int(),\n  name: z.string(),\n  email: z.string(),\n  admin: z.boolean(),\n  tags: z.array(z.string()),\n  address: z.object({\n    city: z.string(),\n    zip: z.string(),\n  }),\n  orders: z.array(z.object({\n    total: z.number(),\n    paid: z.boolean().optional(),\n  })),\n})',
+    true,
+  ),
 ])()

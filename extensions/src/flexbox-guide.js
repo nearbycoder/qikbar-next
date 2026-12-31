@@ -66,7 +66,7 @@ export default {
 
 export const demo = 'flexbox guide'
 export const tests = [
-  { item: 0, rows: 34, first: 'Center in both directions', then: { pick: 0, copies: 'display: flex;\njustify-content: center;\nalign-items: center;' } },
+  { item: 0, rows: 34, preview: true, first: 'Center in both directions', then: { pick: 0, copies: 'display: flex;\njustify-content: center;\nalign-items: center;' } },
   { item: 0, type: 'space-evenly', rows: 1, first: 'The same gap everywhere', then: { enter: true, copies: 'justify-content: space-evenly;' } },
   { item: 0, type: 'on one item', rows: 8 },
   { item: 0, type: 'footer', rows: 2, shows: ['min-height: 100dvh', 'margin-block-start: auto'] },

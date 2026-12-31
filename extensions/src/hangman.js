@@ -55,4 +55,5 @@ export const tests = [
   { before, item: 0, then: [...'BDEFG'].map((pick) => ({ pick })).concat({ pick: 'I', shows: 'A N C H O R   Out of lives', rows: 1 }) },
   { before, item: 0, then: [{ pick: 'E' }, { type: 'e', rows: 0, shows: 'Not one of the choices' }] },
   { before, item: 0, action: 'New Word', rows: 26 },
+  { before, item: 0, then: [...'EAN'].map((pick) => ({ pick })).concat({ pick: 'O', rows: 22, shows: 'A N _ _ O _   ♥♥♥♥♥♡', preview: true }) },
 ]

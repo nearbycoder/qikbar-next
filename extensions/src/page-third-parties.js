@@ -56,4 +56,10 @@ export const tests = [
   { before, url: 'https://com.cdn.example/', item: 0, rows: 2, hides: 'fonts.cdn' },
   { before, url: 'https://www.track.co.uk/', item: 0, rows: 2, hides: 'ads.track' },
   { before: ({ window }) => void Object.defineProperty(window, 'performance', { value: { getEntriesByType: () => [] } }), item: 0, rows: 0, shows: 'no other site' },
+  {
+    before: ({ window }) => void Object.defineProperty(window, 'performance', { value: { getEntriesByType: () =>
+      ['fonts.gstatic.com/inter-400.woff2', 'fonts.gstatic.com/inter-600.woff2', 'fonts.gstatic.com/inter-700.woff2', 'cdn.jsdelivr.net/npm/chart.js', 'cdn.jsdelivr.net/npm/chart.css', 'www.googletagmanager.com/gtag/js', 'js.stripe.com/v3/'].map((name, i) => ({ name: 'https://' + name, initiatorType: i < 3 ? 'css' : i === 4 ? 'link' : 'script', startTime: 180 + i * 40 })),
+    } }),
+    item: 0, rows: 4, first: 'fonts.gstatic.com', preview: true,
+  },
 ]

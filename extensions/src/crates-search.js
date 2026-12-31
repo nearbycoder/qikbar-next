@@ -43,6 +43,23 @@ const mock = {
   'https://crates.io/api/v1/crates?per_page=20&q=zzz': { crates: [] },
 }
 export const tests = [
+  {
+    mock: {
+      'https://crates.io/': {
+        crates: [
+          { name: 'serde_json', description: 'A JSON serialization file format', max_stable_version: '1.0.149', downloads: 1234567890 },
+          { name: 'simd-json', description: 'High performance JSON parser based on a port of simdjson', max_stable_version: '0.17.0', downloads: 24100000 },
+          { name: 'serde_json_path', description: 'Query serde_json Values with JSONPath', max_stable_version: '0.7.2', downloads: 7300000 },
+          { name: 'json5', description: 'A Rust JSON5 serializer and deserializer which speaks Serde', max_stable_version: '1.3.0', downloads: 98400000 },
+        ],
+      },
+    },
+    item: 0,
+    type: 'json',
+    rows: 4,
+    shows: '24M downloads',
+    preview: true,
+  },
   { mock, item: 0, rows: 0, shows: 'such as serde', then: [{ type: 'serde json', rows: 2, shows: ['1.0.149, 1.2B downloads', '0.1.0-alpha, 7 downloads'] }, { pick: 0, copies: 'cargo add serde_json' }] },
   { mock, item: 0, type: 'serde json', action: 'Cargo.toml', copies: 'serde_json = "1.0.149"' },
   { mock, item: 0, type: 'serde json', action: 'Documentation', opens: 'https://docs.rs/serde_json' },

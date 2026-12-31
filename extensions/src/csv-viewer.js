@@ -92,6 +92,7 @@ const choose = (file) => (page) => {
   }
 }
 export const tests = [
+  { item: 0, submit: { csv: 'Product,Roast,Price,Stock\nHouse Blend,Medium,12.50,48\nMorning Light,Light,14.00,31\nNight Shift,Dark,13.25,17\nDecaf,Medium,12.75,9' }, rows: 4, first: /^House Blend/, shows: '| Price | 12.50 |', preview: true },
   {
     item: 0,
     then: [

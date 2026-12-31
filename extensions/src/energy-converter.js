@@ -50,7 +50,7 @@ export default {
 
 export const demo = '250 kcal'
 export const tests = [
-  { query: '250 kcal', first: '0.290556 kWh', rows: 6, shows: ['1,046 kJ', '290.556 Wh'], then: { pick: '1,046 kJ', copies: '1,046 kJ' } },
+  { query: '250 kcal', preview: true, first: '0.290556 kWh', rows: 6, shows: ['1,046 kJ', '290.556 Wh'], then: { pick: '1,046 kJ', copies: '1,046 kJ' } },
   { item: 0, type: '1 kWh', rows: 13, shows: ['3.6 MJ', '860.421 kcal', '3,412.14 Btu', '2.2469e+25 eV', '1 h'], hides: '1 kWh' },
   { item: 0, type: '1 therm', shows: ['29.3001 kWh', '105.48 MJ'] },
   { item: 0, type: '13.6 eV', shows: '2.1790e-18 J' },

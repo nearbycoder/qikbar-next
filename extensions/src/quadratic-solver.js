@@ -56,7 +56,7 @@ export default {
 
 export const demo = 'x^2 - 5x + 6 = 0'
 export const tests = [
-  { query: 'x^2 - 5x + 6 = 0', rows: 4, first: 'x = 2', shows: ['x = 3', 'two real roots', '(2.5, -0.25)', 'Lowest point'], then: { pick: 1, copies: '3' } },
+  { query: 'x^2 - 5x + 6 = 0', rows: 4, first: 'x = 2', shows: ['x = 3', 'two real roots', '(2.5, -0.25)', 'Lowest point'], preview: true, then: { pick: 1, copies: '3' } },
   { query: '2x² = 8', shows: ['x = -2', 'x = 2', '64'] },
   { item: 0, rows: 0, shows: 'Type an equation' },
   { item: 0, type: '1 2 5', first: 'x = -1 - 2i', shows: ['x = -1 + 2i', '-16', 'no real roots'] },

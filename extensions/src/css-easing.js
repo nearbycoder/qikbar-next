@@ -50,7 +50,7 @@ export const demo = 'find css easing'
 export const tests = [
   { item: 0, rows: 30, first: 'ease', then: { pick: 'ease-in-out', copies: 'ease-in-out' } },
   { item: 0, pick: 'Expo out', copies: 'cubic-bezier(0.16, 1, 0.3, 1)' },
-  { item: 0, pick: 'Back out', copies: 'cubic-bezier(0.34, 1.56, 0.64, 1)' },
+  { item: 0, pick: 'Back out', copies: 'cubic-bezier(0.34, 1.56, 0.64, 1)', preview: true },
   { item: 0, pick: 'Circ out', copies: 'cubic-bezier(0, 0.55, 0.45, 1)' },
   { item: 0, type: 'cubic in', select: 'Cubic in', enter: true, copies: 'cubic-bezier(0.32, 0, 0.67, 0)' },
   // Bounce touches 1 at 4/11, 8/11 and 10/11, and half way between them it is 0.75 and 0.9375 high.

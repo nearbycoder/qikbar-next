@@ -94,6 +94,7 @@ export const demo = 'track time'
 
 const at = (d, h, m = 0) => Date.UTC(2026, 0, d, h, m)
 const log = [{ task: 'Report', from: at(15, 11, 15) }, { task: 'Mail "in"', from: at(14, 23), to: at(15, 1) }, { task: 'Report', from: at(9, 8), to: at(9, 10) }, { task: 'Report', from: at(8, 8), to: at(8, 10) }]
+const week = [['Website redesign', 15, 10, 35], ['Client call', 15, 9, 45, 10, 30], ['Emails', 15, 9, 0, 9, 40], ['Website redesign', 14, 13, 0, 17, 30], ['Invoices', 13, 9, 0, 10, 15], ['Client call', 12, 14, 0, 15, 0]].map(([task, d, h, m, h2, m2]) => ({ task, from: at(d, h, m), to: h2 && at(d, h2, m2) }))
 export const tests = [
   { item: 'Track', rows: 0, shows: 'Type a task', then: { type: 'Design', pick: 'Start', rows: 1, stores: { log: [{ task: 'Design', from: at(15, 12) }] } } },
   { store: { log }, item: 'Track', rows: 2, shows: ['0h 45m today, 2h 45m in 7 days', '0h 45m 00s', '1h 00m today, 2h 00m in 7 days'], then: { wait: 1000, shows: '0h 45m 01s' } },
@@ -103,4 +104,5 @@ export const tests = [
   { store: { log }, item: 'Track', action: 'Delete', rows: 1, then: { undo: true, rows: 2 } },
   { store: { log }, item: 'Stop', shows: 'Report: 0h 45m', stores: { log: [{ to: at(15, 12) }, {}, {}, {}] } },
   { item: 'Stop', shows: 'Nothing is being tracked' },
+  { store: { log: week }, item: 'Track', rows: 4, first: 'Website redesign', shows: ['1h 25m today, 5h 55m in 7 days', '1h 25m 00s'], preview: true },
 ]

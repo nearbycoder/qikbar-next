@@ -51,6 +51,7 @@ export const tests = [
     type: ' the lord of the rings ',
     rows: 9,
     shows: ['The Lord of the Rings', 'The lord of the rings', 'theLordOfTheRings', 'TheLordOfTheRings', 'the_lord_of_the_rings', 'the-lord-of-the-rings', 'THE_LORD_OF_THE_RINGS'],
+    preview: true,
     then: { pick: 'theLord', copies: 'theLordOfTheRings' },
   },
   { item: 0, type: 'parseHTMLString v2', shows: ['parse_html_string_v2'] },

@@ -5,6 +5,7 @@ One file, `src/<id>.js`. It exports a plain object and imports nothing.
 ```sh
 bun extensions/new.ts text-case "Change Case" Text   # start from a working file
 bun extensions/test.ts text-case                     # check and test one (no id: all)
+bun extensions/preview.ts                            # update its preview on the website
 bun extensions/build.ts                              # write dist/
 bun extensions/browser.ts text-case --shots /tmp/x   # try the demo in Chrome, after a build
 bun extensions/live.ts weather                       # check that a live API answers browsers
@@ -242,6 +243,7 @@ Each test starts with a new page and freshly loaded code. Steps run in the order
 | `stores` | Saved data. Objects may leave keys out; `undefined` means the key is gone. |
 | `fails` | Part of the error message shown to the user |
 | `closed` | Whether the bar closed |
+| `preview` | `true` shows this step on the website. Without it, `preview.ts` picks the best one. |
 | `check` | A function for anything else: `({ document, window, rows, text, view, store, requests, bar }) => …`. Return false or a message to fail. |
 
 **The surroundings**, on the test itself
@@ -280,4 +282,5 @@ Put mocks used by several tests in a `const` above them. No-break spaces from `I
 
 - `meta.ts` reads, checks and describes extensions. `harness.js` is the simulated bar. `self-test.ts` checks both with broken extensions.
 - `build.ts` writes `dist/x/<id>.js`, `dist/x/index.json`, `dist/x/src/<id>.js` for `qikbar add` and, for the website, `dist/catalog.json` (each manifest plus `category`, `demo` and `source`).
+- `preview.ts` writes `previews/previews.json`: what each extension shows in its best test. It is kept in the repository, and CI checks that it is up to date. `shots.ts` takes the pictures of extensions that change the page.
 - `EXT_SRC` and `EXT_DIST` point the tools at other folders.

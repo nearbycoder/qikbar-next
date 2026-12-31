@@ -44,6 +44,21 @@ const mock = {
   'https://api.datamuse.com/': [],
 }
 export const tests = [
+  {
+    mock: {
+      'https://api.datamuse.com/': [
+        { word: 'crane', defs: ['n\tA tall machine that lifts heavy things.'] },
+        { word: 'crate', defs: ['n\tA large open box for carrying goods.'] },
+        { word: 'crave', defs: ['v\tTo want something very much.'] },
+        { word: 'craze', defs: ['n\tA fashion that is popular for a short time.'] },
+      ],
+    },
+    item: 0,
+    type: 'cra?e',
+    rows: 4,
+    shows: ['A tall machine', '5 letters'],
+    preview: true,
+  },
   { mock, item: 0, rows: 0, shows: 'Use ? for one', then: [{ type: 'C_t', rows: 2, first: 'cat', shows: ['A small animal.', '3 letters'], hides: ['Other', 'n\t'] }, { pick: 'cut', copies: 'cut' }] },
   { mock, item: 0, type: '*ology', rows: 1, first: 'biology' },
   { mock, item: 0, type: '???', rows: 0 },

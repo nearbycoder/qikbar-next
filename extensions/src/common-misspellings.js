@@ -49,7 +49,7 @@ export const demo = 'common misspellings'
 
 const right = (wrong, title) => ({ item: 0, type: wrong, first: title })
 export const tests = [
-  { item: 0, type: 'definately', first: 'definitely', then: { enter: true, copies: 'definitely' } },
+  { item: 0, type: 'definately', first: 'definitely', preview: true, then: { enter: true, copies: 'definitely' } },
   right('acomodate', 'accommodate'), right('Wierd', 'weird'), right('neccesary', 'necessary'), right('restaraunt', 'restaurant'), right('rythm', 'rhythm'), right('concensus', 'consensus'), right('goverment', 'government'), right('wensday', 'Wednesday'),
   { item: 0, type: 'separate', first: 'separate', shows: 'spelled right' },
   { item: 0, type: 'milleni', first: 'millennium' },

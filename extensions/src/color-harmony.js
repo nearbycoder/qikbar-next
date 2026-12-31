@@ -70,7 +70,7 @@ const browser = ({ window }) => {
 export const tests = [
   { item: 0, rows: 0, shows: 'Type a CSS color' },
   { item: 0, type: '#f00', rows: 10, first: '#00ffff', shows: ['#00ff80', '#0080ff', '#ff0080', '#ff8000', '#00ff00', '#0000ff', '#80ff00', '#8000ff'], then: { pick: 0, copies: '#00ffff' } },
-  { item: 0, type: '#3b82f6', shows: ['#f6af3b', '#f6523b', '#dff63b', '#3bdff6', '#523bf6', '#f63b82', '#82f63b'] },
+  { item: 0, type: '#3b82f6', shows: ['#f6af3b', '#f6523b', '#dff63b', '#3bdff6', '#523bf6', '#f63b82', '#82f63b'], preview: true },
   { item: 0, type: '#22d3ee', select: '#ee22d3', action: 'Whole Scheme', copies: '#22d3ee #ee22d3 #d3ee22' },
   { item: 0, type: '#808080', first: '#808080' },
   { before: browser, item: 0, type: 'tomato', first: '#47e3ff' },

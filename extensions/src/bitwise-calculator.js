@@ -83,7 +83,7 @@ export default {
 
 export const demo = '0xff & 0b1010'
 export const tests = [
-  { query: '0xff & 0b1010', rows: 4, shows: ['10', '0xa', '0b1010', '0o12', '2 bits are 1'], then: { pick: 1, copies: '0xa' } },
+  { query: '0xff & 0b1010', rows: 4, shows: ['10', '0xa', '0b1010', '0o12', '2 bits are 1'], preview: true, then: { pick: 1, copies: '0xa' } },
   { query: '12 xor 7', first: '11' },
   { query: '1 << 40', shows: ['1099511627776', '0x10000000000', '1 bit is 1'] },
   { query: '~5', shows: ['-6', '0xfffffffa', 'Hex, 32 bits'] },

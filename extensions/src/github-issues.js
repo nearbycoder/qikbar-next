@@ -59,6 +59,17 @@ const mock = {
   [url('repo:preactjs/preact is:pr is:merged', '&sort=updated')]: { items: [issue] },
   [url('repo:no/such is:issue is:open', '&sort=updated')]: 422,
 }
+const vite = {
+  'https://api.github.com/': {
+    items: [
+      [2830, 'CSS sourcemaps', 27, 'enhancement', 'feat: css'],
+      [2076, 'Show browser error overlay for runtime errors', 22, 'has workaround'],
+      [5196, 'Vite Preview Watch Mode', 29, 'enhancement', 'contribution welcome'],
+      [10447, 'Better (package-based) monorepo support', 21, 'enhancement'],
+      [2377, 'Add native support for SRI', 38, 'enhancement', 'has workaround'],
+    ].map(([number, title, comments, ...labels]) => ({ number, title, comments, labels: labels.map((name) => ({ name })), html_url: `https://github.com/vitejs/vite/issues/${number}` })),
+  },
+}
 export const tests = [
   { mock, item: 0, args: { repo: 'preactjs/preact' }, rows: 2, shows: ['#12', 'bug, comments: 3'], then: [{ type: 'hooks', rows: 1 }, { pick: 0, opens: issue.html_url }] },
   { mock, item: 0, args: { repo: 'https://github.com/preactjs/preact.git' }, type: 'zzz', rows: 0, shows: 'Nothing found' },
@@ -67,4 +78,5 @@ export const tests = [
   { item: 0, args: { repo: 'preact' }, fails: 'owner and the name' },
   { item: 0, args: { repo: 'preact/' }, fails: 'owner and the name' },
   { mock: { 'https:': 403 }, item: 0, args: { repo: 'a/b' }, fails: '10 searches a minute' },
+  { mock: vite, item: 0, args: { repo: 'vitejs/vite' }, rows: 5, shows: ['#2830', 'feat: css, comments: 27'], preview: true },
 ]

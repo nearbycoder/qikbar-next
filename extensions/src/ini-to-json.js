@@ -61,4 +61,10 @@ export const tests = [
   ini('a = 1\nb = yes', { a: '1', b: 'yes' }, false),
   { item: 0, submit: { ini: '[ok]\n= 5' }, fails: 'Line 2: write key = value' },
   { item: 0, submit: { ini: '[broken\n' }, fails: 'Line 1' },
+  {
+    item: 0,
+    submit: { ini: 'name = Notes\n\n[database]\nhost = localhost\nport = 5432\nssl = on\n\n[mail]\nfrom = hello@example.com\nretries = 3' },
+    shows: ['"port": 5432', '"ssl": true', '"from": "hello@example.com"'],
+    then: { enter: true, copies: /^{\n  "name": "Notes"/, preview: true },
+  },
 ]

@@ -70,4 +70,5 @@ export const tests = [
   { item: 0, type: '1.0.0 1.0.0-rc.1 1.0.0-rc.0', shows: ['the release after 1.0.0-rc.1', 'a pre-release step from 1.0.0-rc.0'] },
   { item: 0, type: '1.2', fails: '“1.2” is not a full version' },
   { query: '3.5 > 2', rows: 0 },
+  { item: 0, type: '1.9.0 1.10.0 2.0.0-beta.1 2.0.0 1.10.3', rows: 5, first: '2.0.0', shows: 'the release after 2.0.0-beta.1', preview: true },
 ]

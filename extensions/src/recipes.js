@@ -97,4 +97,11 @@ export const tests = [
   { mock, item: 0, type: 'salmon', pick: 1, then: { action: 'Open on Wikibooks', opens: 'https://en.wikibooks.org/wiki/Cookbook%3APlain' } },
   { mock, item: 0, type: 'zzz', rows: 0 },
   { mock: { 'https:': 500 }, item: 0, type: 'x', fails: 'Wikibooks is not answering' },
+  {
+    mock: {
+      '/list=search/': { query: { search: [{ title: 'Cookbook:Banana Pancakes' }] } },
+      '/action=parse/': { parse: { text: '<div class="mw-parser-output"><p>Soft pancakes for two, ready in 20 minutes.</p><h2>Ingredients</h2><ul><li>2 ripe bananas</li><li>2 eggs</li><li>100 g flour</li><li>150 ml milk</li><li>Butter for the pan</li></ul><h2>Procedure</h2><ol><li>Mash the bananas and beat in the eggs.</li><li>Stir in the flour and the milk.</li><li>Fry small pancakes in butter, 2 minutes on each side.</li></ol></div>' } },
+    },
+    item: 0, type: 'pancakes', then: [{ pick: 0, shows: '- 2 ripe bananas' }, { enter: true, preview: true, copies: /^2 ripe bananas\n2 eggs\n/ }],
+  },
 ]

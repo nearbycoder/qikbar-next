@@ -38,7 +38,7 @@ export default {
 
 export const demo = '3000 mAh 150 mA'
 export const tests = [
-  { query: '3000 mAh 150 mA', rows: 2, first: '16 h', shows: ['20 h', '80% of the capacity'], then: { pick: 1, copies: '20 h' } },
+  { query: '3000 mAh 150 mA', rows: 2, first: '16 h', shows: ['20 h', '80% of the capacity'], preview: true, then: { pick: 1, copies: '20 h' } },
   { item: 0, type: '50Wh 8W', first: '5 h', shows: '6 h 15 min' },
   { item: 0, type: '10000 mAh 3.7V 5W', first: '5 h 55 min', shows: '7 h 24 min' },
   { item: 0, type: '10,000 mAh 3,7 V 5 W', first: '5 h 55 min' },

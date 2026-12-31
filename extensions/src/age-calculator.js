@@ -51,7 +51,7 @@ export default {
 
 export const demo = 'age'
 export const tests = [
-  { item: 0, args: { born: '1990-05-20' }, rows: 5, first: '35 years', shows: ['35 years, 7 months, 26 days', '427 months', '1,860 weeks', '13,024 days'], then: { pick: 0, copies: '35 years' } },
+  { item: 0, args: { born: '1990-05-20' }, rows: 5, first: '35 years', shows: ['35 years, 7 months, 26 days', '427 months', '1,860 weeks', '13,024 days'], preview: true, then: { pick: 0, copies: '35 years' } },
   { item: 0, args: { born: '2008-02-29', on: '2026-02-27' }, first: '17 years', shows: '17 years, 11 months, 29 days' },
   { item: 0, args: { born: '2008-02-29', on: '2026-02-28' }, first: '18 years', shows: '18 years, 0 months, 0 days' },
   { item: 0, args: { born: '2025-12-31', on: '2026-01-15' }, first: '0 years', shows: ['15 days', '2 weeks'] },

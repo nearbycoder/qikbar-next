@@ -40,7 +40,7 @@ export default {
 
 export const demo = 'mrr growth'
 export const tests = [
-  { item: 0, args: { before: 10000, now: 10500 }, rows: 5, first: '5%', shows: ['79.59%', '126,000', '18,856', '14.2 months'], then: { pick: 2, copies: '126,000' } },
+  { item: 0, args: { before: 10000, now: 10500 }, rows: 5, first: '5%', shows: ['79.59%', '126,000', '18,856', '14.2 months'], preview: true, then: { pick: 2, copies: '126,000' } },
   { item: 0, args: { before: 1000, now: 4000, months: 12 }, first: '12.25%', shows: ['Compound rate', '300%', '6.0 months', '16,000'] },
   { item: 0, args: { before: 1000, now: 900 }, rows: 4, first: '-10%' },
   { item: 0, args: { before: 0, now: 900 }, fails: 'both above 0' },

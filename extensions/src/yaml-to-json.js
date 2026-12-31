@@ -190,9 +190,10 @@ export default {
 }
 
 export const demo = 'yaml to json'
-const makes = (text, want) => ({ name: text.trim().slice(0, 30), item: 0, submit: { text }, then: { enter: true, copies: JSON.stringify(want, null, 2) } })
+const makes = (text, want, preview) => ({ name: text.trim().slice(0, 30), item: 0, submit: { text }, then: { enter: true, copies: JSON.stringify(want, null, 2), preview } })
 const fails = (text, message) => ({ name: text.slice(0, 30), item: 0, submit: { text }, fails: message })
 export const tests = /* @__PURE__ */ (() => [
+  makes('name: Deploy\non: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm ci\n      - run: npm test\n', { name: 'Deploy', on: 'push', jobs: { build: { 'runs-on': 'ubuntu-latest', steps: [{ run: 'npm ci' }, { run: 'npm test' }] } } }, true),
   makes('# comment\n---\nname: My app # not this\n"on": yes\nurl: http://a.example/#x\nlist:\n- 1\n- two words\n-\n  - x\n  - - y\n- a: 1\n  b:\n    c: null\n  d: ~\nempty:\nlast: -2.5e3\n', {
     name: 'My app', on: 'yes', url: 'http://a.example/#x', list: [1, 'two words', ['x', ['y']], { a: 1, b: { c: null }, d: null }], empty: null, last: -2500,
   }),

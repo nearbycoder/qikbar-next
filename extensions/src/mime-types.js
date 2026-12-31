@@ -46,6 +46,7 @@ export default {
 
 export const demo = 'mime webp'
 export const tests = [
+  { item: 0, type: 'image', preview: true, rows: 13, first: '.jpg, .jpeg', shows: 'image/png' },
   { query: 'mime webp', rows: 1, first: 'image/webp', then: { pick: 0, copies: 'image/webp' } },
   { query: 'content-type .JS', first: 'text/javascript' },
   { query: 'mime type ogg', first: 'audio/ogg' },

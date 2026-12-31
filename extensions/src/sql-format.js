@@ -95,8 +95,8 @@ export const demo = 'format sql'
 const sql = (sql, ...lines) => ({ item: 0, then: [{ submit: { sql } }, { enter: true, copies: lines.join('\n') }] })
 export const tests = [
   sql(
-    "select u.id, count(*) as n from users u left  join orders o on o.user_id=u.id where u.age between 18 and 65 and (a or b) group by u.id order by n desc limit 10",
-    'SELECT', '  u.id,', '  count(*) AS n', 'FROM users u', 'LEFT JOIN orders o ON o.user_id = u.id', 'WHERE u.age BETWEEN 18 AND 65', '  AND (a OR b)', 'GROUP BY u.id', 'ORDER BY n DESC', 'LIMIT 10',
+    "select u.id, count(*) as n from users u left  join orders o on o.user_id=u.id where u.age between 18 and 65 and (u.plan = 'pro' or u.trial) group by u.id order by n desc limit 10",
+    'SELECT', '  u.id,', '  count(*) AS n', 'FROM users u', 'LEFT JOIN orders o ON o.user_id = u.id', 'WHERE u.age BETWEEN 18 AND 65', "  AND (u.plan = 'pro' OR u.trial)", 'GROUP BY u.id', 'ORDER BY n DESC', 'LIMIT 10',
   ),
   sql(
     'select distinct a from (select b, c from t) x; delete from y where id=1',

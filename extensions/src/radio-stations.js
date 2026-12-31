@@ -111,4 +111,20 @@ export const tests = [
   { mock, item: 0, type: 'zzz', rows: 0, shows: 'No stations found' },
   { item: 1, shows: 'The radio is off' },
   { mock: { 'https:': 502 }, item: 0, fails: 'Radio Browser is not answering' },
+  {
+    before,
+    mock: {
+      [API + 'name=jazz']: [
+        station('j1', 'Late Night Jazz', { country: 'France', tags: 'jazz,cool jazz,night' }),
+        station('j2', 'Jazz Harbor', { country: 'The Netherlands', tags: 'jazz,swing', bitrate: 192 }),
+        station('j3', 'Piano Jazz Room', { country: 'Germany', tags: 'jazz,piano,instrumental' }),
+        station('j4', 'Bossa and Jazz', { tags: 'jazz,bossa nova' }),
+        station('j5', 'Classic Jazz 24', { country: 'Canada', tags: 'jazz,classics', bitrate: 320 }),
+      ],
+      [API + 'tag=jazz']: [],
+      [API + 'name=']: [],
+    },
+    item: 0,
+    then: [{ type: 'jazz', rows: 5 }, { pick: 0, shows: 'Playing Late Night Jazz', preview: true }, { item: 1, hides: 'Playing' }],
+  },
 ]

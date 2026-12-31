@@ -63,6 +63,7 @@ const mock = {
   'https://api.github.com/licenses/apache-2.0': { body: 'brackets "[]"\nCopyright [yyyy] [name of copyright owner]' },
 }
 export const tests = [
+  { mock, prefs: { holder: 'Lantern Labs' }, item: 0, then: { pick: 'MIT', preview: true, copies: 'MIT License\n\nCopyright (c) 2026 Lantern Labs\n' } },
   { mock, prefs, item: 0, rows: 12, then: { pick: 'MIT', copies: 'MIT License\n\nCopyright (c) 2026 Ann & $1\n', shows: 'Save it as LICENSE' } },
   { mock, prefs, item: 0, then: { pick: 'Apache', copies: 'brackets "[]"\nCopyright 2026 Ann & $1' } },
   { prefs, item: 0, select: 'GNU LGPL', action: 'SPDX', copies: 'LGPL-3.0-only' },

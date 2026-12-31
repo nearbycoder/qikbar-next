@@ -47,7 +47,7 @@ export default {
 
 export const demo = 'birthday facts'
 export const tests = [
-  { item: 0, args: { born: '1990-05-20' }, rows: 5, first: 'Sunday', shows: ['Wednesday, May 20, 2026', 'In 125 days, turning 36', '13,024', 'Sunday, September 17, 2028', 'In 976 days', '14,000 days old', '2029', 'Turning 39'], then: { pick: 2, copies: '13,024' } },
+  { item: 0, args: { born: '1990-05-20' }, preview: true, rows: 5, first: 'Sunday', shows: ['Wednesday, May 20, 2026', 'In 125 days, turning 36', '13,024', 'Sunday, September 17, 2028', 'In 976 days', '14,000 days old', '2029', 'Turning 39'], then: { pick: 2, copies: '13,024' } },
   { item: 0, args: { born: '2000-01-15' }, first: 'Saturday', shows: 'Today, turning 26' },
   { item: 0, args: { born: '2026-01-15' }, shows: ['In 365 days, turning 1', 'Days lived'], hides: 'turning 0' },
   { item: 0, args: { born: '2004-02-29' }, shows: 'Saturday, February 28, 2026' },

@@ -53,7 +53,12 @@ const mock = {
   [url('rel_nry') + 'light']: [{ word: 'life', numSyllables: 1 }],
   'https://api.datamuse.com/': [],
 }
+const light = {
+  [url('rel_rhy') + 'light']: [['bright', 1], ['night', 1], ['flight', 1], ['delight', 2], ['tonight', 2], ['midnight', 2]].map(([word, numSyllables]) => ({ word, numSyllables })),
+  'https://api.datamuse.com/': [],
+}
 export const tests = [
+  { mock: light, item: 0, type: 'light', preview: true, rows: 6, first: 'bright', shows: ['2 syllables', 'delight'] },
   { mock, item: 0, rows: 0, then: [{ type: 'light', rows: 3, first: 'night', shows: ['1 syllable', '2 syllables', 'Almost rhymes'] }, { pick: 'insight', copies: 'insight' }] },
   { mock, query: 'what rhymes with light?', first: 'Rhymes with “light”', then: { pick: 0, rows: 3 } },
   { mock, item: 0, type: 'zzz', rows: 0, shows: 'No rhymes here' },

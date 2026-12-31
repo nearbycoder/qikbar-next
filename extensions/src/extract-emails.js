@@ -45,6 +45,7 @@ export default {
 export const demo = 'extract emails'
 const text = 'Ana <ana.b+x@mail.example.com>, ANA.B+X@mail.example.com; "o\'neil@site.example." jörg@bücher.example, me [at] site (dot) example, @nobody, a@b'
 export const tests = /* @__PURE__ */ (() => [
+  { item: 0, submit: { text: 'Hi team, write to sales@tea.example or support@tea.example. Invoices: Billing <billing@tea.example>, press (at) tea (dot) example' }, rows: 5, first: 'Copy All 4 Addresses', shows: 'press@tea.example', preview: true },
   { item: 0, submit: { text }, rows: 5, shows: ['Copy All 4', "o'neil@site.example", 'jörg@bücher.example'], then: { pick: 0, copies: "ANA.B+X@mail.example.com, o'neil@site.example, jörg@bücher.example, me@site.example" } },
   { item: 0, submit: { text }, then: { select: 'me@', action: 'Write', opens: 'mailto:me@site.example' } },
   { item: 0, submit: { text: 'nothing @here' }, fails: 'no email address in this text' },

@@ -71,5 +71,5 @@ export const tests = [
     item: 0,
     copies: 'https://site.example/page#:~:text=one%20two%20three%20four%20five%20six,goes%20on%20for%20a%20while%20longer',
   },
-  { item: 0, rows: 0, shows: 'Nothing was selected', then: [{ type: 'Bees rest' }, { pick: 0, copies: 'https://site.example/page#:~:text=Bees%20rest' }] },
+  { item: 0, rows: 0, shows: 'Nothing was selected', then: [{ type: 'Bees rest five to eight hours a day' }, { pick: 0, copies: 'https://site.example/page#:~:text=Bees%20rest%20five%20to%20eight%20hours%20a%20day' }] },
 ]

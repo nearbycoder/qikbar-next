@@ -54,4 +54,5 @@ export const tests = [
   { item: 0, type: 'monaco', rows: 1, first: 'EUR' },
   { item: 0, type: 'tuvalu', rows: 1, first: 'AUD' },
   { item: 0, type: 'atlantis', rows: 0, shows: 'No such currency' },
+  { item: 0, type: 'dollar', first: 'AUD', shows: 'Canadian Dollar', preview: true },
 ]

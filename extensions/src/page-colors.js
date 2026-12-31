@@ -87,4 +87,16 @@ export const tests = [
     first: '#33ff00',
   },
   { html: '<p></p>', item: 0, rows: 0, shows: 'No color found' },
+  {
+    before: ({ document }) => {
+      const use = { color: { 'rgb(31, 41, 55)': 24, 'rgb(107, 114, 128)': 11, 'rgb(37, 99, 235)': 7, 'rgb(255, 255, 255)': 3 }, 'background-color': { 'rgb(255, 255, 255)': 4, 'rgb(243, 244, 246)': 6, 'rgb(37, 99, 235)': 3 }, 'border-top': { '1px solid rgb(229, 231, 235)': 9 } }
+      for (const [name, all] of Object.entries(use)) for (const [value, n] of Object.entries(all)) for (let i = 0; i < n; i++) {
+        const p = document.createElement('p')
+        p.setAttribute('style', `${name}: ${value}`)
+        if (name === 'color') p.textContent = 'Text'
+        document.body.append(p)
+      }
+    },
+    item: 0, rows: 6, first: '#1f2937', shows: '#2563eb\ntext 7, background 3', preview: true,
+  },
 ]

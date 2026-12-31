@@ -62,4 +62,11 @@ export const tests = [
   { html, item: 0, mark: [0, 'Mail'], action: 'Copy Address', copies: 'https://site.example/docs\nmailto:me@site.example' },
   { html, item: 0, action: 'All Addresses', copies: (t) => t.split('\n').length === 4 },
   { item: 0, rows: 0, shows: 'No link found' },
+  {
+    html: '<a href="/pricing">Pricing</a><a href="/docs">Documentation</a><a href="/blog/spring-update">What’s new this spring</a><a href="https://status.example/">System status</a><a href="https://community.example/">Community forum</a><a href="mailto:hello@site.example">Contact us</a>',
+    item: 0,
+    rows: 6,
+    first: 'Pricing',
+    preview: true,
+  },
 ]

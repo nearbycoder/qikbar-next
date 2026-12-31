@@ -54,6 +54,12 @@ const mock = {
   'https://api.coingecko.com/api/v3/coins/markets?per_page=250&vs_currency=usd': [coin('bitcoin', 'btc', 'Bitcoin', 49064, 1.35318, 987390763353), coin('pepe', 'pepe', 'Pepe', 0.0000041234, -2.04, 1700000000), coin('gone', 'x', 'Gone', null, null, 0)],
   'https://api.coingecko.com/api/v3/coins/markets?per_page=250&vs_currency=eur': [coin('bitcoin', 'btc', 'Bitcoin', 46352.5, null, 1e12)],
 }
+const coins = {
+  'https://api.coingecko.com/': [
+    coin('bitcoin', 'btc', 'Bitcoin', 96420, 1.84, 1.927e12), coin('ethereum', 'eth', 'Ethereum', 3331.52, -0.92, 4.02e11), coin('ripple', 'xrp', 'XRP', 2.09, 0.41, 1.27e11),
+    coin('solana', 'sol', 'Solana', 142.35, 3.27, 8.05e10), coin('dogecoin', 'doge', 'Dogecoin', 0.1407, -1.63, 2.37e10), coin('cardano', 'ada', 'Cardano', 0.3921, 0.78, 1.41e10),
+  ],
+}
 export const tests = [
   {
     mock, item: 0, rows: 2, shows: ['Powered by CoinGecko', 'BTC, ▲ 1.4% in 24 hours, worth $987B', '$49,064.00', 'PEPE, ▼ 2.0%', '$0.000004123'],
@@ -62,4 +68,5 @@ export const tests = [
   { mock, prefs: { currency: 'eur' }, item: 0, shows: ['€46,352.50', '▲ 0.0%'], then: { action: 'CoinGecko', opens: 'https://www.coingecko.com/en/coins/bitcoin' } },
   { mock, item: 0, type: 'zzz', rows: 0, shows: 'Not among' },
   { mock: { 'https:': 429 }, item: 0, fails: 'a few requests a minute' },
+  { mock: coins, item: 0, rows: 6, first: 'Bitcoin', shows: 'ETH, ▼ 0.9% in 24 hours, worth $402B', preview: true },
 ]

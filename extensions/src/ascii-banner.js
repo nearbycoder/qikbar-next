@@ -72,4 +72,5 @@ export const tests = /* @__PURE__ */ (() => [
   { name: 'accents and unknown characters', item: 0, type: 'é漢', then: { pick: 'Hashes', copies: '####\n#\n###\n#\n####' } },
   { item: 0, type: 'L', then: { pick: 'Wide', copies: '██\n██\n██\n██\n████████' } },
   { item: 0, type: '漢字', rows: 0 },
+  { item: 0, type: 'Hello', rows: 6, shows: 'Its own letters', preview: true },
 ])()

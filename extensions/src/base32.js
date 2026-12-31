@@ -60,4 +60,5 @@ export const tests = [
   { item: 0, type: 'MZXW6===', first: 'foo' },
   { item: 0, type: '7777', shows: ['Decoded bytes, in hex', 'ff ff'] },
   { item: 0, type: 'M1', rows: 1 },
+  { item: 0, type: 'Hello, world!', first: 'JBSWY3DPFQQHO33SNRSCC===', preview: true },
 ]

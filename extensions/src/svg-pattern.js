@@ -57,7 +57,7 @@ export const demo = 'svg pattern'
 
 const before = ({ window }) => void Object.defineProperty(window, 'CSS', { value: { supports: (_, c) => /^(#(...){1,2}|teal)$/.test(c) } })
 export const tests = [
-  { before, item: 0, rows: 12, first: 'Dots', then: { pick: 'Zigzag', copies: 'background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2210%22%3E%3Cpath%20d%3D%22M-5%2011%2010%202l15%209%22%20fill%3D%22none%22%20stroke%3D%22%238b5cf6%22%2F%3E%3C%2Fsvg%3E");' } },
+  { before, item: 0, preview: true, rows: 12, first: 'Dots', then: { pick: 'Zigzag', copies: 'background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2210%22%3E%3Cpath%20d%3D%22M-5%2011%2010%202l15%209%22%20fill%3D%22none%22%20stroke%3D%22%238b5cf6%22%2F%3E%3C%2Fsvg%3E");' } },
   { before, item: 0, type: 'f00', select: 'Diamonds', action: 'SVG Tile', copies: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><path d="M10 2l8 8-8 8-8-8z" fill="#f00"/></svg>' },
   { before, item: 0, type: 'teal"/>', rows: 0, shows: 'Type a CSS color' },
 ]

@@ -79,6 +79,7 @@ const shows = (...runs) => (page) => {
   page.window.HTMLCanvasElement.prototype.getContext = () => ({ drawImage() {}, getImageData: (x, y, w, h) => (w === 150 && h === 75 ? { data: new Uint8ClampedArray(runs.flatMap(([n, ...p]) => Array(n).fill(p).flat())) } : null) })
 }
 export const tests = [
+  { before: (page) => (shows([42, 58, 134, 168, 255], [27, 233, 196, 142, 255], [16, 244, 241, 222, 255], [9, 38, 70, 83, 255], [6, 224, 122, 95, 255])(page), picks(new File(['x'], 'beach.jpg'))(page)), item: 0, preview: true, rows: 5, first: '#3a86a8', shows: ['beach.jpg', '42%', '#e9c48e'] },
   // The two reds are close, so they count as one, with the color of the more frequent.
   { before: /* @__PURE__ */ shows([30, 200, 0, 0, 255], [50, 0, 0, 255, 255], [25, 210, 10, 10, 255], [1, 0, 255, 0, 255], [94, 9, 9, 9, 0]), item: 0, rows: 3, shows: ['cat.jpg', '#c80000', '52%', '#0000ff', '47%', '#00ff00', 'under 1%'], then: { pick: 0, copies: '#c80000' } },
   { before: /* @__PURE__ */ shows([2, 0, 0, 0, 255], [1, 255, 255, 255, 255]), item: 0, action: 'All Colors', copies: '#000000 #ffffff' },

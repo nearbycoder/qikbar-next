@@ -43,7 +43,7 @@ export default {
 
 export const demo = 'cac ltv'
 export const tests = [
-  { item: 0, then: [{ submit: { spend: 20000, won: 100, revenue: 30 }, rows: 4, first: '4.0 : 1', shows: ['200.00', '800.00', '24.00 gross profit a month for 33.3 months', '8.3 months', 'target is 3 : 1'] }, { pick: 1, copies: '200.00' }] },
+  { item: 0, then: [{ submit: { spend: 20000, won: 100, revenue: 30 }, rows: 4, first: '4.0 : 1', shows: ['200.00', '800.00', '24.00 gross profit a month for 33.3 months', '8.3 months', 'target is 3 : 1'], preview: true }, { pick: 1, copies: '200.00' }] },
   { item: 0, then: { submit: { spend: 20000, won: 100, revenue: 30, churn: 20 }, first: '0.6 : 1', shows: 'You lose money' } },
   { item: 0, then: { submit: { spend: 0, won: 100, revenue: 30 }, rows: 3, first: '0.00' } },
   { item: 0, then: { submit: { spend: 1, won: 0, revenue: 30 }, shows: 'from 1 to' } },

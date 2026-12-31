@@ -88,4 +88,5 @@ export const tests = [
   { item: 0, type: 'abc', action: 'Base64', copies: 'ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0=' },
   { before: choose(new File(['abc'], 'a.bin')), item: 1, rows: 4, shows: 'a.bin', then: [{ type: ' ' + sha256.toUpperCase(), rows: 1, shows: 'SHA-256 matches' }, { type: sha256 + '  a.bin', rows: 1 }, { type: 'f' + sha256.slice(1), rows: 0, shows: 'No match' }, { type: '900150983cd24fb0d6963f7d28e17f72', fails: 'not a SHA checksum' }] },
   { before: choose(), item: 1, closed: false },
+  { item: 0, type: 'hello world', then: { pick: 0, copies: 'b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9', preview: true } },
 ]

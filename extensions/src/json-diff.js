@@ -90,4 +90,9 @@ export const tests = /* @__PURE__ */ (() => [
   { item: 0, submit: pair({ a: 1 }, { a: 2 }), then: { pick: 0, copies: '/a' } },
   { item: 0, submit: { before: '{}', after: '{' }, fails: '“After” is not valid JSON' },
   { item: 0, submit: {}, shows: 'Before: Required' },
+  {
+    item: 0,
+    submit: pair({ name: 'Desk lamp', price: 49, colors: ['black', 'white'], stock: 12, sale: false }, { name: 'Desk lamp', price: 39.5, colors: ['black', 'white', 'green'], stock: 8, sale: true }),
+    preview: true, rows: 4, shows: ['4 Differences', '49 → 39.5', 'false → true', '/colors/2'],
+  },
 ])()

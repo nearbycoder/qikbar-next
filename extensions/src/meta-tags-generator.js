@@ -43,6 +43,7 @@ export default {
 
 export const demo = 'meta tags'
 export const tests = [
+  { item: 0, then: [{ submit: { title: 'Green Tea Guide', description: 'How to brew green tea at home, step by step.', url: 'https://tea.example/green', image: 'https://tea.example/green.jpg' } }, { enter: true, copies: /^<title>Green Tea Guide<\/title>/, preview: true }] },
   {
     item: 0,
     then: [

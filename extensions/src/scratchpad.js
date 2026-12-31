@@ -61,4 +61,5 @@ export const tests = [
   { item: 'Add', fails: 'select some on the page' },
   { store, item: 'Copy', copies: 'one' },
   { item: 'Copy', fails: 'is empty' },
+  { store: { text: 'Train at 14:20, platform 6. Ask Leo about the keys.' }, item: 'Open', shows: 'platform 6', preview: true },
 ]

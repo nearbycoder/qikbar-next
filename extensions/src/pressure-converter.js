@@ -46,7 +46,7 @@ export default {
 }
 export const demo = '32 psi'
 export const tests = [
-  { query: '32 psi', first: '2.20632 bar', rows: 6, shows: ['220.632 kPa', '2.17747 atm', '1,654.88 mmHg', '2,206.32 hPa'], then: { pick: 1, copies: '220.632 kPa' } },
+  { query: '32 psi', preview: true, first: '2.20632 bar', rows: 6, shows: ['220.632 kPa', '2.17747 atm', '1,654.88 mmHg', '2,206.32 hPa'], then: { pick: 1, copies: '220.632 kPa' } },
   { query: '1013.25 mbar', shows: ['1 atm', '760 mmHg', '14.6959 psi', '29.9213 inHg'] },
   { item: 0, type: '2.5', rows: 12, first: '36.2594 psi', shows: '2.5 bar' },
   { item: 0, type: '120 mmHg', shows: '15.9987 kPa' },

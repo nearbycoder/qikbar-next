@@ -41,6 +41,7 @@ export default {
 
 export const demo = 'utm link'
 export const tests = [
+  { url: 'https://shop.example/running-shoes', item: 0, submit: { source: 'newsletter', medium: 'email', campaign: 'spring-sale', term: 'running shoes' }, preview: true, copies: 'https://shop.example/running-shoes?utm_source=newsletter&utm_medium=email&utm_campaign=spring-sale&utm_term=running+shoes' },
   {
     item: 0,
     shows: 'https://site.example/page',

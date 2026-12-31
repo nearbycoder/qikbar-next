@@ -54,4 +54,5 @@ export const tests = [
   { query: 'hello%20world', rows: 1, first: 'hello world', then: { pick: 0, copies: 'hello world' } },
   { query: '20%30', rows: 0 },
   { query: '15% of 80', rows: 0 },
+  { item: 0, type: 'fish & chips, 50% off', rows: 2, first: 'fish%20%26%20chips%2C%2050%25%20off', preview: true },
 ]

@@ -37,7 +37,7 @@ export default {
 
 export const demo = 'free fall'
 export const tests = [
-  { item: 0, type: '20 m', rows: 3, first: '2.02 s', shows: ['19.81 m/s', '71.3 km/h or 44.3 mph', '65.62 ft'], hides: 'Air makes', then: { pick: 1, copies: '19.81 m/s' } },
+  { item: 0, type: '20 m', rows: 3, first: '2.02 s', shows: ['19.81 m/s', '71.3 km/h or 44.3 mph', '65.62 ft'], hides: 'Air makes', preview: true, then: { pick: 1, copies: '19.81 m/s' } },
   { item: 0, type: '3 s', first: '29.42 m/s', shows: ['29.42 m/s', '44.13 m'] },
   { item: 0, type: '100ft', first: '2.493 s', shows: '30.48 m' },
   { item: 0, type: '50 km/h', first: '1.416 s', shows: '9.835 m' },

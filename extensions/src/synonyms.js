@@ -62,10 +62,16 @@ const mock = {
   [url('ml') + 'happy']: [{ word: 'glad', tags: ['adj'] }, { word: 'cheerful', tags: ['syn', 'adj'] }],
   'https://api.datamuse.com/': [],
 }
+const brave = {
+  [url('rel_syn') + 'brave']: ['audacious', 'bold', 'courageous', 'fearless'].map((word) => ({ word, tags: ['adj'] })),
+  [url('rel_ant') + 'brave']: ['timid', 'cowardly'].map((word) => ({ word, tags: ['adj'] })),
+  'https://api.datamuse.com/': [],
+}
 export const tests = [
   { mock, item: 0, rows: 0, shows: 'Type an English word', then: [{ type: 'happy', rows: 4, first: 'blissful', shows: ['Synonyms', 'Opposites', 'Related words', 'adjective, noun'] }, { pick: 'glad', copies: 'glad' }] },
   { mock, item: 0, type: 'happy', action: 'Find Its', rows: 0, closed: false },
   { mock, query: 'synonym for happy', first: 'Synonyms for “happy”', then: { pick: 0, rows: 4 } },
   { query: 'another word', rows: 0 },
   { mock: { 'https:': 500 }, item: 0, type: 'x', fails: 'Datamuse is not answering' },
+  { mock: brave, item: 0, type: 'brave', first: 'audacious', shows: ['Opposites', 'timid', 'fearless'], preview: true },
 ]

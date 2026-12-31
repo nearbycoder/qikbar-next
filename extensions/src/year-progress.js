@@ -53,4 +53,5 @@ export const tests = [
   { item: 0, rows: 5, first: '░░░░░░░░░░░░░░░░░░░░ 3%', shows: ['350 days left', 'Quarter 1', '75 days left', 'January', '46%', '16 days left', '50%', '3 days left', '12 h left'], then: { pick: 3, copies: /50% of This week$/ } },
   { now: '2026-12-31T23:00:00Z', item: 0, first: '███████████████████░ 99%', shows: ['Last day', 'Quarter 4', '1 h left'] },
   { prefs: { first: '0' }, now: '2026-01-18T12:00:00Z', item: 0, shows: '6 days left' },
+  { now: '2026-09-10T15:00:00Z', item: 0, then: { pick: 0, copies: '█████████████░░░░░░░ 69% of 2026', preview: true } },
 ]

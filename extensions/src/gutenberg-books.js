@@ -52,4 +52,8 @@ export const tests = [
   { mock, item: 0, type: 'alice', action: 'EPUB', opens: 'https://www.gutenberg.org/ebooks/11.epub3.images' },
   { mock, item: 0, type: 'zzz', rows: 0 },
   { mock: { 'https:': 500 }, item: 0, type: 'x', fails: 'Open Library is not answering' },
+  {
+    mock: { '/&q=jane%20austen%20id_project_gutenberg%3A\\*$/': { docs: [['Pride and Prejudice', 1813, 1342], ['Emma', 1815, 158], ['Sense and Sensibility', 1811, 161], ['Persuasion', 1817, 105], ['Mansfield Park', 1814, 141]].map(([title, year, id]) => ({ key: title, title, author_name: ['Jane Austen'], first_publish_year: year, id_project_gutenberg: [`${id}`] })) } },
+    item: 0, type: 'jane austen', preview: true, rows: 5, first: 'Pride and Prejudice', shows: ['Jane Austen', '1813'],
+  },
 ]

@@ -63,7 +63,7 @@ export default {
 }
 
 export const demo = 'csv to json'
-const makes = (name, values, want) => ({ name, item: 0, submit: values, then: { enter: true, copies: JSON.stringify(want, null, 2) } })
+const makes = (name, values, want, preview) => ({ name, item: 0, submit: values, then: { enter: true, copies: JSON.stringify(want, null, 2), preview } })
 export const tests = /* @__PURE__ */ (() => [
   makes('types and quotes', { text: '\ufeffid,name,zip,ok,x\r\n1,"Ann ""A"", Jr",007,TRUE,\r\n-2.5,"two\nlines",12345678901234567890,no\r\n' }, [
     { id: 1, name: 'Ann "A", Jr', zip: '007', ok: true, x: null },
@@ -77,4 +77,9 @@ export const tests = /* @__PURE__ */ (() => [
   makes('empty first cell', { text: ',b\n1,2' }, [{ column1: 1, b: 2 }]),
   { item: 0, submit: { text: 'only,names' }, fails: 'at least one row of values' },
   { selection: 'a|b\n1|2', item: 0, submit: {}, shows: '"b": 2' },
+  makes('a small table', { text: 'city,country,population,capital\nLisbon,Portugal,545796,true\nPorto,Portugal,231800,false\nMadrid,Spain,3332035,true' }, [
+    { city: 'Lisbon', country: 'Portugal', population: 545796, capital: true },
+    { city: 'Porto', country: 'Portugal', population: 231800, capital: false },
+    { city: 'Madrid', country: 'Spain', population: 3332035, capital: true },
+  ], true),
 ])()

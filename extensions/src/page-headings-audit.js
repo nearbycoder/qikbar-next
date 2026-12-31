@@ -57,4 +57,8 @@ export const tests = [
   },
   { html: '<h1>A</h1><h2>B</h2><h3>C</h3><h2><svg aria-label="D"></svg></h2>', item: 0, shows: 'in good order' },
   { item: 0, shows: 'no headings' },
+  {
+    html: '<h1>Pricing</h1><h3>Compare the plans</h3><h2>What our customers say</h2><h2></h2><h1>Common questions</h1><h2>Contact</h2><h4>Office hours</h4>',
+    item: 0, rows: 4, first: 'Compare the plans', shows: 'Jumps from level 1 to 3', preview: true,
+  },
 ]

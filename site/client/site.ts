@@ -22,10 +22,19 @@ function copy(text: string) {
 
 if (!/Mac|iP/.test(navigator.platform)) for (const key of all('kbd, .keys dt')) key.textContent = key.textContent!.replace('⌘⇧', 'Ctrl Shift ').replace('⌘', 'Ctrl ')
 
+type More = typeof import('./more').more
+/** What few visitors need is in a file of its own. */
+const more = <K extends keyof More>(what: K, ...rest: Parameters<More[K]>): Promise<any> =>
+  import($('[data-more]')!.dataset.more!).then((m) => m.more[what](...rest)).catch(() => {})
+const clicks: number[] = []
+
 document.addEventListener('click', async (e) => {
   const button = (e.target as Element).closest<HTMLButtonElement>('button')
   if (!button) return
-  if (button.dataset.mode != null) flip()
+  if (button.dataset.mode != null) {
+    flip()
+    if (clicks.push(e.timeStamp) > 6 && e.timeStamp - clicks.at(-7)! < 4000) clicks.length = 0, more('mode')
+  }
   if (button.dataset.copy != null) {
     const label = button.textContent
     button.ariaLive = 'polite'
@@ -62,6 +71,26 @@ document.addEventListener('keydown', (e) => {
   next.focus()
 })
 
+let keys: number[] = []
+document.addEventListener('keydown', (e) => {
+  keys = [...keys, e.keyCode].slice(-10)
+  if (`${keys}` == '38,38,40,40,37,39,37,39,66,65' && !(e.composedPath()[0] as Element).matches('input,textarea')) more('keys')
+})
+let pause: ReturnType<typeof setTimeout>
+$('#q')?.addEventListener('input', (e) => {
+  const box = e.target as HTMLInputElement
+  clearTimeout(pause)
+  if (/^(cat|kitty|meow)$/i.test(box.value.trim())) pause = setTimeout(() => more('search', box), 700)
+})
+$('.lost')?.addEventListener('pointerdown', (e) => {
+  const up = new AbortController()
+  addEventListener('pointerup', () => up.abort(), { once: true })
+  more('lost', e, up.signal)
+}, { once: true })
+if ($('.landing') && / (Dec 31|Jan 01|Oct 31)|^Fri \w+ 13/.test(Date())) setTimeout(() => more('day'), 2500)
+Object.assign(window, { dig: () => void more('console') })
+console.log('%c Q ', 'background:#C8142F;color:#fff;font:700 24px monospace')
+
 const tag = '<script src="https://qikbar.com/q.js" async></script>'
 /** A row that types for you, to show what the bar can do. */
 const show = (title: string, query: string, icon: string): Item => ({ title, hint: query, icon, section: 'Try one', run: (ctx) => { ctx.setQuery(query); return false } })
@@ -85,6 +114,7 @@ function start(bar: Bar) {
     // In the theme builder it looks as it does on top of a page. On the landing page it is a panel. `site.css` sets the colors.
     ...(inline && { inline, recents: false, css: '.d.in:focus-within header{box-shadow:inset 0 -2px var(--a)}' + ($('#knobs') ? '.d.in{width:min(var(--qik-width,640px),100%);height:420px}' : '.d.in{border:0;min-height:430px}.d.in .l{height:334px;scrollbar-width:none}') }),
   })
+  bar.add({ match: /^(xyzzy|good ?night|aurora|happy new year)$/i, top: true, search: (query: string) => more('bar', query, bar as any).then((rows) => rows ?? []) })
   market(bar, inline ? samples : [])
   themes(bar)
   // The index of docs and extensions is only worth its bytes once someone types.

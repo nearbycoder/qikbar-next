@@ -54,6 +54,16 @@ const dna = { DOI: '10.1038/171737a0', title: ['Molecular Structure of <i>Nuclei
 const mock = {
   [API + '?rows=20&select=DOI,title,author,issued,container-title&filter=doi:10.1038%2F171737a0']: { message: { items: [dna] } },
   [API + '?rows=20&select=DOI,title,author,issued,container-title&query.bibliographic=dna']: { message: { items: [dna, { DOI: '10.5555/x', author: [{ name: 'A Group' }], issued: { 'date-parts': [[null]] } }] } },
+  [API + '?rows=20&select=DOI,title,author,issued,container-title&query.bibliographic=crispr']: {
+    message: {
+      items: [
+        ['10.1126/science.1225829', 'A Programmable Dual-RNA–Guided DNA Endonuclease in Adaptive Bacterial Immunity', 'Jinek', 'Science', 2012],
+        ['10.1126/science.1231143', 'Multiplex Genome Engineering Using CRISPR/Cas Systems', 'Cong', 'Science', 2013],
+        ['10.1038/nprot.2013.143', 'Genome engineering using the CRISPR-Cas9 system', 'Ran', 'Nature Protocols', 2013],
+        ['10.1038/nature17946', 'Programmable editing of a target base in genomic DNA without double-stranded DNA cleavage', 'Komor', 'Nature', 2016],
+      ].map(([DOI, title, family, journal, year]) => ({ DOI, title: [title], author: [{ family }, {}], 'container-title': [journal], issued: { 'date-parts': [[year]] } })),
+    },
+  },
   [API + '?rows=20']: { message: { items: [] } },
   [API + '/10.1038%2F171737a0/transform/application/x-bibtex']: ' @article{WATSON_1953 }\n',
 }
@@ -62,4 +72,5 @@ export const tests = [
   { mock, item: 0, type: 'dna', rows: 2, shows: ['10.5555/x', 'A Group'], then: { action: 'BibTeX', copies: '@article{WATSON_1953 }' } },
   { mock, item: 0, type: 'zzz', rows: 0 },
   { mock: { 'https:': 429 }, item: 0, type: 'x', fails: 'Crossref is not answering' },
+  { mock, item: 0, type: 'crispr', rows: 4, shows: 'Jinek et al., Science', preview: true },
 ]

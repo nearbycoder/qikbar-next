@@ -56,7 +56,15 @@ export default {
 export const demo = 'text snippets'
 
 const store = { all: [{ name: 'Address', text: 'Main St 1\nSpringfield' }, { name: 'Sign-off', text: 'Best,\nAnn, {date} {time}' }] }
+const replies = [
+  ['Bug report thanks', 'Thank you for the report. We can see the problem and will write again when it is fixed.'],
+  ['Meeting link', 'Here is the link for our call: https://meet.example/weekly'],
+  ['Office address', '12 Harbor Street, Springfield'],
+  ['Refund', 'Your refund is on its way. It takes three to five days to arrive.'],
+  ['Sign-off', 'Best wishes,\nThe support team, {date}'],
+].map(([name, text]) => ({ name, text }))
 export const tests = [
+  { store: { all: replies }, item: 'Text', rows: 5, shows: 'Your refund is on its way', then: { pick: 0, preview: true, copies: /^Thank you for the report/ } },
   { item: 'Text', rows: 0, shows: 'No snippets' },
   { selection: 'Hello there', item: 'New', then: { submit: { name: 'Greeting' }, stores: { all: [{ name: 'Greeting', text: 'Hello there' }] } } },
   { item: 'New', then: { submit: { name: 'x' }, shows: 'Text: Required' } },

@@ -57,4 +57,8 @@ export const tests = [
   { name: 'follows a link to another template', mock, item: 0, select: 'Fortran', shows: '*.o', then: { enter: true, copies: '### Fortran ###\n*.o\n' } },
   { mock: { 'https:': 403 }, item: 0, fails: '60 requests an hour' },
   { mock: { 'https:': 500 }, item: 0, fails: 'GitHub is not answering' },
+  {
+    mock: { 'https://api.github.com/gitignore/templates': ['Node', 'Python', 'Rails', 'Rust', 'Swift', 'Unity'], [RAW + 'Node.gitignore']: '# Logs\nlogs\n*.log\nnpm-debug.log*\n\n# Dependency directories\nnode_modules/\n\n# Output of npm pack\n*.tgz\n\n# dotenv environment variable files\n.env\n.env.*\n!.env.example\n' },
+    item: 0, rows: 12, shows: ['Python', 'node_modules/', '!.env.example'], then: { enter: true, preview: true, copies: /^### Node ###\n# Logs\n/ },
+  },
 ]

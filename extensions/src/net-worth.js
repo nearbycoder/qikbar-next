@@ -66,4 +66,8 @@ export const tests = [
   { store, item: 0, select: 'Car loan', action: 'Change', shows: 'Save Car loan: -8,000.00' },
   { store, item: 0, select: 'Car loan', action: 'Delete', stores: { all: [{ name: 'Savings' }] }, shows: 'Net Worth: 12,000.00' },
   { store, item: 0, type: 'sav', rows: 1 },
+  {
+    store: { all: [{ name: 'Savings', amount: 12000 }, { name: 'Index fund', amount: 34500 }, { name: 'Car', amount: 9000 }, { name: 'Student loan', amount: -11800 }, { name: 'Credit card', amount: -640 }] },
+    item: 0, rows: 6, first: '43,060.00', preview: true,
+  },
 ]

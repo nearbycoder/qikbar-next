@@ -51,7 +51,7 @@ export default {
 
 export const demo = 'sig figs 0.004560'
 export const tests = [
-  { query: 'sig figs 0.004560', rows: 4, first: '4 significant figures', shows: ['4560', '0.00456', '0.0046', '0.005', '4.56 × 10^-3'], then: { pick: 2, copies: '0.0046' } },
+  { query: 'sig figs 0.004560', rows: 4, first: '4 significant figures', shows: ['4560', '0.00456', '0.0046', '0.005', '4.56 × 10^-3'], preview: true, then: { pick: 2, copies: '0.0046' } },
   { item: 0, rows: 0, shows: 'Type a number' },
   { item: 0, type: '1500', first: '2 significant figures', shows: ['Up to 4', '2000', '2 × 10^3'], rows: 2 },
   { item: 0, type: '1500.', first: '4 significant figures' },

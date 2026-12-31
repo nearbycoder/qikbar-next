@@ -45,6 +45,7 @@ export default {
 
 export const demo = 'generate names'
 export const tests = [
+  { item: 0, args: { kind: 'Projects' }, rows: 30, first: /^[a-z]+-[a-z]+$/, preview: true },
   { item: 0, rows: 30, first: /^[A-Z][a-z]+ [A-Z][a-z]+$/, then: { pick: 0, copies: /^[A-Z][a-z]+ [A-Z][a-z]+$/ } },
   { item: 0, args: { kind: 'Projects' }, type: 'S', min: 5, check: ({ rows }) => rows.every((r) => /^s[a-z]+-[a-z]+$/.test(r.title)) },
   { item: 0, args: { kind: 'Places' }, first: /^[A-Z][a-z]+$/, then: { action: 'New Names', rows: 30, closed: false } },

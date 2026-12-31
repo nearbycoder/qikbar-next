@@ -78,4 +78,5 @@ export const tests = [
   { item: 0, type: '3.14 4b 5x', first: '⠼⠉⠲⠁⠙⠀⠼⠙⠰⠃⠀⠼⠑⠭' },
   { item: 0, type: '⠠⠓⠊⠂⠀⠠⠠⠥⠝⠖', first: 'Hi, UN!' },
   { item: 0, type: '⠼⠉⠲⠁⠙⠀⠼⠙⠰⠃⠀⠼⠑⠭', first: '3.14 4b 5x' },
+  { item: 0, type: 'Good morning', first: '⠠⠛⠕⠕⠙⠀⠍⠕⠗⠝⠊⠝⠛', preview: true },
 ]

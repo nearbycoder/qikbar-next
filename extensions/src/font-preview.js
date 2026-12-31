@@ -54,18 +54,18 @@ export default {
 
 export const demo = 'preview installed fonts'
 
-/** A computer with four fonts, one of them not in the list. */
+/** A computer with nine fonts, one of them not in the list. */
 const before = ({ window }) => {
   window.HTMLCanvasElement.prototype.getContext = () => ({
     font: '',
     measureText() {
       const first = this.font.match(/^72px (?:"(.*)", )?(.*)$/)
-      return { width: { arial: 401, georgia: 402, 'times new roman': 500, 'zapf chancery': 404 }[first[1]?.toLowerCase()] ?? { monospace: 600, serif: 500, 'sans-serif': 450 }[first[2]] }
+      return { width: { arial: 401, georgia: 402, 'times new roman': 500, 'zapf chancery': 404, 'courier new': 405, impact: 406, 'trebuchet ms': 407, verdana: 408, 'comic sans ms': 409 }[first[1]?.toLowerCase()] ?? { monospace: 600, serif: 500, 'sans-serif': 450 }[first[2]] }
     },
   })
 }
 export const tests = [
-  { before, item: 0, rows: 3, shows: ['Arial', 'Georgia', 'Times New Roman'], then: { pick: 'Georgia', copies: 'font-family: "Georgia";' } },
+  { before, item: 0, rows: 8, shows: ['Arial', 'Georgia', 'Times New Roman'], preview: true, then: { pick: 'Georgia', copies: 'font-family: "Georgia";' } },
   { before, item: 0, type: 'Zapf Chancery', rows: 1, check: ({ rows }) => decodeURIComponent(rows[0].image).includes('font-family="&quot;Zapf Chancery&quot;"') },
   { before, item: 0, type: 'arial', rows: 1 },
   { before, item: 0, type: 'Papyrus', rows: 0, shows: 'no font by that name' },

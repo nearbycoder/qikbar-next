@@ -138,6 +138,7 @@ export const demo = 'page qr code'
 export const tests = [
   {
     item: 0,
+    preview: true,
     closed: true,
     check({ document }) {
       const dialog = document.querySelector('dialog')

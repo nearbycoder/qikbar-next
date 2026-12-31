@@ -75,6 +75,7 @@ const read = (code) => {
   return bars.map(([x, w], i) => w + String(bars[i + 1] ? bars[i + 1][0] - x - w : '')).join('')
 }
 export const tests = [
+  { item: 0, type: 'SHELF-2048', pick: 0, preview: true, downloads: 'barcode-SHELF-2048.svg' },
   { item: 0, rows: 0, shows: 'Type a text' },
   // Start B, P, J, J, 1, C, check 62 is worked out by hand: 104 + 48 + 42·2 + 42·3 + 17·4 + 35·5 = 605 = 5·103 + 90.
   { item: 0, type: 'PJJ1C', action: 'Copy SVG Code', copies: (t) => read(t) === '211214' + '313121' + '112133' + '112133' + '123221' + '131321' + '214121' + '2331112' && t.includes('>PJJ1C</text>') },
