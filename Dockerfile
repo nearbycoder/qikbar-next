@@ -19,9 +19,13 @@ RUN bun install --frozen-lockfile
 COPY . .
 RUN bun run build:ext && bun run build:lib && bun run build:site
 
-FROM gcr.io/distroless/base-debian13:nonroot
+# The server needs neither Bun nor a shell. Coolify does: its health check is `bun /site-health.mjs`, run by /bin/sh.
+FROM oven/bun:1.4.2-slim
 COPY --from=build /app/target/site/server /server
 COPY --from=build /app/site/dist /site
 ENV PORT=3000 SITE_URL=https://qikbar.com
+USER bun
 EXPOSE 3000
+# Not the image's own, which is a script: signals have to reach the server.
+ENTRYPOINT []
 CMD ["/server", "/site"]
