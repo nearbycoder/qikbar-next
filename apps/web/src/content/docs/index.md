@@ -38,7 +38,7 @@ That's a complete integration. Press <kbd>⌘</kbd><kbd>K</kbd>.
 
 **Extensible.** The [extensions API](/docs/extensions) is inspired by Raycast. It bundles commands, live sources, AI tools and user preferences into a portable package.
 
-**Yours.** MIT licensed. No accounts, no tracking, no SaaS.
+**Yours.** MIT licensed. No accounts, no tracking in the package, no SaaS.
 
 ## Core ideas
 
