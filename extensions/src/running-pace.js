@@ -44,7 +44,7 @@ export default {
       run: () => ({ title: 'Running Pace', placeholder: '10k 50:00, or 5:30/km', empty: 'Type a distance and time, such as 10k 50:00 or half 1:45:00, or a pace such as 5:30/km', wait: 0, list: rows }),
     },
   ],
-  sources: [{ title: 'Running Pace', match: /^((\d+\.?\d* ?(k|km|mi|miles?)|half|(half )?marathon) (in )?\d+(:\d\d){1,2}|\d+:\d\d ?(\/|per |min\/) ?(km|mi|mile))$/i, top: true, search: rows }],
+  sources: [{ title: 'Running Pace', match: /^((\d+(\.\d*)? ?(k|km|mi|miles?)|half|(half )?marathon) (in )?\d+(:\d\d){1,2}|\d+:\d\d ?(\/|per |min\/) ?(km|mi|mile))$/i, top: true, search: rows }],
 }
 
 export const demo = '10k 50:00'

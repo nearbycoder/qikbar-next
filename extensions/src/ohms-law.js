@@ -49,7 +49,7 @@ export default {
       run: () => ({ title: "Ohm's Law", placeholder: '12V 20mA', empty: 'Type two values with units, such as 12V 20mA, 5V 220ohm or 60W 230V', wait: 0, list: rows }),
     },
   ],
-  sources: [{ title: "Ohm's Law", match: /^\d*\.?\d+ ?[mkµu]?(v|a|w|ohms?|Ω)[ ,]+\d*\.?\d+ ?[mkµu]?(v|a|w|ohms?|Ω)$/i, top: true, search: rows }],
+  sources: [{ title: "Ohm's Law", match: /^(\d*\.)?\d+ ?[mkµu]?(v|a|w|ohms?|Ω)[ ,]+(\d*\.)?\d+ ?[mkµu]?(v|a|w|ohms?|Ω)$/i, top: true, search: rows }],
 }
 
 export const demo = '12V 20mA'
