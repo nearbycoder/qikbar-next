@@ -46,7 +46,7 @@ export default {
       run: () => ({ title: 'Convert Wavelength', placeholder: '2.4 GHz or 550 nm', empty: 'Type a frequency such as 2.4 GHz, or a wavelength such as 550 nm', wait: 0, list: rows }),
     },
   ],
-  sources: [{ title: 'Wavelength and Frequency', match: /^\d*\.?\d+ ?([kmgt]?hz|nm|[µμu]m)$/i, top: true, search: rows }],
+  sources: [{ title: 'Wavelength and Frequency', match: /^(\d*\.)?\d+ ?([kmgt]?hz|nm|[µμu]m)$/i, top: true, search: rows }],
 }
 
 export const demo = '2.4 GHz'

@@ -68,7 +68,7 @@ export default {
       run: () => ({ title: 'Find the Next Number', placeholder: '2, 4, 8, 16', empty: 'Type at least three numbers. If nothing appears, no simple rule fits them.', wait: 0, list: rows }),
     },
   ],
-  sources: [{ title: 'Sequence', match: /^-?\d*\.?\d+(, ?-?\d*\.?\d+){2,}, ?(\?|…|\.\.\.)$/, top: true, search: rows }],
+  sources: [{ title: 'Sequence', match: /^-?(\d*\.)?\d+(, ?-?(\d*\.)?\d+){2,}, ?(\?|…|\.\.\.)$/, top: true, search: rows }],
 }
 
 export const demo = '2, 5, 10, 17, ?'

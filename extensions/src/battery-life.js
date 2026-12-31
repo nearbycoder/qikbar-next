@@ -33,7 +33,7 @@ export default {
       run: () => ({ title: 'Battery Life', placeholder: '3000 mAh 150 mA', empty: 'Type capacity and use: 3000 mAh 150 mA, 50 Wh 8 W, or 10000 mAh 3.7 V 5 W', wait: 0, list: rows }),
     },
   ],
-  sources: [{ title: 'Battery Life', match: /^\d*\.?\d+ ?m?[aw]h( ?\d*\.?\d+ ?v)?( at|,)? \d*\.?\d+ ?[mk]?[aw]$/i, top: true, search: rows }],
+  sources: [{ title: 'Battery Life', match: /^(\d*\.)?\d+ ?m?[aw]h( ?(\d*\.)?\d+ ?v)?( at|,)? (\d*\.)?\d+ ?[mk]?[aw]$/i, top: true, search: rows }],
 }
 
 export const demo = '3000 mAh 150 mA'

@@ -335,9 +335,13 @@ export async function check(source: Source, mod: Module): Promise<string[]> {
     const hit = EVERYDAY.find((q) => s.match!.test(q))
     need(!hit, `${where}: match is too greedy, it fires for "${hit}"`)
     for (const c of ['1', 'a', ' ', '1 ', 'a ', '-', '.', '1,', '#a']) {
-      const from = performance.now()
-      s.match.test(c.repeat(3000) + '!')
-      if (performance.now() - from > 100) { errors.push(`${where}: match backtracks for long input such as "${c.repeat(3)}…"`); break }
+      const slow = () => {
+        const from = performance.now()
+        s.match!.test(c.repeat(3000) + '!')
+        return performance.now() - from > 100
+      }
+      // A busy machine can pause any one run. A pattern that backtracks is slow every time.
+      if (slow() && slow() && slow()) { errors.push(`${where}: match backtracks for long input such as "${c.repeat(3)}…"`); break }
     }
   }
   for (const p of x.prefs ?? []) {

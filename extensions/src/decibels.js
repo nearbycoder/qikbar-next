@@ -37,7 +37,7 @@ export default {
       run: () => ({ title: 'Convert Decibels', placeholder: '20 dB, 30 dBm, 500 mW or 60 + 60 dB', empty: 'Type 20 dB, 30 dBm, 500 mW, a ratio such as 100, or levels to add: 60 + 60 dB', wait: 0, list: rows }),
     },
   ],
-  sources: [{ title: 'Decibels', match: /^(-?\d*\.?\d+ ?dbm?|\d+( ?(db)? ?\+ ?\d+)+ ?db)$/i, top: true, search: rows }],
+  sources: [{ title: 'Decibels', match: /^(-?(\d*\.)?\d+ ?dbm?|\d+( ?(db)? ?\+ ?\d+)+ ?db)$/i, top: true, search: rows }],
 }
 
 export const demo = '20 dB'
